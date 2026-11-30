@@ -1,6 +1,117 @@
 (function () {
 	'use strict';
 
+	const horizontalRows = [
+		'.ch-home-look-strip', '.ch-home-room-tabs', '.ch-recommendation-row',
+		'.ch-home-products-row .elementor-loop-container',
+		'.ch-home-magazine-row .elementor-loop-container',
+		'.ch-product-section-nav', '.chidemoon-comparison-table-wrap'
+	].join(', ');
+
+	function enhanceHorizontalRows() {
+		const initialized = new WeakSet();
+		const setup = row => {
+			if (initialized.has(row)) return;
+			initialized.add(row);
+			const controls = document.createElement('div');
+			controls.className = 'ch-horizontal-controls';
+			controls.hidden = true;
+			const rtl = () => getComputedStyle(row).direction === 'rtl';
+			const makeButton = (direction, label) => {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.setAttribute('aria-label', label);
+				const icon = document.createElement('span');
+				icon.setAttribute('aria-hidden', 'true');
+				button.append(icon);
+				button.addEventListener('click', () => {
+					row.scrollBy({
+						left: direction * (rtl() ? -1 : 1) * row.clientWidth * 0.85,
+						behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+					});
+				});
+				controls.append(button);
+				return button;
+			};
+			const previous = makeButton(-1, 'قبلی');
+			const next = makeButton(1, 'بعدی');
+			const isTabRow = row.matches('.ch-home-room-tabs, .ch-product-section-nav, [role="tablist"]');
+			if (!isTabRow) row.before(controls);
+			let drag;
+			let suppressClick = false;
+			row.addEventListener('pointerdown', event => {
+				suppressClick = false;
+				if (event.pointerType !== 'mouse' || event.button !== 0 ||
+					row.scrollWidth <= row.clientWidth || event.target.closest('button, input, select, textarea')) return;
+				drag = { id: event.pointerId, x: event.clientX, start: row.scrollLeft };
+			});
+			row.addEventListener('pointermove', event => {
+				if (!drag || drag.id !== event.pointerId) return;
+				const distance = event.clientX - drag.x;
+				if (!suppressClick && Math.abs(distance) < 6) return;
+				if (!suppressClick) {
+					suppressClick = true;
+					row.setPointerCapture(event.pointerId);
+					row.classList.add('ch-horizontal-dragging');
+				}
+				row.scrollLeft = drag.start - distance;
+				event.preventDefault();
+			});
+			const endDrag = () => {
+				drag = undefined;
+				row.classList.remove('ch-horizontal-dragging');
+			};
+			row.addEventListener('pointerup', endDrag);
+			row.addEventListener('pointercancel', endDrag);
+			row.addEventListener('pointerleave', () => {
+				if (!suppressClick) endDrag();
+			});
+			row.addEventListener('dragstart', event => {
+				if (drag) event.preventDefault();
+			});
+			row.addEventListener('click', event => {
+				if (!suppressClick || !event.detail) return;
+				suppressClick = false;
+				event.preventDefault();
+				event.stopImmediatePropagation();
+			}, true);
+			const update = () => {
+				const position = Math.abs(row.scrollLeft);
+				const max = row.scrollWidth - row.clientWidth;
+				controls.hidden = max <= 1 || !row.clientWidth;
+				row.classList.toggle('ch-horizontal-draggable', max > 1);
+				controls.style.setProperty('--ch-row-center', row.offsetHeight / 2 + 'px');
+				previous.hidden = position <= 1;
+				next.hidden = position >= max - 1;
+				controls.dir = rtl() ? 'rtl' : 'ltr';
+				if (isTabRow) {
+					row.classList.toggle('ch-tab-more-start', position > 1);
+					row.classList.toggle('ch-tab-more-end', position < max - 1);
+				}
+			};
+			row.addEventListener('scroll', update, { passive: true });
+			new ResizeObserver(update).observe(row);
+			new MutationObserver(update).observe(row, { childList: true, subtree: true });
+			update();
+		};
+		document.querySelectorAll(horizontalRows).forEach(setup);
+		new MutationObserver(records => {
+			for (const record of records) {
+				for (const node of record.removedNodes) {
+					if (node instanceof Element && initialized.has(node)) {
+						const controls = record.previousSibling;
+						if (controls?.classList?.contains('ch-horizontal-controls')) controls.remove();
+					}
+				}
+				for (const node of record.addedNodes) {
+					if (!(node instanceof Element)) continue;
+					if (node.matches(horizontalRows)) setup(node);
+					node.querySelectorAll(horizontalRows).forEach(setup);
+				}
+			}
+		}).observe(document.body, { childList: true, subtree: true });
+	}
+
 	function showProductSkeleton(widget, append = false) {
 		const grid = widget?.querySelector('.elementor-loop-container, ul.products');
 		if (!grid) return () => {};
@@ -539,6 +650,7 @@
 	}
 
 	function onReady() {
+		enhanceHorizontalRows();
 		document.querySelectorAll('.ch-idea-group-tabs').forEach(root => {
 			const tabs = [...root.querySelectorAll('[data-panel]')];
 			root.querySelector('nav').setAttribute('role', 'tablist');

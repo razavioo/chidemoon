@@ -433,6 +433,14 @@ body .chidemoon-comparison-table > tbody > tr.is-different > th { border-inline-
  background: var(--ch-scroll-thumb);
 }
 .chidemoon-comparison-scrollbar:focus-visible { outline: 2px solid #53756b; }
+
+.chidemoon-comparison-scrollbar { display: none !important; }
+.chidemoon-comparison-table-wrap { scrollbar-width: none; }
+.chidemoon-comparison-table-wrap::-webkit-scrollbar { display: none; }
+.chidemoon-comparison-table-wrap:has(+ .chidemoon-comparison-scrollbar:not([hidden])) {
+ border-end-start-radius: 12px;
+ border-end-end-radius: 12px;
+}
 .chidemoon-comparison-table :is(th, td) { box-sizing: border-box; }
 @media (max-width: 767px) {
  /* Let the criteria column move with the products so it cannot cover their text. */
