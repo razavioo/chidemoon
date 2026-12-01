@@ -306,13 +306,21 @@ class Chidemoon_AI_Runner {
 		} else {
 			$assessment = Chidemoon_AI_Look::validate_assessment( $vision, $product_ids );
 		}
-		if ( is_wp_error( $assessment ) ) {
+		$manual_review = is_wp_error( $assessment ) && 'chidemoon_ai_look_product_changed' === $assessment->get_error_code();
+		if ( is_wp_error( $assessment ) && ! $manual_review ) {
 			wp_delete_attachment( $attachment_id, true );
 			self::fail( $job, $assessment, $provider );
 			return;
 		}
+		if ( $manual_review ) {
+			$assessment = array(
+				'title' => 'چیدمان نیازمند بررسی تطابق',
+				'excerpt' => 'پیش از انتشار، تطابق تصویر با محصولات را بررسی کنید و نقاط خرید را دستی قرار دهید.',
+				'hotspots' => array(),
+			);
+		}
 		$hotspots = $assessment['hotspots'];
-		$hotspot_source = 'vision';
+		$hotspot_source = $manual_review ? 'manual_review' : 'vision';
 
 		$usage      = is_array( $result['_usage'] ?? null ) ? $result['_usage'] : array();
 		$provenance = self::provenance( $job, $provider, array_map( 'strval', $product_ids ) );

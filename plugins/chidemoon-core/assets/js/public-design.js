@@ -418,6 +418,49 @@
 
 		let drawerHeading;
 		if (menuPanel && menuToggle) {
+			const bottomNav = document.createElement('nav');
+			bottomNav.className = 'ch-mobile-bottom-nav';
+			bottomNav.setAttribute('aria-label', 'منوی اصلی موبایل');
+			const entries = [
+				['خانه', '/', 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6'],
+				['دسته‌بندی', '/categories/', 'M5.5 4h3A1.5 1.5 0 0 1 10 5.5v3A1.5 1.5 0 0 1 8.5 10h-3A1.5 1.5 0 0 1 4 8.5v-3A1.5 1.5 0 0 1 5.5 4zM15.5 4h3A1.5 1.5 0 0 1 20 5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 14 8.5v-3A1.5 1.5 0 0 1 15.5 4zM5.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3A1.5 1.5 0 0 1 5.5 14zM15.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5z', '.ch-category-tree'],
+				['محصولات', '/shop/', 'M4 8h16l1 12H3L4 8zM8 9V7a4 4 0 0 1 8 0v2'],
+				['ایده‌ها', '/shop-the-look/', 'M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 16l5-5 4 4 3-3 4 4M15 8h1'],
+				['مقایسه', '/product-comparison/', 'M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4']
+			];
+			let drawerTrigger;
+			for (const [label, path, icon, selector] of entries) {
+				const item = selector && originalItems.find(entry => entry.querySelector(selector));
+				const toggle = item && item.querySelector('.e-n-menu-dropdown-icon');
+				const control = document.createElement(toggle ? 'button' : 'a');
+				if (toggle) {
+					control.type = 'button';
+					control.setAttribute('aria-haspopup', 'true');
+					control.addEventListener('click', () => {
+						drawerTrigger = control;
+						originalItems.forEach(entry => entry.classList.toggle('ch-bottom-menu-selected', entry === item));
+						menuToggle.click();
+						requestAnimationFrame(() => {
+							if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+						});
+					});
+				} else control.href = path;
+				if (location.pathname === path) control.setAttribute('aria-current', 'page');
+				const symbol = document.createElement('span');
+				symbol.setAttribute('aria-hidden', 'true');
+				symbol.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg>`;
+				control.append(symbol, label);
+				bottomNav.append(control);
+			}
+			document.body.append(bottomNav);
+			document.body.classList.add('ch-has-bottom-nav');
+			const lookMenu = menuPanel.querySelector('.ch-look-menu--simple');
+			const lookTools = document.querySelector('.ch-look-browse > .ch-look-tools');
+			if (lookMenu && lookTools && location.pathname.replace(/\/$/, '') === '/shop-the-look') {
+				const shortcuts = lookMenu.cloneNode(true);
+				shortcuts.className = 'ch-mobile-look-shortcuts';
+				lookTools.prepend(shortcuts);
+			}
 			menuToggle.setAttribute('aria-label', 'باز کردن منو');
 			drawerHeading = document.createElement('div');
 			drawerHeading.className = 'ch-drawer-heading';
@@ -439,7 +482,7 @@
 			header.appendChild(backdrop);
 			const closeMenu = () => {
 				if (menuToggle.getAttribute('aria-expanded') === 'true') menuToggle.click();
-				menuToggle.focus({ preventScroll: true });
+				(drawerTrigger || menuToggle).focus({ preventScroll: true });
 			};
 			const drawerClose = document.createElement('button');
 			drawerClose.type = 'button'; drawerClose.textContent = '×'; drawerClose.setAttribute('aria-label', 'بستن منو');
@@ -706,6 +749,7 @@
 			let next = nextPage(pagination), busy = false;
 			if (!next) return;
 			const catalog = Boolean(widget.closest('.ch-catalog-results'));
+			pagination.classList.add('ch-listing-pagination');
 			const products = catalog || grid.matches('ul.products') || Boolean(grid.querySelector('.ch-native-card--product'));
 			const completeRows = () => {
 				if (!products) return;
@@ -722,41 +766,44 @@
 			if (products) resize.observe(grid);
 			const label = catalog ? 'نمایش بیشتر' : 'نمایش موارد بیشتر';
 			const fetchPage = async url => {
-				const response = await fetch(url);
+				const response = await fetch(url, { signal: AbortSignal.timeout(12000), credentials: 'same-origin' });
 				if (!response.ok) throw new Error('pagination');
 				return new DOMParser().parseFromString(await response.text(), 'text/html');
 			};
 			const seen = new Set();
 			const status = document.createElement('button'); status.type = 'button'; status.className = 'ch-scroll-status'; status.textContent = label;
-			status.setAttribute('aria-live', 'polite'); pagination.after(status); pagination.hidden = true;
+			status.setAttribute('aria-live', 'polite'); pagination.after(status);
 			const load = async () => {
 				if (!widget.isConnected) { observer.disconnect(); return; }
 				if (busy || !next || seen.has(next)) return;
-				busy = true; status.textContent = 'در حال بارگذاری…'; grid.setAttribute('aria-busy', 'true');
+				busy = true; status.disabled = true; status.textContent = 'در حال بارگذاری…'; grid.setAttribute('aria-busy', 'true');
 				const clearSkeleton = catalog ? showProductSkeleton(widget, true) : () => {};
 				try {
 					const url = next;
 					const doc = await fetchPage(url);
 					const id = widget.dataset.id;
-					const remote = id ? doc.querySelector(`[data-id="${id}"]`) : null;
+					const remote = id ? doc.querySelector(`[data-id="${id}"]`) :
+						doc.querySelector(widget.matches('.ch-chooser-results') ? '.ch-chooser-results' : '.ch-editorial-feed');
 					const source = remote?.querySelector('.elementor-loop-container, ul.products, .elementor-posts-container, .ch-chooser-list');
 					if (!source?.children.length) throw new Error('listing');
 					[...source.children].forEach(child => grid.append(document.importNode(child, true)));
-					seen.add(url); next = nextPage(remote.querySelector('.elementor-pagination, .woocommerce-pagination, .ch-chooser-pagination'));
+					const remotePagination = remote.querySelector('.elementor-pagination, .woocommerce-pagination, .ch-chooser-pagination');
+					seen.add(url); next = nextPage(remotePagination);
+					if (seen.has(next)) next = undefined;
+					if (remotePagination) pagination.replaceChildren(...remotePagination.children);
 					completeRows();
 					if (next) status.textContent = label;
 					else { observer.disconnect(); status.remove(); }
 					window.elementorFrontend?.elementsHandler?.runReadyTrigger?.(window.jQuery?.(grid));
 				} catch { observer.disconnect(); pagination.hidden = false; grid.querySelectorAll('.ch-pending-product-row').forEach(card => card.classList.remove('ch-pending-product-row')); status.textContent = 'بارگذاری انجام نشد؛ تلاش دوباره'; }
-				finally { clearSkeleton(); busy = false; grid.removeAttribute('aria-busy'); if (next && pagination.hidden) { observer.unobserve(status); observer.observe(status); } }
+				finally { clearSkeleton(); busy = false; status.disabled = false; grid.removeAttribute('aria-busy'); }
 			};
 			status.addEventListener('click', load);
 			const observer = new IntersectionObserver(entries => {
 				if (!entries.some(entry => entry.isIntersecting)) return;
 				load();
 			}, { rootMargin: catalog ? '1200px' : '350px' });
-			observer.observe(status);
-			completeRows();
+			if (!catalog) observer.observe(status);
 		});
 	}
 
@@ -892,9 +939,22 @@
 			const nav = document.createElement('nav'); nav.className = 'ch-product-section-nav'; nav.setAttribute('aria-label', 'بخش‌های محصول');
 			sections.forEach(([selector, label, id]) => { const section = product.querySelector(selector); if (!section || !section.textContent.trim()) return; section.id = id; const link = document.createElement('a'); link.href = `#${id}`; link.textContent = label; nav.append(link); });
 			const layout = product.querySelector('.ch-product-layout'); if (layout && nav.children.length) layout.after(nav);
+			const header = document.querySelector('header.elementor-location-header');
+			const measureSectionNav = () => {
+				const headerStyle = header && getComputedStyle(header);
+				const pinned = headerStyle && ['sticky', 'fixed'].includes(headerStyle.position);
+				const top = pinned ? (parseFloat(headerStyle.top) || 0) + header.offsetHeight : 0;
+				product.style.setProperty('--ch-product-nav-top', `${top}px`);
+				product.style.setProperty('--ch-product-section-offset', `${top + nav.offsetHeight + 12}px`);
+			};
+			const sectionNavResize = new ResizeObserver(measureSectionNav);
+			sectionNavResize.observe(nav);
+			if (header) sectionNavResize.observe(header);
+			measureSectionNav();
 			const syncSections = () => {
 				const links = [...nav.querySelectorAll('a')];
-				const current = links.filter(link => document.getElementById(link.hash.slice(1)).getBoundingClientRect().top <= 170).at(-1) || links[0];
+				const offset = parseFloat(product.style.getPropertyValue('--ch-product-section-offset')) || 0;
+				const current = links.filter(link => document.getElementById(link.hash.slice(1)).getBoundingClientRect().top <= offset + 2).at(-1) || links[0];
 				links.forEach(link => { if (link === current) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
 			};
 			window.addEventListener('scroll', syncSections, { passive: true }); syncSections();

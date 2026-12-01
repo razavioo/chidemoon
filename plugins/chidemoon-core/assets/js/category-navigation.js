@@ -2,6 +2,10 @@
 (() => {
  'use strict';
  const illustrations = {
+  plant: '<path d="M37 60h22l-4 20H41zM48 60V24m0 22C30 46 25 37 25 28c14 0 23 7 23 18Zm0 7c17 0 24-9 24-18-14 0-24 7-24 18Z"/>',
+  basket: '<path d="M17 43h62l-8 34H25zM31 43v-7a17 17 0 0 1 34 0v7M34 53l3 15m11-15v15m14-15-3 15"/>',
+  cookware: '<path d="M24 39h48v24a12 12 0 0 1-12 12H36a12 12 0 0 1-12-12V39Zm-9 8h9m48 0h9M19 39h58M38 31h20m-10 0v8"/>',
+  mobile: '<path d="M48 15v20M17 44q31-18 62 0M24 43v19m24-26v30m24-23v19M18 62h12v12H18zm48 0h12v12H66z"/><circle cx="48" cy="73" r="7"/>',
   desk: '<path d="M13 38h70v10H13ZM21 48v32m54-32v32M53 49v19h22M59 57h10M32 38V21h31v17"/>',
   television: '<rect x="17" y="18" width="62" height="38" rx="4"/><path d="M48 56v9M13 65h70v12H13Zm8 12v8m54-8v8"/>',
   console: '<rect x="15" y="33" width="66" height="32" rx="3"/><path d="M48 33v32M35 49h6m14 0h6M22 65v15m52-15v15"/>',
@@ -49,7 +53,7 @@
   mat: '<path d="M19 29h58v39H19ZM25 35h46v27H25M20 23v6m10-6v6m12-6v6m12-6v6m12-6v6m10-6v6M20 68v6m10-6v6m12-6v6m12-6v6m12-6v6m10-6v6M31 43h34m-34 9h34"/>',
  };
  const iconFor = link => {
-  const slug = new URL(link.href).pathname.split('/').filter(Boolean).pop();
+  const slug = decodeURIComponent(new URL(link.href).pathname.split('/').filter(Boolean).pop() || '');
   const groups = {
    sofa: ['furniture-decoration','furniture','living-room-furniture','sofas','outdoor-seating','kids-furniture'], dining: ['dining-tables-chairs'], tables: ['coffee-side-tables-poufs'],
    desk: ['writing-desks'], television: ['tv-stands'], console: ['console-tables'], rocker: ['rocking-chairs'],
@@ -63,7 +67,15 @@
    bowl: ['serving','bowl'], condiment: ['condiment-and-appetizer-dishes'], tray: ['tray'], cutlery: ['spoon-fork-knife'],
    cup: ['tea-sets'], jug: ['mug-jug'], jar: ['canisters'], oil: ['sauce-dish'], storage: ['kitchen-organizers','drawer-cabinet-organizer'],
    bed: ['bedroom-essentials','beds'], pillow: ['bedding','cushions','blankets'], linen: ['bedspread','sofa-throws'], curtain: ['curtains','curtain-accessories'], rug: ['carpets','machine-made-carpet'], mat: ['rugs-floor-mats'],
+   plant: ['گل-و-گیاه-مصنوعی'], basket: ['storage-baskets'], mobile: ['nursery-mobiles'],
+   cookware: ['cookware','non-electric-cookware'],
   };
+  groups.desk.push('office-furniture');
+  groups.lamp.push('desk-lamps');
+  groups.blender.push('small-home-appliances');
+  groups.heater.push('ventilation-cooling-and-heating');
+  groups.linen.push('decorative-textiles');
+  groups.mat.push('runners');
   const key = Object.keys(groups).find(key => groups[key].includes(slug)) || 'storage';
   const icon = document.createElement('span'); icon.className = `ch-category-icon ch-category-icon-${key}`; icon.setAttribute('aria-hidden','true');
   // Related categories share a drawing language, with visible details unique to each slug.
@@ -81,6 +93,7 @@
    const title = item.querySelector('.e-n-menu-title');
    const toggle = title.querySelector('.e-n-menu-dropdown-icon');
    const content = item.querySelector('.e-n-menu-content');
+   toggle.setAttribute('aria-label', title.querySelector('.e-n-menu-title-text').textContent.trim());
    const desktopHover = matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)');
    let closeTimer;
    const setOpen = open => {

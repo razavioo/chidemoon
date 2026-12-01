@@ -273,7 +273,7 @@ final class Chidemoon_Core_Looks {
   }
   if ($hero && count($fixed) === 3) {
    $lookup = array_fill_keys($fixed, true);
-   $scenes = array_values(array_filter(get_posts(array('post_type'=>'reycob_look','post_status'=>'publish','post__in'=>$fixed,'orderby'=>'post__in','posts_per_page'=>3)), static fn($scene) => isset($lookup[$scene->ID])));
+   $scenes = array_values(array_filter(get_posts(array('post_type'=>array('reycob_look',self::POST_TYPE),'post_status'=>'publish','post__in'=>$fixed,'orderby'=>'post__in','posts_per_page'=>3)), static fn($scene) => isset($lookup[$scene->ID])));
   }
   $cards = array();
   foreach($scenes as $scene) {
@@ -281,8 +281,13 @@ final class Chidemoon_Core_Looks {
     $product = wc_get_product((int)($point['product_id'] ?? 0));
     return $product && Chidemoon_Core_Affiliate::is_offer_available($product);
    });
-   if(count($points)<2)continue;
-   $content=self::hotspot_scene($scene->ID,$hero);
+   if ('reycob_look' === $scene->post_type) {
+    if (count($points)<2) continue;
+    $content = self::hotspot_scene($scene->ID,$hero);
+   } else {
+    $content = self::render($scene->ID,'',false);
+   }
+   if (!$content) continue;
    if($hero){$sizes=count($cards)<2?'(max-width: 767px) calc((100vw - 54px) / 2), (max-width: 1280px) 24vw, 320px':'(max-width: 767px) calc(100vw - 44px), 640px';$tags=new WP_HTML_Tag_Processor($content);while($tags->next_tag()){if(in_array($tags->get_tag(),['IMG','SOURCE'],true))$tags->set_attribute('sizes',$sizes);}$content=$tags->get_updated_html();}
    // Every placement needs independent IDs for accessible popover controls.
    $content=str_replace('ch-scene-'.$scene->ID.'-', 'ch-home-'.($hero?'hero':'row').'-'.$scene->ID.'-', $content);

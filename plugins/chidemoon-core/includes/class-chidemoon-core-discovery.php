@@ -5,6 +5,16 @@ require_once __DIR__ . '/class-chidemoon-core-category-facets.php';
 
 final class Chidemoon_Core_Discovery {
  public static function register(): void {
+  add_action('template_redirect', static function(): void {
+   if (!is_tax('product_cat')) return;
+   $term=get_queried_object();
+   $slug=get_term_meta($term->term_id,'_ch_category_redirect',true);
+   if (!$slug) return;
+   $target=get_term_by('slug',$slug,'product_cat');
+   if (!$target) return;
+   $url=get_term_link($target);
+   if (!is_wp_error($url)) { wp_safe_redirect($url,301); exit; }
+  });
   require_once __DIR__ . '/class-chidemoon-core-home-products.php';
   Chidemoon_Core_Home_Products::register();
   add_action( 'wp_enqueue_scripts', static function (): void {
