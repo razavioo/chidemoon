@@ -143,6 +143,7 @@ class Chidemoon_AI_Admin {
 				<?php if ( $edit_url ) : ?><a href="<?php echo esc_url( $edit_url ); ?>"><?php endif; ?>
 				<img src="<?php echo esc_url( $url ); ?>" alt="" loading="lazy">
 				<strong><?php echo esc_html( $result['title'] ?? 'چیدمان پیشنهادی' ); ?></strong>
+				<?php if ( 'failed' === $job['state'] ) : ?><p><?php echo esc_html( $job['error_message'] ); ?></p><?php endif; ?>
 				<?php if ( $edit_url ) : ?><span><?php echo 'applied' === $job['state'] ? 'ویرایش چیدمان' : 'بررسی تصویر'; ?></span></a><?php endif; ?>
 			</article>
 		<?php endforeach; ?></div></div>

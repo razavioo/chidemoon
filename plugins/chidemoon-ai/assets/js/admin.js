@@ -135,10 +135,13 @@
 		function poll() {
 			fetch(window.ChidemoonAiAdmin.root + 'jobs/' + id, { credentials: 'same-origin', headers: { 'X-WP-Nonce': window.ChidemoonAiAdmin.nonce } })
 				.then(function (r) { return r.json(); }).then(function (job) {
-					if (job.state === 'completed' || job.state === 'review_required' || job.state === 'approved') {
-						var url = job.attachment_url || (job.result && job.result.attachment_url) || '';
-						output.replaceChildren();
+					var url = job.attachment_url || (job.result && job.result.attachment_url) || '';
+					var failed = job.state === 'failed';
+					if (failed || job.state === 'completed' || job.state === 'review_required' || job.state === 'approved') {
+						if (failed) { result(output, (job.error && job.error.message) || 'ساخت تصویر ناموفق بود.', true); }
+						else { output.replaceChildren(); }
 						if (url) { var img = document.createElement('img'); img.src = url; img.alt = 'تصویر تولیدشده'; img.style.cssText = 'display:block;max-width:760px;width:100%;height:auto;border-radius:8px;margin:16px 0'; output.appendChild(img); }
+						if (failed) { button.disabled = false; return; }
 						var p = document.createElement('p');
 						if (window.ChidemoonAiAdmin.lookReviewUrl) {
 							var review = document.createElement('a');
@@ -151,7 +154,6 @@
 						}
 						output.appendChild(p); button.disabled = false; return;
 					}
-					if (job.state === 'failed') { result(output, (job.error && job.error.message) || 'ساخت تصویر ناموفق بود.', true); button.disabled = false; return; }
 					if (++attempts < 180) { window.setTimeout(poll, 2000); } else { result(output, 'ساخت تصویر طولانی شد. وضعیت در صف بررسی ذخیره شده است.', true); button.disabled = false; }
 				}).catch(function () { if (++attempts < 180) window.setTimeout(poll, 3000); else { result(output, 'وضعیت تصویر قابل دریافت نیست.', true); button.disabled = false; } });
 		}
