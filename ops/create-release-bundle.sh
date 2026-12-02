@@ -89,6 +89,8 @@ git -C "$ROOT_DIR" archive --format=tar "$revision" -- \
 	tools/repair-product-categories.php \
 	tools/repair-search-conditions.php \
 	tools/verify-elementor.php \
+	tools/optimize-important-images.php \
+	tools/verify-image-optimization.php \
 	tools/catalogue \
 	README.md \
 	tools/seed-images/looks \

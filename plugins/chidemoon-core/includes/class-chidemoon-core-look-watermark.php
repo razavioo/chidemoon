@@ -81,7 +81,10 @@ final class Chidemoon_Core_Look_Watermark {
     }
    }
    $result = self::apply( (int) $id, $metadata );
-   if ( is_wp_error( $result ) ) { error_log( 'Chidemoon watermark: ' . $result->get_error_message() ); }
+   if ( is_wp_error( $result ) ) {
+    unset( $metadata[ Chidemoon_Core_Responsive_Images::META_KEY ] );
+    error_log( 'Chidemoon watermark: ' . $result->get_error_message() );
+   }
   }
   return $metadata;
  }
@@ -92,6 +95,9 @@ final class Chidemoon_Core_Look_Watermark {
   $metadata = $metadata ?? wp_get_attachment_metadata( $id );
   $files = array( $file );
   foreach ( $metadata['sizes'] ?? array() as $size ) { $files[] = dirname( $file ) . '/' . $size['file']; }
+  foreach ( $metadata[ Chidemoon_Core_Responsive_Images::META_KEY ]['variants'] ?? array() as $size ) {
+   $files[] = dirname( $file ) . '/' . $size['file'];
+  }
   if ( ! empty( $metadata['original_image'] ) ) { $files[] = dirname( $file ) . '/' . $metadata['original_image']; }
   $uploads = wp_get_upload_dir();
   $manifest = Chidemoon_Core_Responsive_Images::index( get_option( 'chidemoon_responsive_images_v1', array() ) );
@@ -185,7 +191,10 @@ final class Chidemoon_Core_Look_Watermark {
   switch ( $mime ) {
    case 'image/jpeg': $ok = imagejpeg( $image, $tmp, 94 ); break;
    case 'image/png': $ok = imagepng( $image, $tmp, 6 ); break;
-   case 'image/webp': $ok = imagewebp( $image, $tmp, 94 ); break;
+   case 'image/webp':
+    $quality = preg_match( '/^ch-opt-\d+-\d+-v2-/', basename( $path ) ) ? 78 : 94;
+    $ok = imagewebp( $image, $tmp, $quality );
+    break;
    case 'image/avif': $ok = function_exists( 'imageavif' ) && imageavif( $image, $tmp, 90 ); break;
    default: $ok = false;
   }

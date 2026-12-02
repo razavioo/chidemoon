@@ -112,6 +112,15 @@ wp --user=1 eval-file /path/to/tests/elementor-upgrade-save.php
 
 ## انتشار و بازگشت
 
+وردپرس هنگام بارگذاری یا وارد کردن تصاویر JPEG، PNG، WebP و AVIF، نسخه‌های WebP سبک‌تر را تا عرض ۱۴۴۰ پیکسل می‌سازد. مرورگر اندازه مناسب کارت، تصویر شاخص یا گالری را انتخاب می‌کند و فایل اصلی برای بزرگ‌نمایی در دسترس می‌ماند.
+
+پس از انتشار، تصاویر موجود را با WP-CLI و همان PHP دارای پشتیبانی WebP که وردپرس استفاده می‌کند، در دسته‌های کوچک تکمیل کنید. اجرای بدون `apply` پیش‌نمایش است. برای دسته بعد از مقدار `nextOffset` در خروجی استفاده کنید.
+
+```sh
+wp --user=1 eval-file /tools/optimize-important-images.php apply 0 250
+wp --user=1 eval-file /tools/verify-image-optimization.php
+```
+
 `ops/create-release-bundle.sh` از commit تمیز بسته دارای checksum می‌سازد. قبل از انتشار، `node --test tests/*.test.mjs`، بررسی PHP و `tools/verify-elementor.php` اجرا شوند. تغییرات داده و فعال‌سازی Hello باید در همان پنجره انتشار انجام شوند؛ تغییر symlink به‌تنهایی مهاجرت پایگاه داده را برنمی‌گرداند.
 
 برای اولین مهاجرت نصب موجود، `bash ops/deploy-elementor-rebuild.sh <source.tar.gz> <images.tar.gz>` استفاده می‌شود. این دستور پیش از تغییر سایت از پایگاه داده و رسانه‌ها نسخه می‌گیرد، حالت نگهداری را فعال می‌کند، قالب‌ها را می‌سازد و پس از آزمون Hello سایت را باز می‌کند. شکست مهاجرت، release و پایگاه داده قبلی را برمی‌گرداند. انتشارهای بعدی با `ops/deploy-release-bundle.sh` انجام می‌شوند و داده‌های ویرایش‌شده المنتور بازنویسی نمی‌شوند.

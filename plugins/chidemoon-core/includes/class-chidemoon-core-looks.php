@@ -288,7 +288,10 @@ final class Chidemoon_Core_Looks {
     $content = self::render($scene->ID,'',false);
    }
    if (!$content) continue;
-   if($hero){$sizes=count($cards)<2?'(max-width: 767px) calc((100vw - 54px) / 2), (max-width: 1280px) 24vw, 320px':'(max-width: 767px) calc(100vw - 44px), 640px';$tags=new WP_HTML_Tag_Processor($content);while($tags->next_tag()){if(in_array($tags->get_tag(),['IMG','SOURCE'],true))$tags->set_attribute('sizes',$sizes);}$content=$tags->get_updated_html();}
+   if ( $hero ) {
+    $sizes = count( $cards ) < 2 ? '(max-width: 767px) calc((100vw - 54px) / 2), (max-width: 1280px) 24vw, 320px' : '(max-width: 767px) calc(100vw - 44px), 640px';
+    $content = self::scene_sizes( $content, $sizes, true );
+   }
    // Every placement needs independent IDs for accessible popover controls.
    $content=str_replace('ch-scene-'.$scene->ID.'-', 'ch-home-'.($hero?'hero':'row').'-'.$scene->ID.'-', $content);
    $cards[]='<article class="ch-home-look-card" data-look-id="'.(int)$scene->ID.'">'.self::link_scene( $content, $scene ).($hero?'':'<a class="ch-home-look-link" href="'.esc_url( self::scene_url( $scene ) ).'">دیدن چیدمان <span class="ch-look-link-arrow" aria-hidden="true">&#8592;</span></a>').'</article>';
@@ -343,13 +346,18 @@ final class Chidemoon_Core_Looks {
  public static function scene_image( int $id, bool $first = false ): string {
   $image = wp_get_attachment_image( $id, 'full', false, array( 'class' => 'ch-scene-image', 'loading' => $first ? 'eager' : 'lazy', 'fetchpriority' => $first ? 'high' : 'auto', 'decoding' => 'async', 'sizes' => '(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) calc(100vw - 48px), 1232px' ) );
   $variants = (array) get_post_meta( $id, '_chidemoon_look_webp', true );
-  $responsive=Chidemoon_Core_Responsive_Images::index(get_option('chidemoon_responsive_images_v1',[]));
-  if(!empty($responsive['images'][$id]['variants']))$variants=$responsive['images'][$id]['variants'];
+  if ( class_exists( 'Chidemoon_Core_Responsive_Images' ) ) {
+   $entry = Chidemoon_Core_Responsive_Images::entry( $id );
+   // New derivatives are already in the attachment img's srcset, including in REST responses.
+   if ( ! empty( $entry['source'] ) ) { return $image; }
+   if ( ! empty( $entry['variants'] ) ) { $variants = $entry['variants']; }
+  }
   if ( ! $image || ! $variants ) { return $image; }
   $srcset = array();
   foreach ( $variants as $variant ) {
    if ( ! is_array( $variant ) || empty( $variant['url'] ) || empty( $variant['width'] ) ) { continue; }
-   $srcset[] = esc_url( $variant['url'] ) . ' ' . (int) $variant['width'] . 'w';
+   $url = class_exists( 'Chidemoon_Core_Look_Watermark' ) ? Chidemoon_Core_Look_Watermark::image_url( $variant['url'], $id ) : $variant['url'];
+   $srcset[] = esc_url( $url ) . ' ' . (int) $variant['width'] . 'w';
   }
   if ( ! $srcset ) { return $image; }
   return '<picture><source type="image/webp" srcset="' . esc_attr( implode( ', ', $srcset ) ) . '" sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) calc(100vw - 48px), 1232px">' . $image . '</picture>';
@@ -377,7 +385,7 @@ final class Chidemoon_Core_Looks {
    $title = '<a class="ch-hotspot-product-title" href="' . esc_url( Chidemoon_Core_Affiliate::tracking_url( $product->get_id() ) ) . '" target="_blank" rel="nofollow sponsored noopener">' . esc_html( $product->get_name() ) . '</a>';
    $style = 'left:' . max( 0, min( 100, (float) $point['x'] ) ) . '%;top:' . max( 0, min( 100, (float) $point['y'] ) ) . '%';
    $html .= '<button type="button" class="ch-scene-point" style="' . esc_attr( $style ) . '" aria-expanded="false" aria-controls="' . esc_attr( $key ) . '" aria-label="' . esc_attr( 'مشاهده ' . $product->get_name() ) . '"><span aria-hidden="true"></span></button>';
-   $html .= '<div class="ch-scene-popover" id="' . esc_attr( $key ) . '" hidden>' . $product->get_image( 'woocommerce_thumbnail' ) . '<div><strong>' . $title . '</strong>' . $offer . '</div></div>';
+   $html .= '<div class="ch-scene-popover" id="' . esc_attr( $key ) . '" hidden>' . $product->get_image( 'woocommerce_thumbnail', array( 'loading' => 'lazy', 'sizes' => '48px' ) ) . '<div><strong>' . $title . '</strong>' . $offer . '</div></div>';
   }
   return $html . '</div>';
  }
@@ -412,10 +420,26 @@ final class Chidemoon_Core_Looks {
   $url = esc_url( self::scene_url( $look ) );
   $label = (string) get_post_meta( $look->ID, '_reycob_stl_heading', true ) ?: get_the_title( $look );
   $content = preg_replace( '~^<h2>.*?</h2>~s', '', $content, 1 ) ?? $content;
+  $content = self::scene_sizes( $content, '(max-width: 767px) 82vw, 360px' );
   return '<article class="ch-home-look-card" data-look-id="' . (int) $look->ID . '">' .
    '<h3 class="ch-home-look-title"><a href="' . $url . '">' . esc_html( $label ) . '</a></h3>' .
    self::link_scene( $content, $look ) . '<a class="ch-home-look-link" href="' . $url .
    '">دیدن چیدمان <span class="ch-look-link-arrow" aria-hidden="true">&#8592;</span></a></article>';
+ }
+
+ private static function scene_sizes( string $content, string $sizes, bool $hero = false ): string {
+  $tags = new WP_HTML_Tag_Processor( $content );
+  while ( $tags->next_tag() ) {
+   if ( $tags->get_tag() === 'SOURCE' && $tags->get_attribute( 'srcset' ) ) {
+    $tags->set_attribute( 'sizes', $sizes );
+   }
+   if ( $tags->get_tag() !== 'IMG' || ! $tags->has_class( 'ch-scene-image' ) ) { continue; }
+   $tags->set_attribute( 'sizes', $sizes );
+   $tags->set_attribute( 'loading', $hero ? 'eager' : 'lazy' );
+   if ( $hero ) { $tags->set_attribute( 'fetchpriority', 'high' ); }
+   else { $tags->remove_attribute( 'fetchpriority' ); }
+  }
+  return $tags->get_updated_html();
  }
 
  private static function detail_products( int $id ): string {
