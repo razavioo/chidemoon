@@ -5,6 +5,7 @@
 		'.ch-home-look-strip', '.ch-home-room-tabs', '.ch-recommendation-row',
 		'.ch-home-products-row .elementor-loop-container',
 		'.ch-home-magazine-row .elementor-loop-container',
+		'.ch-look-shopping :is(.elementor-loop-container, ul.products)',
 		'.ch-product-section-nav', '.chidemoon-comparison-table-wrap'
 	].join(', ');
 
@@ -78,6 +79,7 @@
 			const update = () => {
 				const position = Math.abs(row.scrollLeft);
 				const max = row.scrollWidth - row.clientWidth;
+				if (row.closest('.ch-look-shopping')) row.tabIndex = max > 1 ? 0 : -1;
 				controls.hidden = max <= 1 || !row.clientWidth;
 				row.classList.toggle('ch-horizontal-draggable', max > 1);
 				controls.style.setProperty('--ch-row-center', row.offsetHeight / 2 + 'px');
@@ -944,8 +946,12 @@
 				const headerStyle = header && getComputedStyle(header);
 				const pinned = headerStyle && ['sticky', 'fixed'].includes(headerStyle.position);
 				const top = pinned ? (parseFloat(headerStyle.top) || 0) + header.offsetHeight : 0;
+				const offset = top + nav.offsetHeight + 12;
+				// WordPress already reserves scroll padding for the admin bar.
+				const scrollPadding = parseFloat(getComputedStyle(document.scrollingElement).scrollPaddingTop) || 0;
 				product.style.setProperty('--ch-product-nav-top', `${top}px`);
-				product.style.setProperty('--ch-product-section-offset', `${top + nav.offsetHeight + 12}px`);
+				product.style.setProperty('--ch-product-section-offset', `${offset}px`);
+				product.style.setProperty('--ch-product-section-scroll-margin', `${offset - scrollPadding}px`);
 			};
 			const sectionNavResize = new ResizeObserver(measureSectionNav);
 			sectionNavResize.observe(nav);

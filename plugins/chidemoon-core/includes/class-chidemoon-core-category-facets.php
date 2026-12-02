@@ -8,6 +8,42 @@ final class Chidemoon_Core_Category_Facets {
  public static function fields(): array {
   if (!is_product_category()) { return array(); }
   $term=get_queried_object();$names=array($term->name);
+  if ('ventilation-cooling-and-heating' === $term->slug) return ['hvac_type'=>'نوع دستگاه','brand'=>'برند'];
+  if ('rugs-floor-mats' === $term->slug) return ['rug_type'=>'نوع فرش','rug_material'=>'جنس','size'=>'ابعاد'];
+  $profiles = [
+   'furniture'=>['size'=>'ابعاد'],
+   'living-room-furniture'=>['size'=>'ابعاد'],
+   'sofas'=>['seat_count'=>'ظرفیت نشیمن'],
+   'outdoor-seating'=>['seat_count'=>'ظرفیت نشیمن'],
+   'kids-furniture'=>['kids_furniture_type'=>'نوع مبلمان','size'=>'ابعاد'],
+   'rocking-chairs'=>['rocking_type'=>'نوع محصول'],
+   'dining-tables-chairs'=>['dining_type'=>'نوع محصول','seat_count'=>'ظرفیت نشیمن','size'=>'ابعاد'],
+   'coffee-side-tables-poufs'=>['coffee_table_type'=>'نوع محصول','size'=>'ابعاد'],
+   'console-tables'=>['console_type'=>'نوع محصول','size'=>'ابعاد'],
+   'tv-stands'=>['tv_mount'=>'نوع نصب','size'=>'ابعاد'],
+   'runners'=>['size'=>'ابعاد'],
+   'office-furniture'=>['size'=>'ابعاد'],
+   'writing-desks'=>['size'=>'ابعاد'],
+   'bookcases'=>['size'=>'ابعاد'],
+   'lighting'=>['lighting_type'=>'نوع چراغ'],
+   'floor-bedside-lamps'=>['lamp_type'=>'نوع آباژور'],
+   'desk-lamps'=>['desk_lamp_type'=>'نوع چراغ مطالعه'],
+   'wall-lights'=>['size'=>'ابعاد'],
+   'decorative-accessories'=>['decor_type'=>'نوع دکوری'],
+   'shelves-wall-decor'=>['wall_decor_type'=>'نوع محصول','size'=>'ابعاد'],
+   'storage-baskets'=>['size'=>'ابعاد'],
+   'گل-و-گیاه-مصنوعی'=>['plant_type'=>'نوع گیاه'],
+   'vases'=>['size'=>'ابعاد'],
+   'serving'=>['serving_type'=>'نوع ظرف','serving_capacity'=>'تعداد نفرات سرویس'],
+   'kitchen-organizers'=>['organizer_type'=>'نوع نظم‌دهنده','size'=>'ابعاد'],
+   'non-electric-cookware'=>['cookware_type'=>'نوع ظرف'],
+   'cookware'=>['cookware_type'=>'نوع ظرف'],
+   'beds'=>['bed_type'=>'نوع تخت','bed_capacity'=>'ظرفیت تخت','size'=>'ابعاد'],
+   'bedding'=>['bedding_type'=>'نوع کالای خواب','bed_capacity'=>'اندازهٔ تخت','size'=>'ابعاد'],
+   'nursery-mobiles'=>['mobile_theme'=>'طرح آویز'],
+  ];
+  $slug = rawurldecode($term->slug);
+  if (isset($profiles[$slug])) return $profiles[$slug];
   foreach(get_ancestors($term->term_id,'product_cat','taxonomy') as $id){$t=get_term($id,'product_cat');if($t&&!is_wp_error($t))$names[]=$t->name;}
   $family=implode(' ',$names);
   if(preg_match('/تابلو/u',$family))return array('board_material'=>'جنس','board_style'=>'سبک','size'=>'ابعاد');
@@ -45,7 +81,115 @@ final class Chidemoon_Core_Category_Facets {
   $description=get_post_meta($id,Chidemoon_Core_Source_Importer::META_DESCRIPTION,true);
   $text=self::normalize($title.' '.(is_string($description)&&$description!==''?$description:$p->get_description()));
   $values=array();
-  if($field==='brand'){
+  static $product_types = [
+   'serving_type' => [
+    'قاشق، کارد و چنگال' => '^(?:سرویس\s*(?:کامل\s*)?)?(?:قاشق|چاقو|کارد|چنگال)',
+    'سینی و دیس' => '^(?:سینی|دیس)',
+    'بشقاب و پیش‌دستی' => 'بشقاب|پیش\s*دستی',
+    'کاسه و پیاله' => '^(?:[0-9]+\s*عدد\s*)?(?:کاسه|پیاله)',
+    'سرویس غذاخوری' => 'سرویس\s*غذاخوری',
+    'سرویس پذیرایی' => '(?:ست|سرویس)\s*پذیرای',
+    'لیوان و پارچ' => '^(?:لیوان|پارچ|ماگ|بطری)',
+    'چای‌خوری، فنجان و قندان' => 'چای\s*خوری|^(?:فنجان|قندان|قوری)|شات\s*قهوه',
+    'ظروف هفت‌سین' => '^هفت\s*سین',
+    'ظروف سرو و تنقلات' => '(?:آجیل|شیرینی|شکلات|میوه|سوفله|حلوا|مربا)\s*خوری|تنقلات|ظرف\s*(?:میوه|گردو|پذیرایی)|کشکول',
+   ],
+   'organizer_type' => [
+    'بانکه و جای ادویه' => 'بانکه|جینجر\s*جار|جا\s*(?:ادویه|حبوبات|برنج)|پا\s*سماوری|سرویس\s*ادویه',
+    'جا نانی' => 'جا\s*نون[یي]|جا\s*نان',
+    'جا قاشقی و جا کاردی' => 'جا\s*قاشق|جا\s*کارد',
+    'کاور لوازم آشپزخانه' => '^کاور',
+    'محافظ پاشش روغن' => 'محافظ.*روغن',
+   ],
+   'cookware_type' => [
+    'تابه' => 'ماهی\s*تابه|\bتابه\b',
+    'قابلمه و دیزی' => 'قابلمه|دیزی',
+   ],
+   'bed_type' => [
+    'تخت دوطبقه' => 'دو\s*طبقه',
+    'تخت کودک' => 'تخت.*کودک|طرح\s*کلبه',
+    'سرویس خواب' => 'سرویس\s*خواب|تخت.*(?:پاتختی|دراور)',
+    'تخت خواب' => 'تخت',
+   ],
+   'bedding_type' => [
+    'تور تخت و پشه‌بند' => 'تور\s*تخت|پشه\s*بند',
+    'کوسن و محافظ تخت' => '^(?:کوسن|محافظ|گارد|بالشتک)',
+    'پتو' => '^پتو|^شال\s*مبل.*پتو|^(?:انواع|وسایل).*پتو',
+    'روتختی' => '^رو\s*تختی',
+    'ملحفه و روبالشی' => '^(?:ملحفه|رو\s*بالش[تی]ی?)',
+   ],
+   'mobile_theme' => [
+    'خرس تدی' => 'تدی|خرس',
+    'بالن' => 'بالن',
+   ],
+   'kids_furniture_type'=>['میز و صندلی کودک'=>'میز\s*و\s*صندلی','صندلی راک کودک'=>'راکر?|گهوارهٔ?\s*راک','تخت کودک'=>'تخت'],
+   'rocking_type'=>['صندلی راک'=>'\bراک\b','تاب ریلکسی'=>'تاب\s*ریلکسی'],
+   'dining_type'=>['ست میز و صندلی'=>'میز\s*و\s*صندلی','صندلی اپن'=>'صندلی\s*(?:آپن|اپن|کانتر)','صندلی غذاخوری'=>'صندلی\s*(?:غذاخوری|ناهارخوری|نهارخوری)','میز غذاخوری'=>'میز\s*(?:غذاخوری|ناهارخوری|نهارخوری)'],
+   'coffee_table_type'=>['ست جلومبلی و عسلی'=>'جلو\s*مبلی.*عسلی','میز جلومبلی'=>'جلو\s*مبلی','میز عسلی و کنارمبلی'=>'عسلی|کنار\s*مبلی','پاف'=>'^پاف'],
+   'console_type'=>['بوفه'=>'^بوفه','آینه و کنسول'=>'آی(?:ی)?نه\s*و\s*کنسول','کنسول'=>'کنسول'],
+   'tv_mount'=>['دیواری'=>'دیواری|تی\s*وی\s*وال','زمینی'=>'زمینی|پایه\s*دار|پایه\s*فلزی'],
+   'lighting_type'=>['چراغ مطالعه'=>'چراغ\s*مطالعه','چراغ دیواری'=>'دیوار\s*کوب|چراغ\s*(?:خواب\s*)?دیواری','لوستر و چراغ سقفی'=>'لوستر|چراغ\s*سقفی','آباژور و چراغ خواب'=>'[آا]باژور|چراغ\s*خواب','ریسه'=>'ریسه'],
+   'lamp_type'=>['ایستاده'=>'ایستاده|کنار\s*سالنی','رومیزی'=>'رومیزی','چراغ خواب دیواری'=>'دیواری'],
+   'desk_lamp_type'=>['گیره‌ای'=>'گیره','شارژی'=>'شارژی'],
+   'decor_type'=>['تابلو'=>'^(?:استیکر و )?تابلو','ساعت'=>'^ساعت','آینه'=>'^(?:قاب )?[آا][یي]ی?نه','شمعدان'=>'^شمعدان|^جا\s*شمعی','گلدان'=>'^گلد[اوی]ن','شلف و دیوارکوب'=>'^(?:شلف|دیوار\s*کوب)|دیوار\s*کوب','گل و گیاه مصنوعی'=>'^گل|^شاخه|^درختچه|^بوته','سبد و نظم‌دهنده'=>'^سبد|^ارگانایزر|^باکس'],
+   'wall_decor_type'=>['شلف'=>'شلف','دیوارکوب'=>'دیوار\s*کوب'],
+   'plant_type'=>['درختچه'=>'درختچه|درخت','بوته'=>'بوته','شاخه'=>'شاخه'],
+  ];
+  if (isset($product_types[$field])) {
+   $title = str_replace('‌', ' ', $title);
+   foreach ($product_types[$field] as $label => $pattern) {
+    if (preg_match('~'.$pattern.'~u', $title)) {
+     $values[] = $label;
+     if ('desk_lamp_type' !== $field) break;
+    }
+   }
+  } elseif ('seat_count' === $field) {
+   $title = str_replace('‌', ' ', $title);
+   if (preg_match('/(?<![0-9])([1-9][0-9]?)\s*نفره/u', $title, $m)) $values[] = $m[1].' نفره';
+   elseif (preg_match('/(?:تک|یک)\s*نفره/u', $title)) $values[] = '1 نفره';
+   elseif (preg_match('/دو\s*نفره/u', $title)) $values[] = '2 نفره';
+   elseif (preg_match('/سه\s*نفره/u', $title)) $values[] = '3 نفره';
+  } elseif ('bed_capacity' === $field) {
+   $title = str_replace('‌', ' ', $title);
+   if (preg_match('/(?:تک|یک|(?<!\d)1)\s*نفره/u', $title)) $values[] = 'یک‌نفره';
+   if (preg_match('/(?:دو|(?<!\d)2)\s*نفره/u', $title)) $values[] = 'دونفره';
+  } elseif ('serving_capacity' === $field) {
+   if (preg_match('/(?<![0-9])([1-9][0-9]?)\s*نفره/u', $title, $m)) $values[] = $m[1].' نفره';
+  } elseif ($field === 'hvac_type') {
+   $types = [
+    'کولر آبی'=>'کولر\s*آبی',
+    'کولر گازی'=>'کولر\s*گازی|اسپلیت',
+    'پنکه'=>'پنکه',
+    'گرمایش و سرمایش دوکاره'=>'گرما\s*[\/و-]\s*سرما|سرمایشی\s+و\s+گرمایشی',
+    'کرسی برقی'=>'کرسی\s*برقی',
+    'بخاری هیزمی'=>'بخاری\s*هیزمی',
+    'بخاری نفتی'=>'بخاری.*نفتی',
+    'بخاری گازی'=>'بخاری.*گازی',
+    'بخاری برقی'=>'بخاری.*برقی|فن\s*هیتر|هیتر\s*برقی',
+   ];
+   foreach ($types as $label => $pattern) {
+    if (preg_match('/'.$pattern.'/u', $title)) {
+     $values[] = $label;
+     break;
+    }
+   }
+  } elseif ($field === 'rug_type') {
+   $patterns = ['دستبافت'=>'دست[\s‌-]*بافت','ماشینی'=>'ماشینی|[0-9]+\s*شانه','فرشینه'=>'فرشینه|فرش\s+چاپی'];
+   foreach ($patterns as $label => $pattern) {
+    if (preg_match('/'.$pattern.'/u', $title) || (preg_match('/'.$pattern.'/u', $text) && !$values)) $values[] = $label;
+   }
+  } elseif ($field === 'rug_material') {
+   $terms = wp_get_object_terms($id, 'pa_material', ['fields'=>'names']);
+   $materials = is_wp_error($terms) ? '' : implode(' ', $terms);
+   $facts = $p->get_meta('_chidemoon_detailed_specs_v1');
+   foreach (($facts['specs'] ?? []) as $label => $value) {
+    if (is_scalar($value) && preg_match('/جنس|الیاف|نخ/u', $label)) $materials .= ' '.$value;
+   }
+   $materials .= ' '.preg_replace('/طرح\s+حصیری/u', '', $text);
+   foreach (['پشم'=>'پشم','ابریشم'=>'ابریشم','پنبه'=>'پنبه','جوت و کنف'=>'جوت|کنف','مخمل'=>'مخمل','حصیر'=>'حصیر','اکریلیک'=>'اکریلیک|اکرولیک','پلی‌استر'=>'پلی[\s‌-]*استر','پلی‌پروپیلن'=>'پلی[\s‌-]*پروپیلن|\bBCF\b','نمد'=>'نمد'] as $label=>$pattern) {
+    if (preg_match('/'.$pattern.'/iu', $materials)) $values[] = $label;
+   }
+  } elseif($field==='brand'){
    $brand=get_post_meta($id,'_chidemoon_source_brand',true);if(is_string($brand)&&trim($brand)!=='')$values[]=self::normalize($brand);
    foreach(array('product_brand','pa_brand') as $tax){if(taxonomy_exists($tax)){foreach(wp_get_object_terms($id,$tax) as $t){if($t instanceof WP_Term)$values[]=$t->name;}}}
    foreach($p->get_attributes() as $a){if(!$a->is_taxonomy()&&preg_match('/brand|برند|مارک/iu',$a->get_name()))$values=array_merge($values,$a->get_options());}
@@ -91,7 +235,8 @@ final class Chidemoon_Core_Category_Facets {
   }return $html;
  }
  public static function matching_ids(array $input): ?array {
-  $selected=array();foreach(array('brand','size','board_material','board_style') as $field){$s=Chidemoon_Core_Discovery::selection('ch_'.$field,$input);if($s)$selected[$field]=$s;}
+  $fields = array_unique(array_merge(['brand','size','board_material','board_style'], array_keys(self::fields())));
+  $selected=array();foreach($fields as $field){$s=Chidemoon_Core_Discovery::selection('ch_'.$field,$input);if($s)$selected[$field]=$s;}
   if(!$selected)return null;
   $scope=Chidemoon_Core_Discovery::category_product_ids();
   if(null===$scope)$scope=get_posts(array_merge(array('post_type'=>'product','post_status'=>'publish','posts_per_page'=>-1,'fields'=>'ids','no_found_rows'=>true),Chidemoon_Core_Discovery::query_filters(array())));

@@ -73,10 +73,26 @@ final class Chidemoon_Core_Discovery {
   }
   return $groups;
  }
+ private static function facet_name_key( string $name ): string {
+  return preg_replace('/[\s\p{Cf}\p{M}]+/u', '', Chidemoon_Core_Category_Facets::normalize($name));
+ }
+ private static function facet_aliases( string $taxonomy, array $selected ): array {
+  if (!$selected) return [];
+  $terms = get_terms(['taxonomy'=>$taxonomy,'hide_empty'=>false]);
+  if (is_wp_error($terms)) return $selected;
+  $keys = [];
+  foreach ($terms as $term) {
+   if (in_array($term->slug,$selected,true)) $keys[self::facet_name_key($term->name)] = true;
+  }
+  foreach ($terms as $term) {
+   if (isset($keys[self::facet_name_key($term->name)])) $selected[] = $term->slug;
+  }
+  return array_values(array_unique($selected));
+ }
  public static function query_filters( array $input ): array {
   $tax = array( 'relation' => 'AND', array( 'taxonomy' => 'product_type', 'field' => 'slug', 'terms' => array( 'external' ) ) );
   foreach ( Chidemoon_Core_Enrichment::TAXONOMIES as $field => $taxonomy ) {
-   $selected = self::selection( 'ch_' . $field, $input );
+   $selected = self::facet_aliases($taxonomy, self::selection( 'ch_' . $field, $input ));
    $group_selected = self::selection( 'ch_' . $field . '_group', $input );
    if ( in_array( $field, array( 'color', 'material' ), true ) && $group_selected ) {
     $group_ids = array(); $groups = self::groups( $taxonomy );
@@ -134,6 +150,52 @@ final class Chidemoon_Core_Discovery {
   $fields = array('color','material','style','room','features','suitability');
   if ( ! is_product_category() ) { return $fields; }
   $term = get_queried_object();
+  $profiles = [
+   'cushions'=>['room'], 'sofa-throws'=>['room'], 'decorative-textiles'=>['room'],
+   'rugs-floor-mats'=>['color','room'], 'carpets'=>['color','material','room'],
+   'furniture-decoration'=>['room','style','color','material'],
+   'furniture'=>['style','material','color','room'],
+   'living-room-furniture'=>['style','material','color'],
+   'sofas'=>['style','material','color'],
+   'outdoor-seating'=>['material','color'],
+   'kids-furniture'=>['material','color'],
+   'rocking-chairs'=>['material','color'],
+   'dining-tables-chairs'=>['material','color'],
+   'coffee-side-tables-poufs'=>['material','style','color'],
+   'console-tables'=>['material','style','color'],
+   'tv-stands'=>['material','style','color'],
+   'runners'=>['material','color'],
+   'office-furniture'=>['material','color'],
+   'writing-desks'=>['material','color'],
+   'bookcases'=>['material','color'],
+   'lighting'=>['room','style','color'],
+   'floor-bedside-lamps'=>['room','material','color'],
+   'desk-lamps'=>['features','color'],
+   'wall-lights'=>['room','color'],
+   'decorative-lighting'=>['room','color','features'],
+   'decorative-accessories'=>['room','material','color'],
+   'wall-art'=>['color'],
+   'shelves-wall-decor'=>['room','material','color'],
+   'storage-baskets'=>['material','room','color'],
+   'گل-و-گیاه-مصنوعی'=>['color','room'],
+   'ventilation-cooling-and-heating'=>['features'],
+   'kitchen-appliances'=>['material','color'],
+   'serving'=>['material','color'],
+   'kitchen-organizers'=>['material','features'],
+   'non-electric-cookware'=>['material','features'],
+   'cookware'=>['material','features'],
+   'bedroom-essentials'=>['material','color'],
+   'bedding'=>['material','color','features'],
+   'beds'=>['material','color','style'],
+   'nursery-mobiles'=>['color'],
+   'vases'=>['material','color'],
+  ];
+  foreach (array_merge([$term->term_id], get_ancestors($term->term_id,'product_cat')) as $id) {
+   $category = get_term($id,'product_cat');
+   if ($category && !is_wp_error($category) && isset($profiles[rawurldecode($category->slug)])) {
+    return $profiles[rawurldecode($category->slug)];
+   }
+  }
   $names = array($term->name);
   foreach ( get_ancestors($term->term_id, 'product_cat', 'taxonomy') as $id ) {
    $ancestor = get_term($id, 'product_cat');
@@ -196,20 +258,29 @@ final class Chidemoon_Core_Discovery {
  private static function checkbox( string $key, string $value, string $label, array $input ): string { return '<label><input type="checkbox" name="' . esc_attr( $key ) . '[]" value="' . esc_attr( $value ) . '" ' . checked( in_array( $value, self::selection( $key, $input ), true ), true, false ) . '> ' . esc_html( $label ) . '</label> '; }
  private static function facet_label($field){return ['style'=>'سبک‌ها','room'=>'فضاها','color'=>'رنگ‌ها'][$field]??Chidemoon_Core_Enrichment::field_label($field);}
  private static function facet( string $field, string $taxonomy, array $input ): string {
-  if (Chidemoon_Core_Primary_Facets::values($taxonomy)) {
+  $scope = self::category_product_ids();
+  if (null === $scope && Chidemoon_Core_Primary_Facets::values($taxonomy)) {
    $html='<fieldset><legend>'.esc_html(self::facet_label($field)).'</legend>';
    foreach(Chidemoon_Core_Primary_Facets::terms($taxonomy) as $term)$html.=self::checkbox('ch_'.$field,$term->slug,$term->name,$input);
    return $html.'</fieldset>';
   }
-  $scope = self::category_product_ids();
   if ( array() === $scope ) { return ''; }
   $args = array( 'taxonomy' => $taxonomy, 'hide_empty' => true );
   if ( null !== $scope ) { $args['object_ids'] = $scope; }
   $terms = get_terms( $args );
   if ( is_wp_error( $terms ) || ! $terms ) { return ''; }
   $terms = array_values(array_filter($terms, static fn($term) => ! in_array(strtolower(trim($term->name)), array('none','unknown','not applicable','نامشخص','کاربرد ندارد','—','-'), true) && ! ('features' === $field && 'استند چوبی' === $term->name)));
+  $selected = self::selection('ch_'.$field,$input);
+  $selected_aliases = self::facet_aliases($taxonomy,$selected);
+  $unique = [];
+  foreach ($terms as $term) {
+   $key = self::facet_name_key($term->name);
+   if (!isset($unique[$key]) || in_array($term->slug,$selected,true)) $unique[$key] = $term;
+  }
+  $terms = array_values($unique);
+  $input['ch_'.$field] = $selected_aliases;
   // A single value cannot narrow a category and should not consume sidebar space.
-  if ( ! $terms || (null !== $scope && count($terms) < 2) ) { return ''; }
+  if ( ! $terms || (null !== $scope && count($terms) < 2 && 'room' !== $field) ) { return ''; }
   $html = '<fieldset><legend>' . esc_html( Chidemoon_Core_Enrichment::field_label( $field ) ) . '</legend>';
   $html .= '<label><input type="checkbox" class="ch-facet-all" ' . checked( ! self::selection('ch_' . $field, $input), true, false ) . '> همه</label>';
   foreach ( is_wp_error( $terms ) ? array() : $terms as $term ) {

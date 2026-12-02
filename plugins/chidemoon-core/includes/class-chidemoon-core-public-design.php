@@ -29,6 +29,13 @@ final class Chidemoon_Core_Public_Design {
 		add_filter( 'the_title', array( __CLASS__, 'normalize_persian' ), 100 );
 		add_filter( 'term_name', array( __CLASS__, 'normalize_persian' ), 100 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 30 );
+		add_filter( 'comment_form_logged_in', '__return_empty_string' );
+		add_filter( 'comment_form_defaults', static function ( array $defaults ): array {
+			$defaults['title_reply'] = 'دیدگاهت را بنویس';
+			$defaults['label_submit'] = 'ثبت دیدگاه';
+			$defaults['comment_notes_before'] = '<p class="comment-notes" id="email-notes">' . esc_html__( 'Your email address will not be published.' ) . '</p>';
+			return $defaults;
+		} );
 		add_action( 'elementor/query/chidemoon_looks', array( __CLASS__, 'looks_query' ) );
 		add_action( 'elementor/query/chidemoon_related_posts', array( __CLASS__, 'related_posts_query' ) );
 		add_shortcode( 'chidemoon_room_filters', array( __CLASS__, 'room_filters' ) );
