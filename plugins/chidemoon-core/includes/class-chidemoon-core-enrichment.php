@@ -322,7 +322,7 @@ final class Chidemoon_Core_Enrichment {
     $term = term_exists( $name, $taxonomy );
     if ( ! $term ) {
      $tax = get_taxonomy( $taxonomy );
-     if ( ! $tax || ! current_user_can( $tax->cap->manage_terms ) ) { set_transient( 'chidemoon_enrichment_error_' . get_current_user_id(), 'اجازهٔ افزودن مقدار جدید را ندارید.', 60 ); return; }
+     if ( ! $tax || ! current_user_can( $tax->cap->manage_terms ) ) { set_transient( 'chidemoon_enrichment_error_' . get_current_user_id(), 'اجازه افزودن مقدار جدید را ندارید.', 60 ); return; }
      $term = wp_insert_term( $name, $taxonomy );
     }
     if ( is_wp_error( $term ) ) { set_transient( 'chidemoon_enrichment_error_' . get_current_user_id(), $term->get_error_message(), 60 ); return; }

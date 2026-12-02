@@ -106,7 +106,7 @@ final class Chidemoon_Core_Admin {
 
 	public static function render_click_report(): void {
 		if ( ! current_user_can( 'chidemoon_manage_affiliate' ) ) {
-			wp_die( esc_html__( 'اجازهٔ مشاهدهٔ گزارش کلیک‌ها را ندارید.', 'chidemoon-core' ) );
+			wp_die( esc_html__( 'اجازه مشاهده گزارش کلیک‌ها را ندارید.', 'chidemoon-core' ) );
 		}
 		$days = isset( $_GET['days'] ) && is_scalar( $_GET['days'] ) ? absint( $_GET['days'] ) : 30;
 		$report = self::click_report( $days );
@@ -115,7 +115,7 @@ final class Chidemoon_Core_Admin {
 			echo '<div class="notice notice-error"><p>گزارش بارگذاری نشد. صفحه را تازه کنید؛ در صورت تکرار، وضعیت پایگاه داده را بررسی کنید.</p></div></div>';
 			return;
 		}
-		echo '<form method="get"><input type="hidden" name="page" value="chidemoon-clicks"><label for="chidemoon-click-days">بازهٔ زمانی </label><select id="chidemoon-click-days" name="days">';
+		echo '<form method="get"><input type="hidden" name="page" value="chidemoon-clicks"><label for="chidemoon-click-days">بازه زمانی </label><select id="chidemoon-click-days" name="days">';
 		foreach ( array( 7, 30, 90 ) as $option ) {
 			echo '<option value="' . esc_attr( (string) $option ) . '" ' . selected( $report['days'], $option, false ) . '>' . esc_html( (string) $option ) . ' روز اخیر</option>';
 		}

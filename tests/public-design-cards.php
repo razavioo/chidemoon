@@ -19,7 +19,7 @@ class WC_Product {
 	public function __construct( private int $id ) {}
 	public function get_id(): int { return $this->id; }
 	public function get_price_html(): string { return '<span>1,195,000&nbsp;<bdi>تومان</bdi></span>'; }
-	public function get_meta( string $key ): string { return 'فروشندهٔ نمونه'; }
+	public function get_meta( string $key ): string { return 'فروشنده نمونه'; }
 	public function get_name(): string { return 'چراغ نمونه'; }
 	public function is_type( string $type ): bool { return 'external' === $type; }
 }
@@ -62,7 +62,7 @@ function get_post_meta( int $id, string $key, bool $single = false ) {
 function wp_get_post_categories( int $id, array $args = array() ): array { return isset( $args['fields'] ) ? array( 'room-ideas' ) : array( 8 ); }
 function get_term( int $id, string $taxonomy ): WP_Term { return new WP_Term( $GLOBALS['related_category_count'] ?? 2 ); }
 function wp_strip_all_tags( string $html ): string { return strip_tags( $html ); }
-function get_the_title( int $id ): string { return 1 === $id ? 'چراغ نمونه' : 'ایدهٔ اتاق'; }
+function get_the_title( int $id ): string { return 1 === $id ? 'چراغ نمونه' : 'ایده اتاق'; }
 function get_queried_object_id(): int { return 2; }
 function get_posts( array $args ): array {
 	if ( $GLOBALS['forbid_nested_posts_query'] ?? false ) throw new RuntimeException( 'Related-posts filter must not start a nested post query.' );
@@ -111,36 +111,36 @@ $GLOBALS['test_is_admin'] = false;
 
 $html = '<div class="elementor-posts-container">'
 	. '<article class="elementor-post post-1 type-product"><a class="elementor-post__thumbnail__link" href="/product/"><div class="elementor-post__thumbnail"><img src="/a.jpg" alt="چراغ"></div></a><div class="elementor-post__text"><h2 class="elementor-post__title"><a href="/product/">چراغ نمونه</a></h2><div class="elementor-post__excerpt">توضیح</div><a class="elementor-post__read-more" href="/product/">مشاهده</a></div></article>'
-	. '<article class="elementor-post post-2 type-post"><div class="elementor-post__text"><h2 class="elementor-post__title"><a href="/idea/">ایدهٔ اتاق</a></h2><a class="elementor-post__read-more" href="/idea/">مشاهده</a></div></article>'
+	. '<article class="elementor-post post-2 type-post"><div class="elementor-post__text"><h2 class="elementor-post__title"><a href="/idea/">ایده اتاق</a></h2><a class="elementor-post__read-more" href="/idea/">مشاهده</a></div></article>'
 	. '</div>';
 $editorial_widget = new Test_Widget( 'archive-posts', 'ch-editorial-feed ch-search-results-feed' );
 $result = Chidemoon_Core_Public_Design::content_card_details( $html, $editorial_widget );
 check( str_contains( $result, 'ch-content-type--product">محصول</span>' ), 'Product type is visible.' );
-check( str_contains( $result, 'ch-content-type--post">ایدهٔ مفهومی</span>' ), 'Conceptual look is labelled before opening.' );
+check( str_contains( $result, 'ch-content-type--post">ایده مفهومی</span>' ), 'Conceptual look is labelled before opening.' );
 check( str_contains( $result, '۱,۱۹۵,۰۰۰' ), 'Product price uses Persian digits.' );
-check( str_contains( $result, 'فروشنده: فروشندهٔ نمونه' ), 'Merchant is visible on the result card.' );
+check( str_contains( $result, 'فروشنده: فروشنده نمونه' ), 'Merchant is visible on the result card.' );
 check( str_contains( $result, 'aria-label="دیدن محصول: چراغ نمونه"' ), 'Destination action names the product.' );
 check( $html === Chidemoon_Core_Public_Design::content_card_details( $html, new Test_Widget( 'heading' ) ), 'Other widget HTML is unchanged.' );
 check( $html === Chidemoon_Core_Public_Design::content_card_details( $html, new Test_Widget( 'posts' ) ), 'Unmarked posts widgets are unchanged.' );
 check( $html === Chidemoon_Core_Public_Design::content_card_details( $html, new Test_Widget( 'posts', 'other-ch-editorial-feed' ) ), 'Only the exact editorial class is enhanced.' );
 
 function look_card( int $id, Test_Widget $widget ): string {
-	$html = '<article class="elementor-post post-' . $id . ' type-post"><div class="elementor-post__text"><h2 class="elementor-post__title">ایدهٔ اتاق</h2></div></article>';
+	$html = '<article class="elementor-post post-' . $id . ' type-post"><div class="elementor-post__text"><h2 class="elementor-post__title">ایده اتاق</h2></div></article>';
 	return Chidemoon_Core_Public_Design::content_card_details( $html, $widget );
 }
 
 check( str_contains( look_card( 3, $editorial_widget ), 'چیدمان قابل خرید' ), 'An eligible direct hotspot makes a look buyable.' );
-check( str_contains( look_card( 4, $editorial_widget ), 'ایدهٔ مفهومی' ), 'An ineligible direct hotspot stays conceptual.' );
+check( str_contains( look_card( 4, $editorial_widget ), 'ایده مفهومی' ), 'An ineligible direct hotspot stays conceptual.' );
 check( str_contains( look_card( 5, $editorial_widget ), 'چیدمان قابل خرید' ), 'A published source-key product can make a look buyable.' );
-check( str_contains( look_card( 6, $editorial_widget ), 'ایدهٔ مفهومی' ), 'An explicit ineligible product takes precedence over a valid source key.' );
-check( str_contains( look_card( 7, $editorial_widget ), 'ایدهٔ مفهومی' ), 'An unresolved source key stays conceptual.' );
+check( str_contains( look_card( 6, $editorial_widget ), 'ایده مفهومی' ), 'An explicit ineligible product takes precedence over a valid source key.' );
+check( str_contains( look_card( 7, $editorial_widget ), 'ایده مفهومی' ), 'An unresolved source key stays conceptual.' );
 check( str_contains( look_card( 8, $editorial_widget ), 'چیدمان قابل خرید' ), 'One eligible hotspot among several is enough.' );
 check( 'دیدن جزئیات محصول' === Chidemoon_Core_Public_Design::loop_offer_text( 'خرید', new WC_Product( 1 ) ), 'Unreviewed product uses a detail action.' );
 check( 'خرید' === Chidemoon_Core_Public_Design::loop_offer_text( 'خرید', new WC_Product( 4 ) ), 'Reviewed offer retains its action.' );
 check( str_contains( Chidemoon_Core_Public_Design::loop_offer_label( array(), new WC_Product( 1 ) )['attributes']['aria-label'], 'جزئیات محصول' ), 'Unreviewed product label names the detail destination.' );
 check( str_contains( Chidemoon_Core_Public_Design::loop_offer_label( array(), new WC_Product( 4 ) )['attributes']['aria-label'], 'پیشنهاد فروشنده' ), 'Reviewed product label names the seller offer.' );
 $GLOBALS['eligible_product_ids'] = array();
-check( str_contains( look_card( 3, $editorial_widget ), 'ایدهٔ مفهومی' ), 'A hotspot loses its buyable label when eligibility changes.' );
+check( str_contains( look_card( 3, $editorial_widget ), 'ایده مفهومی' ), 'A hotspot loses its buyable label when eligibility changes.' );
 
 $query = new WP_Query();
 $GLOBALS['forbid_nested_posts_query'] = true;

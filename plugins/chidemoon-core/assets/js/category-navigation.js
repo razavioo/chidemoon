@@ -153,7 +153,7 @@
       renderLevel(parent.parentElement,upper && rootsList.contains(upper) ? upper : null); mobile.querySelector('button, a')?.focus();
      }); mobile.append(back);
      const source = parent.querySelector(':scope > a');
-     const all = document.createElement('a'); all.href = source.href; all.className = 'ch-category-view-all'; all.textContent = `همهٔ محصولات ${source.textContent.trim()}`; mobile.append(all);
+     const all = document.createElement('a'); all.href = source.href; all.className = 'ch-category-view-all'; all.textContent = `همه محصولات ${source.textContent.trim()}`; mobile.append(all);
     }
     const grid = document.createElement('div'); grid.className = 'ch-category-mobile-grid';
     [...list.children].filter(item => item.matches('li')).forEach(item => {

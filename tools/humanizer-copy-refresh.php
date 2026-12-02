@@ -9,7 +9,7 @@ $walk=function(&$items,$about=false)use(&$walk,&$count,$id,$home){foreach($items
 $about=$about||str_contains($n['settings']['css_classes']??'','ch-footer-about');
 if($id===$home&&($n['id']??'')==='854f20c3'){$n['settings']['editor']='<p>از چیدمان‌ها ایده بگیر، محصولات رو مقایسه کن و برای خونه‌ات انتخاب کن.</p>';$count++;}
 if($id===$home&&($n['id']??'')==='b384c405'){$n['settings']['text']='مقایسه محصولات';$count++;}
-if($about&&($n['widgetType']??'')==='text-editor'&&!str_contains($n['settings']['_css_classes']??'','ch-footer-tagline')){$n['settings']['editor']='<p>چیدمون جاییه برای ایده گرفتن از چیدمان‌ها و مقایسهٔ وسایل خونه.</p>';$count++;}
+if($about&&($n['widgetType']??'')==='text-editor'&&!str_contains($n['settings']['_css_classes']??'','ch-footer-tagline')){$n['settings']['editor']='<p>چیدمون جاییه برای ایده گرفتن از چیدمان‌ها و مقایسه وسایل خونه.</p>';$count++;}
 if(!empty($n['elements']))$walk($n['elements'],$about);
 }};$walk($nodes);
 if($count){add_post_meta($id,'_chidemoon_before_humanizer_20261116',wp_slash($raw),true);$doc=\Elementor\Plugin::$instance->documents->get($id,false);if(!$doc||false===$doc->save(['elements'=>$nodes]))throw new Exception('Save failed');}

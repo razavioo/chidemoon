@@ -43,7 +43,7 @@ final class Chidemoon_Core_Compare {
 		$rows = array();
 		$usage = array_map( array(__CLASS__, 'experience_values'), $products );
 		foreach ( self::experience_fields() as $key=>$label ) { $rows[] = array($label, $usage[0][$key]??'', $usage[1][$key]??''); }
-		$html = '<div data-home-editorial-comparison><p class="ch-home-comparison-intro">کدوم محصول برای شما مناسبه؟ جزئی‌ترین مقایسه رو اینجا میبینی</p><p class="chidemoon-comparison-scroll-hint">برای دیدن هر دو محصول، جدول را به چپ و راست بکش.</p><div class="chidemoon-comparison-table-wrap" tabindex="0" role="region" aria-label="مقایسهٔ کاربردی دو چراغ مطالعه"><table class="chidemoon-comparison-table" data-product-count="2"><caption class="chidemoon-sr-only">مقایسهٔ کاربردی دو چراغ مطالعه</caption><thead><tr><th scope="col">در استفادهٔ روزمره</th>';
+		$html = '<div data-home-editorial-comparison><p class="ch-home-comparison-intro">کدوم محصول برای شما مناسبه؟ جزئی‌ترین مقایسه رو اینجا میبینی</p><p class="chidemoon-comparison-scroll-hint">برای دیدن هر دو محصول، جدول را به چپ و راست بکش.</p><div class="chidemoon-comparison-table-wrap" tabindex="0" role="region" aria-label="مقایسه کاربردی دو چراغ مطالعه"><table class="chidemoon-comparison-table" data-product-count="2"><caption class="chidemoon-sr-only">مقایسه کاربردی دو چراغ مطالعه</caption><thead><tr><th scope="col">در استفاده روزمره</th>';
 		foreach ( $products as $product ) {
 			$html .= '<th scope="col"><button type="button" class="chidemoon-comparison-table__remove" data-home-comparison-remove data-home-product="'.(int)$product->get_id().'" aria-label="'.esc_attr('حذف '.$product->get_name().' از مقایسه').'">'.self::remove_icon().'</button><a href="' . esc_url( get_permalink( $product->get_id() ) ) . '">' . $product->get_image( 'woocommerce_thumbnail' ) . '<span>' . esc_html( $product->get_name() ) . '</span></a></th>';
 		}
@@ -60,7 +60,7 @@ final class Chidemoon_Core_Compare {
 	}
 
 	public static function experience_fields(): array {
-		return array( 'space'=>'فضا و جای‌گیری', 'daily_use'=>'راحتی استفادهٔ روزمره', 'mobility'=>'نصب و جابه‌جایی', 'care'=>'نگهداری و نکات کاربردی', 'verdict'=>'جمع‌بندی کاربردی چیدمون' );
+		return array( 'space'=>'فضا و جای‌گیری', 'daily_use'=>'راحتی استفاده روزمره', 'mobility'=>'نصب و جابه‌جایی', 'care'=>'نگهداری و نکات کاربردی', 'verdict'=>'جمع‌بندی کاربردی چیدمون' );
 	}
 
 	/** Only explicitly sourced editorial values are public. Missing values stay empty. */
@@ -83,7 +83,7 @@ final class Chidemoon_Core_Compare {
 		global $product_object;
 		if ( ! $product_object instanceof WC_Product ) { return; }
 		$data = (array) $product_object->get_meta( '_chidemoon_usage_comparison', true );
-		echo '<div class="options_group"><p class="form-field"><strong>مقایسهٔ کاربردی چیدمون</strong></p>';
+		echo '<div class="options_group"><p class="form-field"><strong>مقایسه کاربردی چیدمون</strong></p>';
 		foreach ( self::experience_fields() as $key=>$label ) {
 			woocommerce_wp_select( array('id'=>'_ch_usage_state_'.$key,'label'=>$label.' — وضعیت','value'=>$data['states'][$key]??'unknown','options'=>array('unknown'=>'نامشخص','value'=>'دارای توضیح','not_applicable'=>'نیاز ندارد')) );
 			woocommerce_wp_textarea_input( array( 'id'=>'_ch_usage_'.$key, 'label'=>$label, 'value'=>$data['values'][$key]??'', 'description'=>'تحلیل مستند را بنویسید؛ اطلاعات نامشخص با خط تیره نمایش داده می‌شود.' ) );
@@ -566,7 +566,7 @@ final class Chidemoon_Core_Compare {
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'مدیریت مقایسه محصولات', 'chidemoon-core' ); ?></h1>
-			<p><?php esc_html_e( 'این بخش فقط محصولات منتشر شده، بررسی‌شده و قابل‌خرید را برای مقایسه فهرست می‌کند. مشخصات را در ویرایش محصول تغییر دهید و ظاهر را با ویجت مقایسهٔ المنتور تنظیم کنید.', 'chidemoon-core' ); ?></p>
+			<p><?php esc_html_e( 'این بخش فقط محصولات منتشر شده، بررسی‌شده و قابل‌خرید را برای مقایسه فهرست می‌کند. مشخصات را در ویرایش محصول تغییر دهید و ظاهر را با ویجت مقایسه المنتور تنظیم کنید.', 'chidemoon-core' ); ?></p>
 			<p>
 				<strong><?php esc_html_e( 'آدرس صفحه مقایسه:', 'chidemoon-core' ); ?></strong>
 				<a href="<?php echo esc_url( $compare_url ); ?>" target="_blank"><?php echo esc_html( $compare_url ); ?></a>

@@ -81,6 +81,7 @@ git -C "$ROOT_DIR" archive --format=tar "$revision" -- \
 	tools/type-scale-upgrade.php \
 	tools/font-size-down.php \
 	tools/remove-editorial-category-navigation.php \
+	tools/remove-ezafe-hamza.php \
 	tools/storefront-audit-upgrade.php \
 	tools/editorial-elementor-upgrade.php \
 	tools/rebuild-editorial.php \

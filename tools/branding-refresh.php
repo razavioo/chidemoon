@@ -41,8 +41,8 @@ $brand_media = static function ( string $file, string $title, int $width, int $h
 };
 $brand_logo_id = $brand_media( 'chidemoon-logo-fa.svg', 'چیدمون — لوگوی فارسی طرح ۳', 1147, 232 );
 $brand_wordmark_id = $brand_media( 'chidemoon-wordmark-fa.svg', 'چیدمون — لوگوتایپ فارسی طرح ۳', 455, 119 );
-$brand_symbol_id = $brand_media( 'chidemoon-symbol.svg', 'چیدمون — نشانهٔ مستقل طرح ۳', 292, 169 );
-$brand_icon_id = $brand_media( 'chidemoon-icon-512.png', 'چیدمون — نشانهٔ سایت', 512, 512 );
+$brand_symbol_id = $brand_media( 'chidemoon-symbol.svg', 'چیدمون — نشانه مستقل طرح ۳', 292, 169 );
+$brand_icon_id = $brand_media( 'chidemoon-icon-512.png', 'چیدمون — نشانه سایت', 512, 512 );
 $brand_changed = 0;
 
 foreach ( array( 'site-header', 'site-footer' ) as $brand_slug ) {

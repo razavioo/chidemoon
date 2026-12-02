@@ -36,7 +36,7 @@ $banner = $box( 'ch-home-action', array(
 $matches = 0;
 $replace = static function ( array &$items ) use ( &$replace, &$matches, $banner ): void {
  foreach ( $items as &$item ) {
-  if ( 'button' === ( $item['widgetType'] ?? '' ) && in_array( trim( $item['settings']['text'] ?? '' ), array( 'همه مطالب', 'همهٔ مطالب' ), true ) ) { $item = $banner; ++$matches; }
+  if ( 'button' === ( $item['widgetType'] ?? '' ) && in_array( trim( $item['settings']['text'] ?? '' ), array( 'همه مطالب', 'همه مطالب' ), true ) ) { $item = $banner; ++$matches; }
   else { if ( ! empty( $item['elements'] ) ) { $replace( $item['elements'] ); } }
  }
 };

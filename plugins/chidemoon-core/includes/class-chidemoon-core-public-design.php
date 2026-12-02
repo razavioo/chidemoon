@@ -69,7 +69,7 @@ final class Chidemoon_Core_Public_Design {
 
 	public static function normalize_persian( string $text ): string {
 		if ( is_admin() ) { return $text; }
-		return str_replace( array( "\u{0654}", "\u{0655}", 'ۀ', 'هٔ', 'ثبت‌شده', 'بررسی‌شده', 'دسته‌بندی', 'جست‌وجو', 'فیلتر‌ها' ), array( '', '', 'ه', 'ه', 'ثبت شده', 'بررسی شده', 'دسته بندی', 'جستجو', 'فیلترها' ), $text );
+		return str_replace( array( "\u{0654}", "\u{0655}", 'ه', 'ه', 'ثبت‌شده', 'بررسی‌شده', 'دسته‌بندی', 'جست‌وجو', 'فیلتر‌ها' ), array( '', '', 'ه', 'ه', 'ثبت شده', 'بررسی شده', 'دسته بندی', 'جستجو', 'فیلترها' ), $text );
 	}
 
 	public static function polish_public_copy( string $content, $widget ): string {
@@ -83,7 +83,7 @@ final class Chidemoon_Core_Public_Design {
 		foreach ( $xpath->query( '//text()[not(ancestor::script) and not(ancestor::style) and not(ancestor::textarea) and not(ancestor::code)]' ) as $node ) {
 			$text = self::normalize_persian( $node->nodeValue );
 			$text = str_replace( array( 'مشخصات بررسی شده', 'مقاله‌های مقایسه چیدمون به تفاوت کاربرد، اندازه و شرایط استفاده می‌پردازند.', 'مقایسه‌های تحریریه را بخوان و تفاوت گزینه‌ها را بر اساس کاربرد، اندازه و نیاز خانه‌ات بررسی کن.' ), array( 'مشخصات محصول', 'بین چند گزینه مرددی؟ تفاوت‌ها را ببین و مناسب‌ترین را برای خانه‌ات انتخاب کن.', '' ), $text );
-			if ( in_array( trim( $text ), array( 'خواندن مطلب', 'مشاهده نتیجه', 'مشاهدهٔ نتیجه' ), true ) && in_array( $widget->get_name(), array( 'button', 'posts', 'archive-posts' ), true ) ) { $text = 'product' === get_post_type( get_the_ID() ) ? 'دیدن محصول' : ( 'مقایسه' === self::post_card_label( get_the_ID() ) ? 'مشاهده بیشتر' : 'خواندن ' . self::post_card_label( get_the_ID() ) ); }
+			if ( in_array( trim( $text ), array( 'خواندن مطلب', 'مشاهده نتیجه', 'مشاهده نتیجه' ), true ) && in_array( $widget->get_name(), array( 'button', 'posts', 'archive-posts' ), true ) ) { $text = 'product' === get_post_type( get_the_ID() ) ? 'دیدن محصول' : ( 'مقایسه' === self::post_card_label( get_the_ID() ) ? 'مشاهده بیشتر' : 'خواندن ' . self::post_card_label( get_the_ID() ) ); }
 			$node->nodeValue = $text;
 		}
 		$root = $document->getElementById( 'ch-copy-root' );
@@ -330,7 +330,7 @@ final class Chidemoon_Core_Public_Design {
 				$product = $row['product_id'] ? wc_get_product( (int) $row['product_id'] ) : null;
 				if ( $product instanceof WC_Product && Chidemoon_Core_Affiliate::is_publicly_eligible( $product ) ) { return 'چیدمان قابل خرید'; }
 			}
-			return 'ایدهٔ مفهومی';
+			return 'ایده مفهومی';
 		}
 		if ( get_post_meta( $post_id, '_chidemoon_native_look', true ) ) {
 			$elements = json_decode( (string) get_post_meta( $post_id, '_elementor_data', true ), true );
@@ -344,7 +344,7 @@ final class Chidemoon_Core_Public_Design {
 					$stack[] = $child;
 				}
 			}
-			return 'ایدهٔ مفهومی';
+			return 'ایده مفهومی';
 		}
 		$categories = wp_get_post_categories( $post_id, array( 'fields' => 'slugs' ) );
 		if ( in_array( 'guides', $categories, true ) ) {
@@ -354,7 +354,7 @@ final class Chidemoon_Core_Public_Design {
 			return 'مقایسه';
 		}
 		if ( in_array( 'room-ideas', $categories, true ) ) {
-			return 'ایدهٔ چیدمان';
+			return 'ایده چیدمان';
 		}
 		return 'مطلب';
 	}
@@ -424,7 +424,7 @@ final class Chidemoon_Core_Public_Design {
 		$selected = isset( $_GET['room'] ) ? sanitize_title( wp_unslash( (string) $_GET['room'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$fragment = '#ch-room-filters';
 		$nav_id = sanitize_html_class( $attributes['nav_id'] ?? 'ch-room-filters' ) ?: 'ch-room-filters';
-		$html = '<nav id="' . esc_attr( $nav_id ) . '" class="ch-room-filters" aria-label="فضای خانه"><a href="' . esc_url( $url . $fragment ) . '"' . ( '' === $selected ? ' aria-current="page"' : '' ) . '>' . esc_html( $attributes['all_label'] ?? 'همهٔ فضاها' ) . '</a>';
+		$html = '<nav id="' . esc_attr( $nav_id ) . '" class="ch-room-filters" aria-label="فضای خانه"><a href="' . esc_url( $url . $fragment ) . '"' . ( '' === $selected ? ' aria-current="page"' : '' ) . '>' . esc_html( $attributes['all_label'] ?? 'همه فضاها' ) . '</a>';
 		foreach ( $terms as $term ) {
 			$html .= '<a href="' . esc_url( add_query_arg( 'room', $term->slug, $url ) . $fragment ) . '"' . ( $selected === $term->slug ? ' aria-current="page"' : '' ) . '>' . esc_html( $term->name ) . '</a>';
 		}

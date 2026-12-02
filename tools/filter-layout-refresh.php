@@ -7,7 +7,7 @@ $title = 'ایده‌ی چیدمون';
 $apply = in_array( 'apply', $args ?? array(), true );
 $replace = static function ( $value ) use ( &$replace, $title ) {
  if ( is_array( $value ) ) { return array_map( $replace, $value ); }
- return is_string( $value ) ? str_replace( array( 'ایده‌های چیدمان', 'ایده های چیدمان', 'ایده‌ی چیدمان', 'ایدهٔ چیدمان' ), $title, $value ) : $value;
+ return is_string( $value ) ? str_replace( array( 'ایده‌های چیدمان', 'ایده های چیدمان', 'ایده‌ی چیدمان', 'ایده چیدمان' ), $title, $value ) : $value;
 };
 foreach ( get_posts( array( 'post_type' => array( 'page', 'elementor_library', 'nav_menu_item' ), 'post_status' => 'any', 'posts_per_page' => -1 ) ) as $post ) {
  $raw = get_post_meta( $post->ID, '_elementor_data', true );

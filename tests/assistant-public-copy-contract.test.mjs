@@ -26,7 +26,7 @@ describe('published-content search UI', () => {
 
     assert.match(client, /aria-busy/);
     assert.match(client, /button\.disabled = pending/);
-    assert.match(client, /در حال جست‌وجو در مطالب منتشر شدهٔ چیدمون/);
+    assert.match(client, /در حال جست‌وجو در مطالب منتشر شده چیدمون/);
     assert.match(client, /text\(error\.message\)/);
     assert.match(client, /finally\(function \(\) \{\s*setPending\(false\)/);
   });

@@ -26,7 +26,7 @@ if($shoppable!==null){
   $widget('chcompeye','text-editor',['editor'=>'<p>انتخاب با نگاه چیدمون</p>','_css_classes'=>'ch-eyebrow']),
   $box('chcomphdr','ch-home-section-header',[
    $widget('chcomptitle','heading',['title'=>'مقایسه محصولات','header_size'=>'h2']),
-   $widget('chcompmore','button',['text'=>'همهٔ مقایسه‌ها','link'=>['url'=>home_url('/comparisons/')],'align'=>'left','_css_classes'=>'ch-link-button'])]),
+   $widget('chcompmore','button',['text'=>'همه مقایسه‌ها','link'=>['url'=>home_url('/comparisons/')],'align'=>'left','_css_classes'=>'ch-link-button'])]),
   $widget('chcomptable','shortcode',['shortcode'=>'[chidemoon_home_comparison]'])]);
  $section['settings']['flex_direction']='column';
  array_splice($items,$shoppable+1,0,[$section]);

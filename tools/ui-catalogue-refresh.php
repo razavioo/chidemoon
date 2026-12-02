@@ -59,8 +59,8 @@ function chidemoon_ui_catalogue_read_export( string $path ): array {
 function chidemoon_ui_catalogue_refresh( bool $apply, ?string $path = null ): array {
 	$items = chidemoon_ui_catalogue_read_export( $path ?? __DIR__ . '/catalogue/verified-products.export.json' );
 	$new_description = wp_kses_post( $items['digikala:563439']->description );
-	$old_paragraph = 'این قیمت برای پیشنهاد هالی نور و رنگ صورتی در زمان بررسی ثبت شده است. موجودی و فروشندهٔ منتخب ممکن است تغییر کند؛ هزینهٔ ارسال در این مبلغ محاسبه نشده است.';
-	$new_paragraph = 'این قیمت برای پیشنهاد هالی نور و رنگ صورتی در زمان بررسی ثبت شده است. تصویر اصلی چراغ قرمز را نشان می‌دهد؛ رنگ عکس با رنگ پیشنهاد قیمت‌گذاری‌شده یکی نیست. رنگ انتخابی، موجودی و فروشندهٔ منتخب ممکن است تغییر کنند؛ هزینهٔ ارسال در این مبلغ محاسبه نشده است.';
+	$old_paragraph = 'این قیمت برای پیشنهاد هالی نور و رنگ صورتی در زمان بررسی ثبت شده است. موجودی و فروشنده منتخب ممکن است تغییر کند؛ هزینه ارسال در این مبلغ محاسبه نشده است.';
+	$new_paragraph = 'این قیمت برای پیشنهاد هالی نور و رنگ صورتی در زمان بررسی ثبت شده است. تصویر اصلی چراغ قرمز را نشان می‌دهد؛ رنگ عکس با رنگ پیشنهاد قیمت‌گذاری‌شده یکی نیست. رنگ انتخابی، موجودی و فروشنده منتخب ممکن است تغییر کنند؛ هزینه ارسال در این مبلغ محاسبه نشده است.';
 	if ( 1 !== substr_count( $new_description, $new_paragraph ) ) {
 		WP_CLI::error( 'Expected product description was changed in the export; no products were updated.' );
 	}

@@ -13,7 +13,7 @@ foreach ( $posts as $post ) {
 			if ( ! is_array( $settings ) ) { $settings = array(); }
 			foreach ( array( 'title', 'editor', 'facts_heading' ) as $key ) {
 				if ( ! isset( $settings[ $key ] ) || ! is_string( $settings[ $key ] ) ) { continue; }
-				$settings[ $key ] = str_replace( array( 'مشخصات بررسی‌شده', 'دربارهٔ محصول', 'مقاله‌های مقایسهٔ چیدمون به تفاوت کاربرد، اندازه و شرایط استفاده می‌پردازند.', 'مقایسه‌های تحریریه را بخوان و تفاوت گزینه‌ها را بر اساس کاربرد، اندازه و نیاز خانه‌ات بررسی کن.' ), array( 'مشخصات محصول', 'درباره محصول', 'بین چند گزینه مرددی؟ تفاوت‌ها را ببین و مناسب‌ترین را برای خانه‌ات انتخاب کن.', '' ), $settings[ $key ] );
+				$settings[ $key ] = str_replace( array( 'مشخصات بررسی‌شده', 'درباره محصول', 'مقاله‌های مقایسه چیدمون به تفاوت کاربرد، اندازه و شرایط استفاده می‌پردازند.', 'مقایسه‌های تحریریه را بخوان و تفاوت گزینه‌ها را بر اساس کاربرد، اندازه و نیاز خانه‌ات بررسی کن.' ), array( 'مشخصات محصول', 'درباره محصول', 'بین چند گزینه مرددی؟ تفاوت‌ها را ببین و مناسب‌ترین را برای خانه‌ات انتخاب کن.', '' ), $settings[ $key ] );
 			}
 			if ( 'chidemoon-product-offer' === ( $node['widgetType'] ?? '' ) ) {
 				$settings['disclosure_text'] = ''; $settings['price_notice'] = ''; $settings['show_source'] = 'no'; $settings['facts_empty_text'] = '';

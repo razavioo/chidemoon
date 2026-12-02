@@ -240,7 +240,7 @@
 					if (error.name === 'AbortError') return;
 					select.value = committedValue; sync();
 					status.hidden = false;
-					status.textContent = 'بارگذاری انجام نشد؛ لطفاً دوباره گزینهٔ مرتب‌سازی را انتخاب کنید.';
+					status.textContent = 'بارگذاری انجام نشد؛ لطفاً دوباره گزینه مرتب‌سازی را انتخاب کنید.';
 				} finally {
 					clearSkeleton();
 					if (request === controller) results.removeAttribute('aria-busy');
@@ -466,7 +466,7 @@
 			menuToggle.setAttribute('aria-label', 'باز کردن منو');
 			drawerHeading = document.createElement('div');
 			drawerHeading.className = 'ch-drawer-heading';
-			drawerHeading.innerHTML = '<div><strong>چیدمون</strong><span>خانه، به سلیقهٔ تو</span></div>';
+			drawerHeading.innerHTML = '<div><strong>چیدمون</strong><span>خانه، به سلیقه تو</span></div>';
 			const brandImage = header.querySelector('.ch-brand-logo img');
 			if (brandImage) {
 				const drawerLogo = brandImage.cloneNode();

@@ -82,7 +82,7 @@ final class Chidemoon_Elementor_Editability_Upgrade {
 		if ( 'product' === $kind ) {
 			$body[] = $this->widget( 'chidemoon-product-actions', array( 'show_purchase' => 'no', 'show_compare' => 'yes', 'direction' => 'column' ) );
 		} else {
-			$body[] = $this->widget( 'button', array( 'text' => $term ? 'دیدن دسته‌بندی' : ( 'search' === $kind ? 'مشاهدهٔ نتیجه' : 'خواندن مطلب' ), 'align' => 'right', '_css_classes' => 'ch-native-card-action', '__dynamic__' => array( 'link' => $url ) ) );
+			$body[] = $this->widget( 'button', array( 'text' => $term ? 'دیدن دسته‌بندی' : ( 'search' === $kind ? 'مشاهده نتیجه' : 'خواندن مطلب' ), 'align' => 'right', '_css_classes' => 'ch-native-card-action', '__dynamic__' => array( 'link' => $url ) ) );
 		}
 		$children = 'post_taxonomy' === $kind ? array() : array( $media );
 		$children[] = $this->box( $body, 'ch-native-card-body', array( 'padding' => array( 'unit' => 'px', 'top' => '16', 'right' => '16', 'bottom' => '16', 'left' => '16', 'isLinked' => true ) ) );
@@ -142,7 +142,7 @@ final class Chidemoon_Elementor_Editability_Upgrade {
 	}
 
 	private function setup_templates(): void {
-		foreach ( array( 'article-card' => array( 'کارت مقاله و ایدهٔ چیدمان', 'post' ), 'product-card' => array( 'کارت محصول', 'product' ), 'search-card' => array( 'کارت نتیجهٔ جست‌وجو', 'search' ), 'product-category-card' => array( 'کارت دستهٔ محصول', 'product_taxonomy' ), 'post-category-card' => array( 'کارت دستهٔ مطلب', 'post_taxonomy' ) ) as $slug => $item ) {
+		foreach ( array( 'article-card' => array( 'کارت مقاله و ایده چیدمان', 'post' ), 'product-card' => array( 'کارت محصول', 'product' ), 'search-card' => array( 'کارت نتیجه جست‌وجو', 'search' ), 'product-category-card' => array( 'کارت دسته محصول', 'product_taxonomy' ), 'post-category-card' => array( 'کارت دسته مطلب', 'post_taxonomy' ) ) as $slug => $item ) {
 			$this->create_template( $slug, $item[0], 'loop-item', $this->card( $item[1] ), 'search' === $item[1] ? 'post' : $item[1] );
 		}
 		$category_elements = array( $this->box( array(
@@ -309,7 +309,7 @@ final class Chidemoon_Elementor_Editability_Upgrade {
 			}
 			if ( 'site-footer' === $target && 'icon-list' === $type ) {
 				foreach ( $settings['icon_list'] ?? array() as $index => $item ) {
-					if ( 'مقایسهٔ محصولات' === ( $item['text'] ?? '' ) && home_url( '/comparisons/' ) === ( $item['link']['url'] ?? '' ) ) {
+					if ( 'مقایسه محصولات' === ( $item['text'] ?? '' ) && home_url( '/comparisons/' ) === ( $item['link']['url'] ?? '' ) ) {
 						$settings['icon_list'][ $index ]['text'] = 'مقالات مقایسه';
 						$changes[] = 'editorial comparison footer label';
 					}
@@ -319,8 +319,8 @@ final class Chidemoon_Elementor_Editability_Upgrade {
 				$settings['title'] = 'مقایسه‌ها برای انتخاب بهتر';
 				$changes[] = 'editorial comparison heading';
 			}
-			if ( 'comparisons' === $target && 'text-editor' === $type && '<p>مشخصات محصولات و اطلاعات فروشنده را کنار هم ببین؛ برای انتخاب متناسب با خانهٔ خودت.</p>' === ( $settings['editor'] ?? '' ) ) {
-				$settings['editor'] = '<p>مقاله‌های مقایسهٔ چیدمون به تفاوت کاربرد، اندازه و شرایط استفاده می‌پردازند.</p>';
+			if ( 'comparisons' === $target && 'text-editor' === $type && '<p>مشخصات محصولات و اطلاعات فروشنده را کنار هم ببین؛ برای انتخاب متناسب با خانه خودت.</p>' === ( $settings['editor'] ?? '' ) ) {
+				$settings['editor'] = '<p>مقاله‌های مقایسه چیدمون به تفاوت کاربرد، اندازه و شرایط استفاده می‌پردازند.</p>';
 				$changes[] = 'editorial comparison intro';
 			}
 			if ( 'product-single' === $target && 'woocommerce-product-short-description' === $type ) {
@@ -332,7 +332,7 @@ final class Chidemoon_Elementor_Editability_Upgrade {
 			if ( 'product-single' === $target && 'woocommerce-product-data-tabs' === $type && $this->has_class( $element, 'ch-product-tabs-widget' ) ) {
 				$extra_tabs = $this->widget( 'chidemoon-product-extra-tabs', $settings );
 				$extra_tabs['id'] = $element['id'];
-				$element = $this->box( array( $this->heading( 'دربارهٔ محصول' ), $this->widget( 'theme-post-content' ), $extra_tabs ), 'ch-product-description' );
+				$element = $this->box( array( $this->heading( 'درباره محصول' ), $this->widget( 'theme-post-content' ), $extra_tabs ), 'ch-product-description' );
 				$changes[] = 'native product body with editable attributes and review tabs';
 			}
 			if ( 'site-header' === $target && 'nav-menu' === $type && $this->has_class( $element, 'ch-nav' ) ) {
@@ -547,7 +547,7 @@ final class Chidemoon_Elementor_Editability_Upgrade {
 		if ( $this->apply && ! current_user_can( 'edit_theme_options' ) ) { WP_CLI::error( 'Run with an administrator using --user=<id>.' ); }
 		$this->setup_templates();
 		$this->page( 'categories', 'دسته‌بندی‌ها', array( $this->box( array( $this->heading( 'دسته‌بندی‌های چیدمون', 'h1' ), $this->template_widget() ), 'ch-section ch-main', array( 'html_tag' => 'main', '_element_id' => 'chidemoon-content' ) ) ) );
-		$this->page( 'product-comparison', 'مقایسهٔ محصولات', array( $this->box( array( $this->heading( 'مقایسهٔ مشخصات محصولات', 'h1' ), $this->text( '<p>دو تا چهار محصول انتخاب کن و اطلاعات ثبت‌شدهٔ آن‌ها را کنار هم ببین.</p>' ), $this->widget( 'chidemoon-compare-table', array( 'show_picker' => 'yes', 'show_status' => 'yes' ) ) ), 'ch-section ch-main', array( 'html_tag' => 'main', '_element_id' => 'chidemoon-content' ) ) ) );
+		$this->page( 'product-comparison', 'مقایسه محصولات', array( $this->box( array( $this->heading( 'مقایسه مشخصات محصولات', 'h1' ), $this->text( '<p>دو تا چهار محصول انتخاب کن و اطلاعات ثبت‌شده آن‌ها را کنار هم ببین.</p>' ), $this->widget( 'chidemoon-compare-table', array( 'show_picker' => 'yes', 'show_status' => 'yes' ) ) ), 'ch-section ch-main', array( 'html_tag' => 'main', '_element_id' => 'chidemoon-content' ) ) ) );
 		$documents = array();
 		foreach ( array( 'home', 'guides', 'comparisons', 'shop-the-look' ) as $slug ) {
 			$page = get_page_by_path( $slug );

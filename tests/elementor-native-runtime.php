@@ -119,7 +119,7 @@ try {
 	update_comment_meta( $review_id, 'rating', 5 );
 	WC_Comments::clear_transients( $products['first']->get_id() );
 	$products['first'] = wc_get_product( $products['first']->get_id() );
-	$article = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => $prefix . '-article', 'post_content' => 'این مقاله یک نتیجهٔ جست‌وجو است.' ), true );
+	$article = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => $prefix . '-article', 'post_content' => 'این مقاله یک نتیجه جست‌وجو است.' ), true );
 	if ( is_wp_error( $article ) ) { throw new RuntimeException( $article->get_error_message() ); }
 	$fixtures[] = (int) $article;
 
@@ -178,10 +178,10 @@ try {
 		ch_native_check( str_contains( $html, $prefix . '-plugin-title' ) && str_contains( $html, $prefix . '-plugin-body' ), 'Extra tabs lose a third-party tab or its callback output.' );
 		ch_native_check( ! str_contains( $html, 'id="tab-description"' ) && ! str_contains( $html, $prefix . '-full-description' ) && ! str_contains( $html, $products['second']->get_name() ), 'Extra tabs duplicate the full body or resolve the stale global product.' );
 		ch_native_check( $GLOBALS['wp_filter']['woocommerce_product_tabs']->callbacks === $tab_callbacks && isset( apply_filters( 'woocommerce_product_tabs', array() )['description'] ), 'Extra-tab filters leak into another native WooCommerce render.' );
-		$custom_tabs = ch_native_widget( 'chidemoon-product-extra-tabs', array( 'info_title' => 'مشخصات ویرایش‌شده', 'reviews_title' => 'تجربهٔ ویرایش‌شده' ) );
+		$custom_tabs = ch_native_widget( 'chidemoon-product-extra-tabs', array( 'info_title' => 'مشخصات ویرایش‌شده', 'reviews_title' => 'تجربه ویرایش‌شده' ) );
 		$custom_render = new ReflectionMethod( $custom_tabs, 'render' );
 		$html = ch_native_render( static fn() => $custom_render->invoke( $custom_tabs ) );
-		ch_native_check( str_contains( $html, 'مشخصات ویرایش‌شده' ) && str_contains( $html, 'تجربهٔ ویرایش‌شده' ) && str_contains( $html, $prefix . '-approved-review-body' ), 'Graphical tab-title editing changes or removes native review content.' );
+		ch_native_check( str_contains( $html, 'مشخصات ویرایش‌شده' ) && str_contains( $html, 'تجربه ویرایش‌شده' ) && str_contains( $html, $prefix . '-approved-review-body' ), 'Graphical tab-title editing changes or removes native review content.' );
 		$hidden_tabs = ch_native_widget( 'chidemoon-product-extra-tabs', array( 'show_attributes' => '', 'show_reviews' => '' ) );
 		$hidden_render = new ReflectionMethod( $hidden_tabs, 'render' );
 		$html = ch_native_render( static fn() => $hidden_render->invoke( $hidden_tabs ) );
@@ -224,7 +224,7 @@ try {
 	// Archive controls must use Woo's real counts/options and keep filters intact.
 	wc_setup_loop( array( 'is_paginated' => true, 'total' => 2, 'per_page' => 1, 'current_page' => 2, 'is_search' => false ) );
 	$_GET = array( 'orderby' => 'date', 'filter_feature' => 'bright', 'e-page-nativegrid' => '2' );
-	$catalog_settings = array( 'count_range' => 'آزمایش {first}/{last}/{total} 50% <script>', 'count_all' => 'کل {total} محصول', 'count_single' => 'یک نتیجهٔ ویرایش‌شده', 'order_label' => 'مرتب‌سازی & آزمایشی', 'order_latest' => 'تازه & ویژه', 'order_relevance' => 'ارتباط ویرایش‌شده' );
+	$catalog_settings = array( 'count_range' => 'آزمایش {first}/{last}/{total} 50% <script>', 'count_all' => 'کل {total} محصول', 'count_single' => 'یک نتیجه ویرایش‌شده', 'order_label' => 'مرتب‌سازی & آزمایشی', 'order_latest' => 'تازه & ویژه', 'order_relevance' => 'ارتباط ویرایش‌شده' );
 	$catalog = ch_native_widget( 'chidemoon-catalog-tools', $catalog_settings );
 	$catalog_render = new ReflectionMethod( $catalog, 'render' );
 	$main_before = $GLOBALS['wp_query'];
@@ -241,7 +241,7 @@ try {
 	ch_native_check( str_contains( $html, 'کل 2 محصول' ), 'The all-results count ignores editable copy or the Woo total.' );
 	wc_set_loop_prop( 'total', 1 );
 	$html = ch_native_render( static fn() => $catalog_render->invoke( $catalog ) );
-	ch_native_check( str_contains( $html, 'یک نتیجهٔ ویرایش‌شده' ), 'The single-result count ignores editable copy.' );
+	ch_native_check( str_contains( $html, 'یک نتیجه ویرایش‌شده' ), 'The single-result count ignores editable copy.' );
 	wc_set_loop_prop( 'is_search', true );
 	$_GET['orderby'] = 'relevance';
 	$html = ch_native_render( static fn() => $catalog_render->invoke( $catalog ) );

@@ -16,9 +16,9 @@ final class Chidemoon_Core_Elementor_Product_Extra_Tabs_Widget extends \Elemento
 	protected function register_controls(): void {
 		$this->start_controls_section( 'chidemoon_extra_tabs_content', array( 'label' => __( 'بخش‌های محصول', 'chidemoon-core' ), 'tab' => \Elementor\Controls_Manager::TAB_CONTENT ) );
 		$this->add_control( 'show_attributes', array( 'label' => __( 'نمایش مشخصات تکمیلی', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => 'yes' ) );
-		$this->add_control( 'info_title', array( 'label' => __( 'عنوان زبانهٔ مشخصات', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::TEXT, 'default' => '', 'dynamic' => array( 'active' => true ), 'description' => __( 'عنوان خالی از متن پیش‌فرض ووکامرس استفاده می‌کند.', 'chidemoon-core' ), 'condition' => array( 'show_attributes' => 'yes' ) ) );
+		$this->add_control( 'info_title', array( 'label' => __( 'عنوان زبانه مشخصات', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::TEXT, 'default' => '', 'dynamic' => array( 'active' => true ), 'description' => __( 'عنوان خالی از متن پیش‌فرض ووکامرس استفاده می‌کند.', 'chidemoon-core' ), 'condition' => array( 'show_attributes' => 'yes' ) ) );
 		$this->add_control( 'show_reviews', array( 'label' => __( 'نمایش دیدگاه‌ها', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => 'yes' ) );
-		$this->add_control( 'reviews_title', array( 'label' => __( 'عنوان زبانهٔ دیدگاه‌ها', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::TEXT, 'default' => '', 'dynamic' => array( 'active' => true ), 'description' => __( 'عنوان خالی از متن و تعداد دیدگاه‌های ووکامرس استفاده می‌کند.', 'chidemoon-core' ), 'condition' => array( 'show_reviews' => 'yes' ) ) );
+		$this->add_control( 'reviews_title', array( 'label' => __( 'عنوان زبانه دیدگاه‌ها', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::TEXT, 'default' => '', 'dynamic' => array( 'active' => true ), 'description' => __( 'عنوان خالی از متن و تعداد دیدگاه‌های ووکامرس استفاده می‌کند.', 'chidemoon-core' ), 'condition' => array( 'show_reviews' => 'yes' ) ) );
 		$this->end_controls_section();
 		// Retain all native tab/panel typography, colours, borders and other Style controls.
 		parent::register_controls();

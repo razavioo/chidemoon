@@ -260,7 +260,7 @@ class Chidemoon_Elementor_Rebuild {
 		$settings = array(
 			'_skin' => 'classic', 'classic_columns' => '3', 'classic_columns_tablet' => '2', 'classic_columns_mobile' => '1',
 			'classic_posts_per_page' => $count, 'classic_thumbnail_size_size' => 'large', 'classic_meta_data' => array( 'date' ),
-			'classic_excerpt_length' => 16, 'classic_read_more_text' => 'مشاهدهٔ مطلب', 'classic_masonry' => 'no',
+			'classic_excerpt_length' => 16, 'classic_read_more_text' => 'مشاهده مطلب', 'classic_masonry' => 'no',
 			'posts_post_type' => 'post', 'posts_orderby' => 'date', 'posts_order' => 'DESC', '_css_classes' => 'ch-editorial-feed',
 			'posts_query_id' => $query_id,
 			'pagination_type' => $count > 6 ? 'numbers' : '',
@@ -301,7 +301,7 @@ class Chidemoon_Elementor_Rebuild {
 				$this->box( array(
 					$this->text( '<p>چیدمون</p>', 'ch-eyebrow' ),
 					$this->heading( 'ایده‌های چیدمان خانه', 'h1', 'ch-display' ),
-					$this->text( '<p>از ایدهٔ یک گوشه تا انتخاب محصول؛ فضاها را ببین، راهنماها را بخوان و گزینه‌ها را کنار هم مقایسه کن.</p>', 'ch-intro-copy' ),
+					$this->text( '<p>از ایده یک گوشه تا انتخاب محصول؛ فضاها را ببین، راهنماها را بخوان و گزینه‌ها را کنار هم مقایسه کن.</p>', 'ch-intro-copy' ),
 					$this->box( array( $this->button( 'کشف چیدمان‌ها', '/shop-the-look/' ), $this->button( 'راهنمای خرید', '/guides/', 'ch-link-button' ) ), 'ch-actions', array( 'flex_direction' => 'row', 'flex_wrap' => 'wrap' ) ),
 				), 'ch-hero-copy', array( 'width' => array( 'unit' => '%', 'size' => 47, 'sizes' => array() ), 'width_mobile' => array( 'unit' => '%', 'size' => 100, 'sizes' => array() ) ) ),
 				$this->box( array( $this->image( 'hero', 'ch-hero-media' ) ), 'ch-hero-visual', array( 'width' => array( 'unit' => '%', 'size' => 50, 'sizes' => array() ), 'width_mobile' => array( 'unit' => '%', 'size' => 100, 'sizes' => array() ) ) ),
@@ -337,7 +337,7 @@ class Chidemoon_Elementor_Rebuild {
 			return array( $this->intro( 'راهنمای خرید', 'راهنماهای انتخاب و خرید', 'راهنماهای چیدمون به اندازه، کاربرد و جزئیات قابل بررسی می‌پردازند.', 'work' ), $this->section( array( $this->heading( 'راهنماها' ), $this->posts( 'guides', 12 ) ), 'ch-listing' ) );
 		}
 		if ( 'comparisons' === $kind ) {
-			return array( $this->section( array( $this->text( '<p>مقایسه‌ها</p>', 'ch-eyebrow' ), $this->heading( 'دو انتخاب را کنار هم ببین', 'h1' ), $this->text( '<p>مشخصات محصولات و اطلاعات فروشنده را کنار هم ببین؛ برای انتخاب متناسب با خانهٔ خودت.</p>' ), $this->widget( 'chidemoon-compare-table', array( 'show_picker' => 'yes', 'show_status' => 'yes', 'columns' => '4', 'columns_tablet' => '2', 'columns_mobile' => '1' ) ) ), 'ch-compare-section' ), $this->section( array( $this->heading( 'مقایسه‌های منتشر شده' ), $this->posts( 'comparisons', 12 ) ), 'ch-listing' ) );
+			return array( $this->section( array( $this->text( '<p>مقایسه‌ها</p>', 'ch-eyebrow' ), $this->heading( 'دو انتخاب را کنار هم ببین', 'h1' ), $this->text( '<p>مشخصات محصولات و اطلاعات فروشنده را کنار هم ببین؛ برای انتخاب متناسب با خانه خودت.</p>' ), $this->widget( 'chidemoon-compare-table', array( 'show_picker' => 'yes', 'show_status' => 'yes', 'columns' => '4', 'columns_tablet' => '2', 'columns_mobile' => '1' ) ) ), 'ch-compare-section' ), $this->section( array( $this->heading( 'مقایسه‌های منتشر شده' ), $this->posts( 'comparisons', 12 ) ), 'ch-listing' ) );
 		}
 		return array(
 			$this->shoppable_look(),
@@ -352,8 +352,8 @@ class Chidemoon_Elementor_Rebuild {
 				$this->heading( 'چیدمان قابل خرید', 'h1' ),
 				$this->widget( 'chidemoon-shop-the-look', array(
 					'image' => array( 'id' => $look_image_id, 'url' => wp_get_attachment_url( $look_image_id ) ),
-					'image_alt' => 'گوشهٔ مطالعه با چراغ بازویی مشکی در چپ و چراغ شارژی سفید در راست',
-					'caption' => 'چیدمان بازسازی‌شده بر پایهٔ تصاویر محصولات',
+					'image_alt' => 'گوشه مطالعه با چراغ بازویی مشکی در چپ و چراغ شارژی سفید در راست',
+					'caption' => 'چیدمان بازسازی‌شده بر پایه تصاویر محصولات',
 					'hotspots' => array(
 						array( 'product_source_key' => 'basalam:25688211', 'label' => 'چراغ بازویی کریم‌زاده', 'x' => array( 'size' => 46, 'unit' => '%' ), 'y' => array( 'size' => 24, 'unit' => '%' ) ),
 						array( 'product_source_key' => 'basalam:33684609', 'label' => 'چراغ شارژی HG 799', 'x' => array( 'size' => 80, 'unit' => '%' ), 'y' => array( 'size' => 22, 'unit' => '%' ) ),
@@ -367,7 +367,7 @@ class Chidemoon_Elementor_Rebuild {
 		$posts['settings']['_css_classes'] = 'ch-editorial-feed ch-related-feed';
 		$posts['settings']['classic_read_more_text'] = 'خواندن مطلب';
 		return $this->section( array(
-			$this->heading( 'برای مطالعهٔ بیشتر' ),
+			$this->heading( 'برای مطالعه بیشتر' ),
 			$posts,
 		), 'ch-article-next' );
 	}
@@ -428,7 +428,7 @@ class Chidemoon_Elementor_Rebuild {
 		return array(
 			'site-header' => array( 'header', array( array( 'type' => 'include', 'name' => 'general' ) ), array(
 				$this->section( array(
-					$this->box( array( $this->widget( 'theme-site-title', array( 'header_size' => 'div', '_css_classes' => 'ch-brand' ) ), $this->text( '<p>خانه، به سلیقهٔ تو</p>', 'ch-brand-caption' ) ), 'ch-brand-block', array( 'width' => array( 'unit' => '%', 'size' => 16 ), 'width_mobile' => array( 'unit' => '%', 'size' => 55 ), 'flex_gap' => array( 'column' => '0', 'row' => '0', 'isLinked' => true, 'unit' => 'px', 'size' => 0 ) ) ),
+					$this->box( array( $this->widget( 'theme-site-title', array( 'header_size' => 'div', '_css_classes' => 'ch-brand' ) ), $this->text( '<p>خانه، به سلیقه تو</p>', 'ch-brand-caption' ) ), 'ch-brand-block', array( 'width' => array( 'unit' => '%', 'size' => 16 ), 'width_mobile' => array( 'unit' => '%', 'size' => 55 ), 'flex_gap' => array( 'column' => '0', 'row' => '0', 'isLinked' => true, 'unit' => 'px', 'size' => 0 ) ) ),
 					$this->widget( 'nav-menu', array( 'menu' => (string) $this->menu_id, 'layout' => 'horizontal', 'dropdown' => 'tablet', '_css_classes' => 'ch-nav', '_element_width' => 'auto' ) ),
 					$this->search( 'ch-header-search' ),
 				), 'ch-header', array( 'flex_direction' => 'row', 'flex_direction_mobile' => 'row', 'flex_wrap' => 'wrap', 'flex_justify_content' => 'space-between', 'flex_align_items' => 'center', 'padding' => array( 'unit' => 'px', 'top' => '12', 'right' => '24', 'bottom' => '12', 'left' => '24', 'isLinked' => false ), 'padding_mobile' => array( 'unit' => 'px', 'top' => '10', 'right' => '16', 'bottom' => '10', 'left' => '16', 'isLinked' => false ) ) ),
@@ -446,13 +446,13 @@ class Chidemoon_Elementor_Rebuild {
 				$this->article_next(),
 			) ),
 			'post-archive' => array( 'archive', array( array( 'type' => 'include', 'name' => 'archive' ) ), array(
-				$this->section( array( $this->widget( 'theme-archive-title', array( 'header_size' => 'h1', '__dynamic__' => array( 'title' => '[elementor-tag id="" name="archive-title" settings="%7B%22include_context%22%3A%22no%22%2C%22fallback%22%3A%22مجلهٔ چیدمون%22%7D"]' ) ) ), $this->text( '<p>ایده‌ها، راهنماها و مقایسه‌ها برای فضاهای خانه.</p>' ), $this->archive_posts() ), 'ch-archive' ),
+				$this->section( array( $this->widget( 'theme-archive-title', array( 'header_size' => 'h1', '__dynamic__' => array( 'title' => '[elementor-tag id="" name="archive-title" settings="%7B%22include_context%22%3A%22no%22%2C%22fallback%22%3A%22مجله چیدمون%22%7D"]' ) ) ), $this->text( '<p>ایده‌ها، راهنماها و مقایسه‌ها برای فضاهای خانه.</p>' ), $this->archive_posts() ), 'ch-archive' ),
 			) ),
 			'search-results' => array( 'search-results', array( array( 'type' => 'include', 'name' => 'archive', 'sub_name' => 'search' ) ), array(
 				$this->section( array( $this->text( '<p>در چیدمون پیدا کن</p>', 'ch-eyebrow' ), $this->widget( 'theme-archive-title', array( 'header_size' => 'h1' ) ), $this->search( 'ch-page-search' ), $this->search_help(), $this->search_facets(), $this->archive_posts( true ), $this->search_recovery() ), 'ch-search' ),
 			) ),
 			'not-found' => array( 'error-404', array( array( 'type' => 'include', 'name' => 'singular', 'sub_name' => 'not_found404' ) ), array(
-				$this->section( array( $this->heading( 'این صفحه پیدا نشد', 'h1' ), $this->text( '<p>ممکن است نشانی تغییر کرده باشد. از جست‌وجو یا مسیرهای اصلی چیدمون ادامه بده.</p>' ), $this->search( 'ch-page-search' ), $this->button( 'بازگشت به صفحهٔ اصلی', '/' ) ), 'ch-not-found' ),
+				$this->section( array( $this->heading( 'این صفحه پیدا نشد', 'h1' ), $this->text( '<p>ممکن است نشانی تغییر کرده باشد. از جست‌وجو یا مسیرهای اصلی چیدمون ادامه بده.</p>' ), $this->search( 'ch-page-search' ), $this->button( 'بازگشت به صفحه اصلی', '/' ) ), 'ch-not-found' ),
 			) ),
 			'product-single' => array( 'product', array( array( 'type' => 'include', 'name' => 'woocommerce', 'sub_name' => 'product' ) ), array(
 				$this->section( array( $this->widget( 'woocommerce-breadcrumb' ), $this->box( array(
@@ -467,7 +467,7 @@ class Chidemoon_Elementor_Rebuild {
 	}
 
 	private function archive_posts( bool $search = false ): array {
-		return $this->widget( 'archive-posts', array( '_skin' => 'archive_classic', 'archive_classic_columns' => '3', 'archive_classic_columns_tablet' => '2', 'archive_classic_columns_mobile' => '1', 'archive_classic_title_tag' => 'h2', 'archive_classic_masonry' => 'no', 'archive_classic_meta_data' => $search ? array() : array( 'date' ), 'archive_classic_read_more_text' => $search ? 'مشاهدهٔ نتیجه' : 'مشاهدهٔ مطلب', 'nothing_found_message' => $search ? 'نتیجه‌ای پیدا نشد.' : 'مطلبی با این مشخصات پیدا نشد. عبارت دیگری را جست‌وجو کن.', 'pagination_type' => 'numbers', '_css_classes' => $search ? 'ch-editorial-feed ch-search-results-feed' : 'ch-editorial-feed' ) );
+		return $this->widget( 'archive-posts', array( '_skin' => 'archive_classic', 'archive_classic_columns' => '3', 'archive_classic_columns_tablet' => '2', 'archive_classic_columns_mobile' => '1', 'archive_classic_title_tag' => 'h2', 'archive_classic_masonry' => 'no', 'archive_classic_meta_data' => $search ? array() : array( 'date' ), 'archive_classic_read_more_text' => $search ? 'مشاهده نتیجه' : 'مشاهده مطلب', 'nothing_found_message' => $search ? 'نتیجه‌ای پیدا نشد.' : 'مطلبی با این مشخصات پیدا نشد. عبارت دیگری را جست‌وجو کن.', 'pagination_type' => 'numbers', '_css_classes' => $search ? 'ch-editorial-feed ch-search-results-feed' : 'ch-editorial-feed' ) );
 	}
 
 	private function has_class( array $element, string $class ): bool {
@@ -570,7 +570,7 @@ class Chidemoon_Elementor_Rebuild {
 						continue;
 					}
 					if ( 'مشاهده' === ( $child['settings']['archive_classic_read_more_text'] ?? '' ) ) {
-						$child['settings']['archive_classic_read_more_text'] = 'مشاهدهٔ نتیجه';
+						$child['settings']['archive_classic_read_more_text'] = 'مشاهده نتیجه';
 						$changes[] = 'search result action';
 					}
 					if ( 'نتیجه‌ای پیدا نشد. عبارت دیگری را جست‌وجو کن.' === ( $child['settings']['nothing_found_message'] ?? '' ) ) {
@@ -600,7 +600,7 @@ class Chidemoon_Elementor_Rebuild {
 			if ( 'post-single' === $target && $this->has_class( $element, 'ch-article-next' ) ) {
 				foreach ( $children as &$child ) {
 					if ( 'heading' === ( $child['widgetType'] ?? '' ) && 'در همین موضوع بخوان' === ( $child['settings']['title'] ?? '' ) ) {
-						$child['settings']['title'] = 'برای مطالعهٔ بیشتر';
+						$child['settings']['title'] = 'برای مطالعه بیشتر';
 						$changes[] = 'related articles heading';
 					}
 				}
@@ -667,7 +667,7 @@ class Chidemoon_Elementor_Rebuild {
 			if ( 'conceptual-look' === $target && ! $this->child_has_class( $children, 'ch-look-state' ) ) {
 				foreach ( $children as $index => $child ) {
 					if ( 'chidemoon-shop-the-look' === ( $child['widgetType'] ?? '' ) && empty( $child['settings']['hotspots'] ) ) {
-						array_splice( $children, $index, 0, array( $this->text( '<p><strong>ایدهٔ مفهومی</strong> · محصولات این تصویر برای خرید معرفی نشده‌اند.</p>', 'ch-look-state ch-look-state-conceptual' ) ) );
+						array_splice( $children, $index, 0, array( $this->text( '<p><strong>ایده مفهومی</strong> · محصولات این تصویر برای خرید معرفی نشده‌اند.</p>', 'ch-look-state ch-look-state-conceptual' ) ) );
 						$changes[] = 'conceptual look label';
 						break;
 					}
@@ -802,7 +802,7 @@ class Chidemoon_Elementor_Rebuild {
 		}
 		foreach ( $this->templates() as $slug => $definition ) {
 			list( $type, $conditions, $elements ) = $definition;
-			$title = array( 'site-header' => 'سربرگ', 'site-footer' => 'پاورقی', 'post-single' => 'قالب نوشته', 'post-archive' => 'مجله و آرشیو', 'search-results' => 'نتایج جست‌وجو', 'not-found' => 'صفحهٔ ۴۰۴', 'product-single' => 'جزئیات محصول', 'product-archive' => 'فهرست محصولات' )[ $slug ];
+			$title = array( 'site-header' => 'سربرگ', 'site-footer' => 'پاورقی', 'post-single' => 'قالب نوشته', 'post-archive' => 'مجله و آرشیو', 'search-results' => 'نتایج جست‌وجو', 'not-found' => 'صفحه ۴۰۴', 'product-single' => 'جزئیات محصول', 'product-archive' => 'فهرست محصولات' )[ $slug ];
 			$existing = get_posts( array( 'post_type' => 'elementor_library', 'post_status' => 'any', 'name' => 'chidemoon-' . $slug, 'posts_per_page' => 1 ) );
 			if ( $existing ) {
 				$id = (int) $existing[0]->ID;

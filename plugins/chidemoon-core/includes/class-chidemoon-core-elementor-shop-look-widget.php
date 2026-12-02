@@ -81,7 +81,7 @@ class Chidemoon_Core_Elementor_Shop_Look_Widget extends \Elementor\Widget_Base {
 
 		$this->add_control( 'hotspots_help', array(
 			'type'            => \Elementor\Controls_Manager::RAW_HTML,
-			'raw'             => esc_html__( 'محصول را با نام جست‌وجو کنید. جایگاه افقی و عمودی از گوشهٔ بالا و چپ تصویر محاسبه می‌شود. فقط نقاط محصولات بررسی‌شده در خروجی عمومی فعال می‌شوند.', 'chidemoon-core' ),
+			'raw'             => esc_html__( 'محصول را با نام جست‌وجو کنید. جایگاه افقی و عمودی از گوشه بالا و چپ تصویر محاسبه می‌شود. فقط نقاط محصولات بررسی‌شده در خروجی عمومی فعال می‌شوند.', 'chidemoon-core' ),
 			'content_classes' => 'elementor-descriptor',
 		) );
 
@@ -96,9 +96,9 @@ class Chidemoon_Core_Elementor_Shop_Look_Widget extends \Elementor\Widget_Base {
 		) );
 
 		$repeater->add_control( 'product_source_key', array(
-			'label'       => __( 'شناسهٔ منبع محصول', 'chidemoon-core' ),
+			'label'       => __( 'شناسه منبع محصول', 'chidemoon-core' ),
 			'type'        => \Elementor\Controls_Manager::TEXT,
-			'description' => __( 'برای محصولات در حال ورود، شناسهٔ منبع مانند basalam:25688211 را وارد کنید. انتخاب محصول در بالا اولویت دارد.', 'chidemoon-core' ),
+			'description' => __( 'برای محصولات در حال ورود، شناسه منبع مانند basalam:25688211 را وارد کنید. انتخاب محصول در بالا اولویت دارد.', 'chidemoon-core' ),
 		) );
 
 		$repeater->add_control( 'label', array(
@@ -127,7 +127,7 @@ class Chidemoon_Core_Elementor_Shop_Look_Widget extends \Elementor\Widget_Base {
 			'label'       => __( 'نقاط', 'chidemoon-core' ),
 			'type'        => \Elementor\Controls_Manager::REPEATER,
 			'fields'      => $repeater->get_controls(),
-			'title_field' => '{{{ label || "نقطهٔ محصول" }}}',
+			'title_field' => '{{{ label || "نقطه محصول" }}}',
 			'prevent_empty' => false,
 		) );
 
@@ -139,9 +139,9 @@ class Chidemoon_Core_Elementor_Shop_Look_Widget extends \Elementor\Widget_Base {
 		) );
 
 		$this->add_control( 'point_color', array( 'label' => __( 'رنگ نقطه', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .chidemoon-shop-the-look__hotspot' => 'color: {{VALUE}}; border-color: {{VALUE}};' ) ) );
-		$this->add_control( 'point_background', array( 'label' => __( 'پس‌زمینهٔ نقطه', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .chidemoon-shop-the-look__hotspot' => 'background: {{VALUE}};' ) ) );
-		$this->add_responsive_control( 'point_size', array( 'label' => __( 'اندازهٔ نقطه', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::SLIDER, 'range' => array( 'px' => array( 'min' => 44, 'max' => 72 ) ), 'selectors' => array( '{{WRAPPER}} .chidemoon-shop-the-look__hotspot' => 'width: {{SIZE}}px; height: {{SIZE}}px;' ) ) );
-		$this->add_control( 'panel_background', array( 'label' => __( 'پس‌زمینهٔ اطلاعات محصول', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .chidemoon-shop-the-look__tooltip' => 'background: {{VALUE}};' ) ) );
+		$this->add_control( 'point_background', array( 'label' => __( 'پس‌زمینه نقطه', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .chidemoon-shop-the-look__hotspot' => 'background: {{VALUE}};' ) ) );
+		$this->add_responsive_control( 'point_size', array( 'label' => __( 'اندازه نقطه', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::SLIDER, 'range' => array( 'px' => array( 'min' => 44, 'max' => 72 ) ), 'selectors' => array( '{{WRAPPER}} .chidemoon-shop-the-look__hotspot' => 'width: {{SIZE}}px; height: {{SIZE}}px;' ) ) );
+		$this->add_control( 'panel_background', array( 'label' => __( 'پس‌زمینه اطلاعات محصول', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .chidemoon-shop-the-look__tooltip' => 'background: {{VALUE}};' ) ) );
 		$this->add_control( 'panel_border', array( 'label' => __( 'رنگ کادر اطلاعات محصول', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .chidemoon-shop-the-look__tooltip' => 'border-color: {{VALUE}};' ) ) );
 		$this->add_responsive_control( 'panel_width', array( 'label' => __( 'عرض پنل اطلاعات', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::SLIDER, 'range' => array( 'px' => array( 'min' => 220, 'max' => 480 ) ), 'selectors' => array( '{{WRAPPER}} .chidemoon-shop-the-look' => '--ch-look-panel-width: {{SIZE}}{{UNIT}};' ) ) );
 		$this->add_responsive_control( 'panel_radius', array( 'label' => __( 'گردی پنل اطلاعات', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::SLIDER, 'range' => array( 'px' => array( 'min' => 0, 'max' => 32 ) ), 'selectors' => array( '{{WRAPPER}} .chidemoon-shop-the-look__tooltip' => 'border-radius: {{SIZE}}{{UNIT}};' ) ) );

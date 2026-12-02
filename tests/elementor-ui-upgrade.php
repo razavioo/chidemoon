@@ -136,7 +136,7 @@ namespace {
 	check( count( $children ) === 6, 'search should gain context, facets and recovery once' );
 	check( $children[1]['settings']['_css_classes'] === 'ch-search-help', 'search context missing' );
 	check( $children[2]['widgetType'] === 'chidemoon-search-facets', 'search facets missing' );
-	check( $children[3]['settings']['archive_classic_read_more_text'] === 'مشاهدهٔ نتیجه', 'search action missing' );
+	check( $children[3]['settings']['archive_classic_read_more_text'] === 'مشاهده نتیجه', 'search action missing' );
 	check( $children[3]['settings']['archive_classic_masonry'] === 'no', 'search masonry still conflicts with grid' );
 	check( $children[4]['settings']['css_classes'] === 'ch-search-recovery', 'empty recovery missing' );
 	check( $children[5]['settings']['editor'] === '<p>یادداشت سردبیر</p>', 'editor widget changed' );
@@ -151,7 +151,7 @@ namespace {
 	$after = json_decode( $GLOBALS['post_meta'][105]['_elementor_data'], true );
 	$next = $after[0]['elements'][2];
 	check( $next['settings']['css_classes'] === 'ch-section ch-article-next', 'article next step missing' );
-	check( $next['elements'][0]['settings']['title'] === 'برای مطالعهٔ بیشتر', 'article heading is too specific' );
+	check( $next['elements'][0]['settings']['title'] === 'برای مطالعه بیشتر', 'article heading is too specific' );
 	check( $next['elements'][1]['settings']['posts_query_id'] === 'chidemoon_related_posts', 'related query missing' );
 	check( ! upgrade( 105, 'post-single' ), 'article next step repeated' );
 

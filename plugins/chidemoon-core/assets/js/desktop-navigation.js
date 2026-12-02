@@ -10,9 +10,9 @@
   'shop-the-look': 'ایده‌ی چیدمون',
  };
  const indexLabels = {
-  comparisons: 'همهٔ مقایسه‌های تحریریه',
-  'shop-the-look': 'همهٔ ایده‌های چیدمون',
-  guides: 'همهٔ راهنماهای خرید',
+  comparisons: 'همه مقایسه‌های تحریریه',
+  'shop-the-look': 'همه ایده‌های چیدمون',
+  guides: 'همه راهنماهای خرید',
  };
 
  function element(tag, className = '', label = '') {
@@ -144,7 +144,7 @@
     if (group.children.length) item.append(subcategories(group.children));
     groups.append(item);
    }
-   const currentLink = link('همهٔ محصولات ' + category.name, category.url, 'ch-discovery-index');
+   const currentLink = link('همه محصولات ' + category.name, category.url, 'ch-discovery-index');
    if (isPage) {
     footer.replaceChildren(currentLink);
     panel.replaceChildren(groups, footer);
@@ -157,7 +157,7 @@
    view.append(tabs, panel);
   } else {
    const rail = element('div', 'ch-discovery-rail');
-   rail.append(tabs, link('همهٔ دسته‌ها', config.categories, 'ch-discovery-index'));
+   rail.append(tabs, link('همه دسته‌ها', config.categories, 'ch-discovery-index'));
    view.append(rail, panel);
   }
   return view;
@@ -175,7 +175,7 @@
   if (heading) {
    const row = element('div', 'ch-discovery-page-heading');
    heading.before(row);
-   row.append(heading, link('همهٔ محصولات', config.shop, 'ch-discovery-index'));
+   row.append(heading, link('همه محصولات', config.shop, 'ch-discovery-index'));
   }
   page?.classList.add('ch-discovery-page-layout');
  }
@@ -274,7 +274,7 @@
     if (!tree) nativeMenu?.querySelectorAll('a[href]').forEach(node => {
      if (!entries.has(node.href)) entries.set(node.href, node.textContent.trim());
     });
-    if (!entries.has(anchor.href)) entries.set(anchor.href, key === 'categories' ? 'همهٔ دسته‌ها' : indexLabels[key] || label);
+    if (!entries.has(anchor.href)) entries.set(anchor.href, key === 'categories' ? 'همه دسته‌ها' : indexLabels[key] || label);
     entries.forEach((name, url) => {
      if (!name) return;
      const item = element('li');

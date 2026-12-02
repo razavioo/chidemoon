@@ -50,7 +50,7 @@ test('Elementor comparison copy survives selection changes across card and detai
     window: {
       addEventListener() {}, ChidemoonCompare: {
         key: 'compare', maximum: 4, compareUrl: '/product-comparison/',
-        labels: { added: 'مقایسهٔ پیش‌فرض', removed: 'انتخاب پیش‌فرض', singleAdd: 'افزودن', singleIn: 'انتخاب', singleHint: 'راهنما', singleRemoveHint: 'حذف' },
+        labels: { added: 'مقایسه پیش‌فرض', removed: 'انتخاب پیش‌فرض', singleAdd: 'افزودن', singleIn: 'انتخاب', singleHint: 'راهنما', singleRemoveHint: 'حذف' },
       },
       location: { search: '' },
     },
@@ -61,7 +61,7 @@ test('Elementor comparison copy survives selection changes across card and detai
   assert.equal(cardLabel.textContent, 'بسنج');
   assert.equal(detailLabel.textContent, 'در کنار محصول دیگر');
   assert.equal(detailHint.hidden, true, 'an explicitly empty editor hint must stay hidden');
-  assert.equal(legacyLabel.textContent, 'مقایسهٔ پیش‌فرض', 'non-Elementor controls retain global copy');
+  assert.equal(legacyLabel.textContent, 'مقایسه پیش‌فرض', 'non-Elementor controls retain global copy');
 
   const toggleCard = () => click({
     target: { closest(selector) { return selector === '.chidemoon-compare-control, .chidemoon-compare-single, .chidemoon-comparison-search__result' ? card : null; } },

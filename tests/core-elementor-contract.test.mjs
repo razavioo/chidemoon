@@ -18,7 +18,7 @@ describe('native Elementor ownership', () => {
     assert.match(rebuild, /widget\( 'search'/);
     assert.match(rebuild, /'shop-the-look' => 'ایده‌های چیدمان'/);
     const editorial = read('tools/rebuild-editorial.php');
-    assert.doesNotMatch(editorial, /\$html \+= '<p><small>تصویر این مطلب یک چیدمان مفهومی است و معرفی محصول یا پروژهٔ اجراشده نیست/);
+    assert.doesNotMatch(editorial, /\$html \+= '<p><small>تصویر این مطلب یک چیدمان مفهومی است و معرفی محصول یا پروژه اجراشده نیست/);
     assert.match(editorial, /str_replace\( \$obsolete_notice/);
   });
 

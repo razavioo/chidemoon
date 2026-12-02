@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Chidemoon_Core_Elementor_Product_Offer_Widget extends \Elementor\Widget_Base {
 	public function get_name(): string { return 'chidemoon-product-offer'; }
-	public function get_title(): string { return 'چیدمون | اطلاعات و فروشندهٔ محصول'; }
+	public function get_title(): string { return 'چیدمون | اطلاعات و فروشنده محصول'; }
 	public function get_icon(): string { return 'eicon-product-info'; }
 	public function get_categories(): array { return array( 'general' ); }
 	public function get_style_depends(): array { return array( 'chidemoon-core-compare' ); }
@@ -13,9 +13,9 @@ final class Chidemoon_Core_Elementor_Product_Offer_Widget extends \Elementor\Wid
 
 	protected function register_controls(): void {
 		$this->start_controls_section( 'content', array( 'label' => 'اطلاعات محصول' ) );
-		$this->add_control( 'product_id', array( 'label' => 'محصول', 'type' => \Elementor\Controls_Manager::SELECT2, 'options' => array( '' => 'محصول صفحهٔ جاری' ) + Chidemoon_Core_Public_Design::product_options(), 'default' => '', 'label_block' => true ) );
+		$this->add_control( 'product_id', array( 'label' => 'محصول', 'type' => \Elementor\Controls_Manager::SELECT2, 'options' => array( '' => 'محصول صفحه جاری' ) + Chidemoon_Core_Public_Design::product_options(), 'default' => '', 'label_block' => true ) );
 		$this->add_control( 'data_help', array( 'type' => \Elementor\Controls_Manager::RAW_HTML, 'raw' => 'نام، تصویر، قیمت و توضیحات از خود محصول خوانده می‌شوند. فروشنده، منبع، وضعیت بررسی و مشخصات را در «محصولات ← ویرایش محصول ← اطلاعات محصول ← چیدمون» تغییر دهید. متن‌های این ویجت و ظاهر آن در همین پنل قابل ویرایش‌اند.' ) );
-		$this->add_control( 'button_text', array( 'label' => 'متن دکمهٔ فروشنده', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'خرید از فروشگاه', 'dynamic' => array( 'active' => true ) ) );
+		$this->add_control( 'button_text', array( 'label' => 'متن دکمه فروشنده', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'خرید از فروشگاه', 'dynamic' => array( 'active' => true ) ) );
 		$this->add_control( 'pending_text', array( 'label' => 'متن محصول تأییدنشده', 'type' => \Elementor\Controls_Manager::TEXTAREA, 'default' => 'اطلاعات این محصول هنوز تأیید نشده است؛ لینک خرید فعال نیست.', 'dynamic' => array( 'active' => true ) ) );
 		$this->add_control( 'missing_text', array( 'label' => 'متن بدون محصول', 'type' => \Elementor\Controls_Manager::TEXTAREA, 'default' => 'محصولی برای نمایش انتخاب نشده است.', 'dynamic' => array( 'active' => true ) ) );
 		$this->add_control( 'facts_only', array( 'label' => 'نمایش مستقل مشخصات', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => 'no' ) );
@@ -23,9 +23,9 @@ final class Chidemoon_Core_Elementor_Product_Offer_Widget extends \Elementor\Wid
 		$this->add_control( 'facts_limit', array( 'label' => 'تعداد ویژگی‌ها (صفر: همه)', 'type' => \Elementor\Controls_Manager::NUMBER, 'default' => 0, 'min' => 0, 'max' => 12 ) );
 		$this->add_control( 'show_facts_heading', array( 'label' => 'عنوان بخش مشخصات', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => 'yes', 'condition' => array( 'facts_only' => 'yes' ) ) );
 		$this->add_control( 'facts_heading', array( 'label' => 'متن عنوان مشخصات', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'مشخصات محصول', 'dynamic' => array( 'active' => true ), 'condition' => array( 'facts_only' => 'yes', 'show_facts_heading' => 'yes' ) ) );
-		$this->add_control( 'show_compare', array( 'label' => 'دکمهٔ مقایسه', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => 'yes' ) );
+		$this->add_control( 'show_compare', array( 'label' => 'دکمه مقایسه', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => 'yes' ) );
 		foreach ( array(
-			'compare_text' => array( 'متن دکمهٔ مقایسه', 'افزودن به مقایسه' ),
+			'compare_text' => array( 'متن دکمه مقایسه', 'افزودن به مقایسه' ),
 			'compare_selected_text' => array( 'متن پس از انتخاب', 'در فهرست مقایسه' ),
 			'compare_hint' => array( 'راهنمای مقایسه', 'با حداکثر چهار محصول بسنجید' ),
 			'compare_selected_hint' => array( 'راهنمای حذف از مقایسه', 'برای حذف از فهرست کلیک کنید' ),
@@ -36,25 +36,25 @@ final class Chidemoon_Core_Elementor_Product_Offer_Widget extends \Elementor\Wid
 		$this->end_controls_section();
 		$this->start_controls_section( 'style', array( 'label' => 'ظاهر', 'tab' => \Elementor\Controls_Manager::TAB_STYLE ) );
 		$this->add_control( 'text_color', array( 'label' => 'رنگ متن', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .ch-product-offer, {{WRAPPER}} .ch-product-facts-section' => 'color: {{VALUE}};' ) ) );
-		$this->add_control( 'surface_background', array( 'label' => 'پس‌زمینهٔ اطلاعات و مشخصات', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .ch-product-offer, {{WRAPPER}} .ch-product-facts-section' => 'background-color: {{VALUE}};' ) ) );
+		$this->add_control( 'surface_background', array( 'label' => 'پس‌زمینه اطلاعات و مشخصات', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .ch-product-offer, {{WRAPPER}} .ch-product-facts-section' => 'background-color: {{VALUE}};' ) ) );
 		$this->add_control( 'surface_border', array( 'label' => 'رنگ کادر اطلاعات و مشخصات', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .ch-product-offer, {{WRAPPER}} .ch-product-facts-section' => 'border-color: {{VALUE}};' ) ) );
-		$this->add_responsive_control( 'surface_padding', array( 'label' => 'فاصلهٔ داخلی اطلاعات و مشخصات', 'type' => \Elementor\Controls_Manager::DIMENSIONS, 'selectors' => array( '{{WRAPPER}} .ch-product-offer, {{WRAPPER}} .ch-product-facts-section' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ) ) );
+		$this->add_responsive_control( 'surface_padding', array( 'label' => 'فاصله داخلی اطلاعات و مشخصات', 'type' => \Elementor\Controls_Manager::DIMENSIONS, 'selectors' => array( '{{WRAPPER}} .ch-product-offer, {{WRAPPER}} .ch-product-facts-section' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ) ) );
 		$this->add_group_control( \Elementor\Group_Control_Typography::get_type(), array( 'name' => 'typography', 'selector' => '{{WRAPPER}} .ch-product-offer, {{WRAPPER}} .ch-product-facts-section' ) );
 		$this->add_control( 'button_background', array( 'label' => 'رنگ دکمه', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .chidemoon-affiliate-cta' => 'background: {{VALUE}};' ) ) );
 		$this->add_control( 'button_color', array( 'label' => 'متن دکمه', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .chidemoon-affiliate-cta' => 'color: {{VALUE}};' ) ) );
-		$this->add_responsive_control( 'button_padding', array( 'label' => 'فاصلهٔ دکمه', 'type' => \Elementor\Controls_Manager::DIMENSIONS, 'selectors' => array( '{{WRAPPER}} .chidemoon-affiliate-cta' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ) ) );
-		$this->add_responsive_control( 'button_alignment', array( 'label' => 'جای دکمهٔ خرید', 'type' => \Elementor\Controls_Manager::CHOOSE, 'options' => array( 'flex-start' => array( 'title' => 'راست', 'icon' => 'eicon-text-align-right' ), 'center' => array( 'title' => 'وسط', 'icon' => 'eicon-text-align-center' ), 'flex-end' => array( 'title' => 'چپ', 'icon' => 'eicon-text-align-left' ) ), 'selectors' => array( '{{WRAPPER}} .ch-product-offer-actions' => 'justify-content: {{VALUE}};' ) ) );
-		$this->add_responsive_control( 'button_width', array( 'label' => 'عرض دکمهٔ خرید', 'type' => \Elementor\Controls_Manager::SLIDER, 'size_units' => array( '%', 'px' ), 'selectors' => array( '{{WRAPPER}} .chidemoon-affiliate-cta' => 'width: {{SIZE}}{{UNIT}};' ) ) );
-		$this->add_responsive_control( 'button_radius', array( 'label' => 'گردی دکمهٔ خرید', 'type' => \Elementor\Controls_Manager::SLIDER, 'range' => array( 'px' => array( 'min' => 0, 'max' => 32 ) ), 'selectors' => array( '{{WRAPPER}} .ch-product-offer .chidemoon-affiliate-cta' => 'border-radius: {{SIZE}}{{UNIT}};' ) ) );
+		$this->add_responsive_control( 'button_padding', array( 'label' => 'فاصله دکمه', 'type' => \Elementor\Controls_Manager::DIMENSIONS, 'selectors' => array( '{{WRAPPER}} .chidemoon-affiliate-cta' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ) ) );
+		$this->add_responsive_control( 'button_alignment', array( 'label' => 'جای دکمه خرید', 'type' => \Elementor\Controls_Manager::CHOOSE, 'options' => array( 'flex-start' => array( 'title' => 'راست', 'icon' => 'eicon-text-align-right' ), 'center' => array( 'title' => 'وسط', 'icon' => 'eicon-text-align-center' ), 'flex-end' => array( 'title' => 'چپ', 'icon' => 'eicon-text-align-left' ) ), 'selectors' => array( '{{WRAPPER}} .ch-product-offer-actions' => 'justify-content: {{VALUE}};' ) ) );
+		$this->add_responsive_control( 'button_width', array( 'label' => 'عرض دکمه خرید', 'type' => \Elementor\Controls_Manager::SLIDER, 'size_units' => array( '%', 'px' ), 'selectors' => array( '{{WRAPPER}} .chidemoon-affiliate-cta' => 'width: {{SIZE}}{{UNIT}};' ) ) );
+		$this->add_responsive_control( 'button_radius', array( 'label' => 'گردی دکمه خرید', 'type' => \Elementor\Controls_Manager::SLIDER, 'range' => array( 'px' => array( 'min' => 0, 'max' => 32 ) ), 'selectors' => array( '{{WRAPPER}} .ch-product-offer .chidemoon-affiliate-cta' => 'border-radius: {{SIZE}}{{UNIT}};' ) ) );
 		$this->add_control( 'source_color', array( 'label' => 'متن منبع', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .ch-product-source, {{WRAPPER}} .ch-product-checked' => 'color: {{VALUE}};' ) ) );
 		$this->add_control( 'facts_label_color', array( 'label' => 'عنوان مشخصات', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .ch-product-facts dt' => 'color: {{VALUE}};' ) ) );
 		$this->add_group_control( \Elementor\Group_Control_Typography::get_type(), array( 'name' => 'facts_heading_typography', 'selector' => '{{WRAPPER}} .ch-product-facts-section h2' ) );
 		$this->add_control( 'facts_heading_color', array( 'label' => 'رنگ عنوان بخش مشخصات', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .ch-product-facts-section h2' => 'color: {{VALUE}};' ) ) );
-		$this->add_control( 'compare_background', array( 'label' => 'پس‌زمینهٔ مقایسه', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .chidemoon-compare-single:not(.is-selected)' => 'background-color: {{VALUE}};' ) ) );
+		$this->add_control( 'compare_background', array( 'label' => 'پس‌زمینه مقایسه', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .chidemoon-compare-single:not(.is-selected)' => 'background-color: {{VALUE}};' ) ) );
 		$this->add_control( 'compare_color', array( 'label' => 'متن مقایسه', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .chidemoon-compare-single:not(.is-selected)' => 'color: {{VALUE}};' ) ) );
-		$this->add_control( 'compare_selected_background', array( 'label' => 'پس‌زمینهٔ مقایسه پس از انتخاب', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .chidemoon-compare-single.is-selected' => 'background-color: {{VALUE}};' ) ) );
+		$this->add_control( 'compare_selected_background', array( 'label' => 'پس‌زمینه مقایسه پس از انتخاب', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .chidemoon-compare-single.is-selected' => 'background-color: {{VALUE}};' ) ) );
 		$this->add_control( 'compare_selected_color', array( 'label' => 'متن مقایسه پس از انتخاب', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .chidemoon-compare-single.is-selected' => 'color: {{VALUE}};' ) ) );
-		$this->add_responsive_control( 'facts_gap', array( 'label' => 'فاصلهٔ مشخصات', 'type' => \Elementor\Controls_Manager::SLIDER, 'selectors' => array( '{{WRAPPER}} .ch-product-facts' => 'gap: {{SIZE}}{{UNIT}};' ) ) );
+		$this->add_responsive_control( 'facts_gap', array( 'label' => 'فاصله مشخصات', 'type' => \Elementor\Controls_Manager::SLIDER, 'selectors' => array( '{{WRAPPER}} .ch-product-facts' => 'gap: {{SIZE}}{{UNIT}};' ) ) );
 		$this->end_controls_section();
 	}
 

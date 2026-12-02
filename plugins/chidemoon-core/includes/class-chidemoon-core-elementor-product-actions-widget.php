@@ -28,17 +28,17 @@ final class Chidemoon_Core_Elementor_Product_Actions_Widget extends \Elementor\W
 		) );
 		$this->add_control( 'data_help', array(
 			'type' => \Elementor\Controls_Manager::RAW_HTML,
-			'raw' => 'در قالب کارت، «محصول جاری در کارت» را نگه دارید تا هر کارت به محصول خودش لینک شود. جزئیات به صفحهٔ داخلی محصول و خرید به لینک تأییدشدهٔ فروشنده از مسیر /go/ می‌رود. نام، تصویر و قیمت را از خود محصول و ظاهر کارت را از قالب Loop Item ویرایش کنید.',
+			'raw' => 'در قالب کارت، «محصول جاری در کارت» را نگه دارید تا هر کارت به محصول خودش لینک شود. جزئیات به صفحه داخلی محصول و خرید به لینک تأییدشده فروشنده از مسیر /go/ می‌رود. نام، تصویر و قیمت را از خود محصول و ظاهر کارت را از قالب Loop Item ویرایش کنید.',
 		) );
-		$this->add_control( 'show_details', array( 'label' => 'دکمهٔ جزئیات محصول', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => 'yes' ) );
-		$this->add_control( 'details_text', array( 'label' => 'متن دکمهٔ جزئیات', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'مشاهده محصول', 'dynamic' => array( 'active' => true ), 'condition' => array( 'show_details' => 'yes' ) ) );
-		$this->add_control( 'details_new_tab', array( 'label' => 'باز کردن جزئیات در زبانهٔ تازه', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => '', 'condition' => array( 'show_details' => 'yes' ) ) );
-		$this->add_control( 'show_purchase', array( 'label' => 'دکمهٔ خرید از فروشنده', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => '', 'description' => 'فقط برای محصول منتشرشده با پیشنهاد فروشندهٔ بررسی‌شده فعال می‌شود.' ) );
-		$this->add_control( 'purchase_text', array( 'label' => 'متن دکمهٔ خرید', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'خرید از فروشگاه', 'dynamic' => array( 'active' => true ), 'condition' => array( 'show_purchase' => 'yes' ) ) );
-		$this->add_control( 'show_compare', array( 'label' => 'دکمهٔ مقایسه', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => 'yes' ) );
-		$this->add_control( 'compare_text', array( 'label' => 'متن دکمهٔ مقایسه', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'مقایسه', 'dynamic' => array( 'active' => true ), 'condition' => array( 'show_compare' => 'yes' ) ) );
+		$this->add_control( 'show_details', array( 'label' => 'دکمه جزئیات محصول', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => 'yes' ) );
+		$this->add_control( 'details_text', array( 'label' => 'متن دکمه جزئیات', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'مشاهده محصول', 'dynamic' => array( 'active' => true ), 'condition' => array( 'show_details' => 'yes' ) ) );
+		$this->add_control( 'details_new_tab', array( 'label' => 'باز کردن جزئیات در زبانه تازه', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => '', 'condition' => array( 'show_details' => 'yes' ) ) );
+		$this->add_control( 'show_purchase', array( 'label' => 'دکمه خرید از فروشنده', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => '', 'description' => 'فقط برای محصول منتشرشده با پیشنهاد فروشنده بررسی‌شده فعال می‌شود.' ) );
+		$this->add_control( 'purchase_text', array( 'label' => 'متن دکمه خرید', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'خرید از فروشگاه', 'dynamic' => array( 'active' => true ), 'condition' => array( 'show_purchase' => 'yes' ) ) );
+		$this->add_control( 'show_compare', array( 'label' => 'دکمه مقایسه', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => 'yes' ) );
+		$this->add_control( 'compare_text', array( 'label' => 'متن دکمه مقایسه', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'مقایسه', 'dynamic' => array( 'active' => true ), 'condition' => array( 'show_compare' => 'yes' ) ) );
 		$this->add_control( 'compare_selected_text', array( 'label' => 'متن پس از انتخاب برای مقایسه', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'حذف از مقایسه', 'dynamic' => array( 'active' => true ), 'condition' => array( 'show_compare' => 'yes' ) ) );
-		$this->add_control( 'unavailable_text', array( 'label' => 'متن پیشنهاد بررسی‌نشده', 'type' => \Elementor\Controls_Manager::TEXTAREA, 'default' => 'پیشنهاد فروشندهٔ این محصول هنوز تأیید نشده است.', 'dynamic' => array( 'active' => true ) ) );
+		$this->add_control( 'unavailable_text', array( 'label' => 'متن پیشنهاد بررسی‌نشده', 'type' => \Elementor\Controls_Manager::TEXTAREA, 'default' => 'پیشنهاد فروشنده این محصول هنوز تأیید نشده است.', 'dynamic' => array( 'active' => true ) ) );
 		$this->add_control( 'missing_text', array( 'label' => 'متن بدون محصول', 'type' => \Elementor\Controls_Manager::TEXTAREA, 'default' => 'محصولی برای این کارت در دسترس نیست.', 'dynamic' => array( 'active' => true ) ) );
 		$this->end_controls_section();
 
@@ -49,19 +49,19 @@ final class Chidemoon_Core_Elementor_Product_Actions_Widget extends \Elementor\W
 			'options' => array( 'column' => 'زیر هم', 'row' => 'کنار هم' ),
 			'selectors' => array( '{{WRAPPER}} .ch-product-card-actions' => 'flex-direction: {{VALUE}};' ),
 		) );
-		$this->add_responsive_control( 'gap', array( 'label' => 'فاصلهٔ دکمه‌ها', 'type' => \Elementor\Controls_Manager::SLIDER, 'range' => array( 'px' => array( 'min' => 0, 'max' => 48 ) ), 'selectors' => array( '{{WRAPPER}} .ch-product-card-actions' => 'gap: {{SIZE}}{{UNIT}};' ) ) );
+		$this->add_responsive_control( 'gap', array( 'label' => 'فاصله دکمه‌ها', 'type' => \Elementor\Controls_Manager::SLIDER, 'range' => array( 'px' => array( 'min' => 0, 'max' => 48 ) ), 'selectors' => array( '{{WRAPPER}} .ch-product-card-actions' => 'gap: {{SIZE}}{{UNIT}};' ) ) );
 		$buttons = '{{WRAPPER}} .ch-product-card-details, {{WRAPPER}} .chidemoon-affiliate-cta, {{WRAPPER}} .chidemoon-compare-control';
 		$this->add_group_control( \Elementor\Group_Control_Typography::get_type(), array( 'name' => 'button_typography', 'selector' => $buttons ) );
-		$this->add_responsive_control( 'button_padding', array( 'label' => 'فاصلهٔ داخل دکمه', 'type' => \Elementor\Controls_Manager::DIMENSIONS, 'selectors' => array( $buttons => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ) ) );
+		$this->add_responsive_control( 'button_padding', array( 'label' => 'فاصله داخل دکمه', 'type' => \Elementor\Controls_Manager::DIMENSIONS, 'selectors' => array( $buttons => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ) ) );
 		$this->add_responsive_control( 'button_radius', array( 'label' => 'گردی دکمه', 'type' => \Elementor\Controls_Manager::SLIDER, 'range' => array( 'px' => array( 'min' => 0, 'max' => 32 ) ), 'selectors' => array( $buttons => 'border-radius: {{SIZE}}{{UNIT}};' ) ) );
 		foreach ( array(
-			'details_background' => array( 'پس‌زمینهٔ جزئیات', '.ch-product-card-details', 'background-color' ),
+			'details_background' => array( 'پس‌زمینه جزئیات', '.ch-product-card-details', 'background-color' ),
 			'details_color' => array( 'متن جزئیات', '.ch-product-card-details', 'color' ),
-			'purchase_background' => array( 'پس‌زمینهٔ خرید', '.chidemoon-affiliate-cta', 'background-color' ),
+			'purchase_background' => array( 'پس‌زمینه خرید', '.chidemoon-affiliate-cta', 'background-color' ),
 			'purchase_color' => array( 'متن خرید', '.chidemoon-affiliate-cta', 'color' ),
-			'compare_background' => array( 'پس‌زمینهٔ مقایسه', '.chidemoon-compare-control:not(.is-selected)', 'background-color' ),
+			'compare_background' => array( 'پس‌زمینه مقایسه', '.chidemoon-compare-control:not(.is-selected)', 'background-color' ),
 			'compare_color' => array( 'متن مقایسه', '.chidemoon-compare-control:not(.is-selected)', 'color' ),
-			'compare_selected_background' => array( 'پس‌زمینهٔ مقایسه پس از انتخاب', '.chidemoon-compare-control.is-selected', 'background-color' ),
+			'compare_selected_background' => array( 'پس‌زمینه مقایسه پس از انتخاب', '.chidemoon-compare-control.is-selected', 'background-color' ),
 			'compare_selected_color' => array( 'متن مقایسه پس از انتخاب', '.chidemoon-compare-control.is-selected', 'color' ),
 			'notice_color' => array( 'متن توضیحات', '.ch-product-card-empty, .ch-product-card-disclosure', 'color' ),
 		) as $key => $control ) {
@@ -98,7 +98,7 @@ final class Chidemoon_Core_Elementor_Product_Actions_Widget extends \Elementor\W
 			) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		if ( ! $eligible && ( 'yes' === ( $settings['show_purchase'] ?? '' ) || 'yes' === ( $settings['show_compare'] ?? 'yes' ) ) ) {
-			$this->empty_markup( $settings['unavailable_text'] ?? 'پیشنهاد فروشندهٔ این محصول هنوز تأیید نشده است.' );
+			$this->empty_markup( $settings['unavailable_text'] ?? 'پیشنهاد فروشنده این محصول هنوز تأیید نشده است.' );
 		}
 		echo '</div>';
 	}

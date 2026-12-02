@@ -53,10 +53,10 @@ final class Chidemoon_Core_Catalog_Empty {
 					</svg>
 				</div>
 				<div class="ch-catalog-empty__copy">
-					<span class="ch-catalog-empty__eyebrow">برای خانه‌ای به سلیقهٔ تو</span>
+					<span class="ch-catalog-empty__eyebrow">برای خانه‌ای به سلیقه تو</span>
 					<h2><?php echo esc_html( $title ); ?></h2>
 					<p><?php echo esc_html( $description ); ?></p>
-					<a class="ch-catalog-empty__reset" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>"><?php echo $filtered ? 'پاک کردن فیلترها و دیدن همهٔ محصولات' : 'دیدن همهٔ محصولات'; ?><span aria-hidden="true">←</span></a>
+					<a class="ch-catalog-empty__reset" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>"><?php echo $filtered ? 'پاک کردن فیلترها و دیدن همه محصولات' : 'دیدن همه محصولات'; ?><span aria-hidden="true">←</span></a>
 				</div>
 			</div>
 			<div class="ch-catalog-empty__discover">

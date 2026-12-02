@@ -93,7 +93,7 @@ final class Chidemoon_Core_Discovery {
    'shop' => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' ),
   );
   $links['panels'] = array(
-   'shop' => array( array( 'همهٔ محصولات', $links['shop'] ), array( 'دسته‌بندی محصولات', $links['categories'] ) ),
+   'shop' => array( array( 'همه محصولات', $links['shop'] ), array( 'دسته‌بندی محصولات', $links['categories'] ) ),
    'comparisons' => array(),
    'shop-the-look' => array(
     array( 'ایده‌ها بر اساس فضا', home_url( '/shop-the-look/room/' ) ),
@@ -101,7 +101,7 @@ final class Chidemoon_Core_Discovery {
    ),
    'guides' => array(),
   );
-  foreach ( array( 'shop' => array( 'product-chooser', 'راهنمای انتخاب محصول' ), 'comparisons' => array( 'product-comparison', 'مقایسهٔ محصولات' ) ) as $panel => $entry ) {
+  foreach ( array( 'shop' => array( 'product-chooser', 'راهنمای انتخاب محصول' ), 'comparisons' => array( 'product-comparison', 'مقایسه محصولات' ) ) as $panel => $entry ) {
    $page = get_page_by_path( $entry[0] );
    if ( $page && 'publish' === $page->post_status ) { $links['panels'][ $panel ][] = array( $entry[1], get_permalink( $page ) ); }
   }

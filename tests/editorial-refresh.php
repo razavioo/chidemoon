@@ -66,7 +66,7 @@ function post( string $slug, int $thumbnail, bool $seed = true ): array {
 	return array(
 		'slug' => $slug,
 		'thumbnail' => $thumbnail,
-		'content' => '<p>متن ویرایش‌شدهٔ سردبیر</p>',
+		'content' => '<p>متن ویرایش‌شده سردبیر</p>',
 		'meta' => array(
 			'_chidemoon_rebuild_editorial' => $seed ? '2026-09-29' : '',
 			'_elementor_data' => '[{"editor":"edited"}]',

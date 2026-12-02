@@ -87,7 +87,7 @@ final class Chidemoon_Editability_Acceptance {
 
 	public function run(): void {
 		$builder = $this->upgrade( true, array() );
-		$term = wp_insert_term( 'دستهٔ آزمون ویرایش‌پذیری ' . $this->nonce, 'product_cat', array( 'slug' => 'qa-editability-' . $this->nonce ) );
+		$term = wp_insert_term( 'دسته آزمون ویرایش‌پذیری ' . $this->nonce, 'product_cat', array( 'slug' => 'qa-editability-' . $this->nonce ) );
 		if ( is_wp_error( $term ) ) { throw new RuntimeException( $term->get_error_message() ); }
 		$term_id = (int) $term['term_id'];
 		$this->terms[] = $term_id;
@@ -120,9 +120,9 @@ final class Chidemoon_Editability_Acceptance {
 		// Missing final placeholder reproduces a partially edited native nested menu.
 		$menu = $this->widget( 'mega-menu', array( 'menu_items' => $items, '_css_classes' => 'editor-custom-nav', '_element_id' => 'editor-nav', '_position' => 'absolute', '_offset_orientation_h' => 'end', '_offset_x' => array( 'unit' => 'px', 'size' => 12 ), '_margin' => array( 'unit' => 'px', 'top' => '13', 'right' => '14', 'bottom' => '15', 'left' => '16', 'isLinked' => false ) ), 'a8423ff' );
 		$menu['elements'] = $children;
-		$logo = $this->widget( 'heading', array( 'title' => 'نام ویرایش‌شدهٔ سایت', 'header_size' => 'h2' ) );
+		$logo = $this->widget( 'heading', array( 'title' => 'نام ویرایش‌شده سایت', 'header_size' => 'h2' ) );
 		$header_note = $this->widget( 'text-editor', array( 'editor' => '<p>توضیح شخصی هدر</p>' ) );
-		$detached_note = $this->widget( 'text-editor', array( 'editor' => '<p>یادداشت جداگانهٔ سردبیر</p>' ) );
+		$detached_note = $this->widget( 'text-editor', array( 'editor' => '<p>یادداشت جداگانه سردبیر</p>' ) );
 		$header = $this->box( array( $logo, $header_note ), array( 'css_classes' => 'ch-header editor-header', 'background_background' => 'classic', 'background_color' => '#fffcfa' ) );
 		$detached = $this->box( array( $menu, $detached_note ), array( 'css_classes' => 'editor-detached-container' ) );
 		$original = array( $header, $detached );
@@ -158,7 +158,7 @@ final class Chidemoon_Editability_Acceptance {
 		$this->check( 'yes' === $stored_menu['settings']['menu_items'][0]['item_dropdown_content'] && 'template' === $category['elements'][0]['widgetType'] && (int) $category['elements'][0]['settings']['template_id'] === $panel_id, 'Category dropdown must contain the editable native category panel.' );
 		$stored_header = $this->find( $stored, $header['id'] );
 		$this->check( 'a8423ff' === $stored_header['elements'][1]['id'] && $stored_header['settings']['background_color'] === '#fffcfa', 'The existing menu must move into the existing header without resetting header styles.' );
-		$this->check( $this->find( $stored, $logo['id'] )['settings']['title'] === 'نام ویرایش‌شدهٔ سایت' && $this->find( $stored, $header_note['id'] )['settings']['editor'] === '<p>توضیح شخصی هدر</p>' && $this->find( $stored, $custom_note['id'] )['settings']['editor'] === '<p>متن شخصی منوی سردبیر</p>' && $this->find( $stored, $detached_note['id'] )['settings']['editor'] === '<p>یادداشت جداگانهٔ سردبیر</p>', 'Header, custom dropdown and detached-container editorial text must be retained.' );
+		$this->check( $this->find( $stored, $logo['id'] )['settings']['title'] === 'نام ویرایش‌شده سایت' && $this->find( $stored, $header_note['id'] )['settings']['editor'] === '<p>توضیح شخصی هدر</p>' && $this->find( $stored, $custom_note['id'] )['settings']['editor'] === '<p>متن شخصی منوی سردبیر</p>' && $this->find( $stored, $detached_note['id'] )['settings']['editor'] === '<p>یادداشت جداگانه سردبیر</p>', 'Header, custom dropdown and detached-container editorial text must be retained.' );
 		$header_html = \Elementor\Plugin::$instance->frontend->get_builder_content_for_display( $fixture_id, true );
 		$dom = new DOMDocument();
 		$dom->loadHTML( '<meta charset="utf-8">' . $header_html, LIBXML_NOERROR | LIBXML_NOWARNING );
@@ -173,13 +173,13 @@ final class Chidemoon_Editability_Acceptance {
 		$this->check( array() === $this->patch( $this->upgrade( true, $templates ), $again, 'site-header' ) && $again === $stored && $applied_raw === get_post_meta( $fixture_id, '_elementor_data', true ), 'Repeated migration must be a no-op after native header repair.' );
 
 		// Editors may change the converted design; an additional repair cannot reset it.
-		$stored_header['elements'][0]['settings']['title'] = 'نام تازهٔ سردبیر';
+		$stored_header['elements'][0]['settings']['title'] = 'نام تازه سردبیر';
 		foreach ( $stored as &$element ) { if ( $element['id'] === $stored_header['id'] ) { $element = $stored_header; } }
 		unset( $element );
 		\Elementor\Plugin::$instance->documents->get( $fixture_id, false )->save( array( 'elements' => $stored ) );
 		$edited = $this->data( $fixture_id );
 		$repaired = $edited;
-		$this->check( array() === $this->patch( $this->upgrade( true, $templates ), $repaired, 'site-header' ) && $this->find( $repaired, $logo['id'] )['settings']['title'] === 'نام تازهٔ سردبیر', 'Rerunning after editor changes must preserve the new document content.' );
+		$this->check( array() === $this->patch( $this->upgrade( true, $templates ), $repaired, 'site-header' ) && $this->find( $repaired, $logo['id'] )['settings']['title'] === 'نام تازه سردبیر', 'Rerunning after editor changes must preserve the new document content.' );
 		$this->invoke( $apply, 'save', array( $fixture_id, $repaired, array( 'test second safe save' ) ) );
 		$this->check( get_post_meta( $fixture_id, self::BACKUP, true ) === $backup && count( get_post_meta( $fixture_id, self::BACKUP, false ) ) === 1, 'Later saves must keep the unique original recovery snapshot.' );
 
@@ -187,7 +187,7 @@ final class Chidemoon_Editability_Acceptance {
 		$loop_data[0]['settings']['background_color'] = '#eef7ee';
 		\Elementor\Plugin::$instance->documents->get( $loop_id, false )->save( array( 'elements' => $loop_data ) );
 		$edited_loop = get_post_meta( $loop_id, '_elementor_data', true );
-		$existing_loop_id = $this->invoke( $apply, 'create_template', array( 'qa-' . $this->nonce . '-term-card', 'عنوان تازهٔ پیشنهادی', 'loop-item', $this->invoke( $apply, 'card', array( 'product_taxonomy' ) ), 'product_taxonomy' ) );
+		$existing_loop_id = $this->invoke( $apply, 'create_template', array( 'qa-' . $this->nonce . '-term-card', 'عنوان تازه پیشنهادی', 'loop-item', $this->invoke( $apply, 'card', array( 'product_taxonomy' ) ), 'product_taxonomy' ) );
 		$this->check( $existing_loop_id === $loop_id && get_post_meta( $loop_id, '_elementor_data', true ) === $edited_loop && $this->data( $loop_id )[0]['settings']['background_color'] === '#eef7ee', 'Existing Loop template appearance must remain untouched on repeat creation.' );
 
 		$feed = $this->widget( 'posts', array( '_css_classes' => 'ch-editorial-feed editor-custom-feed', 'posts_post_type' => 'post', 'posts_query_id' => 'editor_query', 'posts_include' => array( 'terms' ), 'posts_include_term_ids' => array( 17 ), 'classic_posts_per_page' => 7, 'classic_columns' => '4', 'classic_columns_tablet' => '2', 'classic_columns_mobile' => '1', '_element_id' => 'editor-feed', '_margin' => array( 'unit' => 'px', 'top' => '21', 'right' => '0', 'bottom' => '0', 'left' => '0', 'isLinked' => false ), 'pagination_type' => 'numbers_and_prev_next', 'pagination_next_label' => 'بعدیِ سردبیر' ) );
@@ -218,7 +218,7 @@ final class Chidemoon_Editability_Acceptance {
 		$this->check( array() === $this->patch( $this->upgrade( true, array() ), $product_body, 'product-single' ), 'Product tabs conversion must be idempotent.' );
 
 		$unrelated_menu = $this->widget( 'mega-menu', array( '_css_classes' => 'editor-secondary-nav', '_element_id' => 'editor-secondary-nav', '_position' => 'absolute', 'menu_items' => array( array( '_id' => 'unrelated', 'item_title' => 'دسته‌بندی', 'item_link' => array( 'url' => '' ), 'item_dropdown_content' => 'no' ) ) ) );
-		$unrelated_menu['elements'] = array( $this->box( array(), array( '_title' => 'پنل جداگانهٔ سردبیر', 'background_color' => '#fff4ef' ) ) );
+		$unrelated_menu['elements'] = array( $this->box( array(), array( '_title' => 'پنل جداگانه سردبیر', 'background_color' => '#fff4ef' ) ) );
 		$unrelated_header = array( $this->box( array( $unrelated_menu ), array( 'css_classes' => 'ch-header' ) ) );
 		$unrelated_header_before = $unrelated_header;
 		$this->check( array() === $this->patch( $this->upgrade( true, $templates ), $unrelated_header, 'site-header' ) && $unrelated_header === $unrelated_header_before, 'An unsupported editor-authored native menu was changed or moved.' );

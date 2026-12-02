@@ -95,7 +95,7 @@ namespace {
 	function wp_set_object_terms( int $id, string $room, string $taxonomy ): void { $GLOBALS['rooms'][ $id ] = $room; }
 	function check( bool $condition, string $message ): void { if ( ! $condition ) { throw new \RuntimeException( $message ); } }
 	function fixture( int $id, string $body, string $type = 'post', ?array $native = null ): void {
-		$GLOBALS['posts'][ $id ] = (object) array( 'ID' => $id, 'post_type' => $type, 'post_status' => 'publish', 'post_content' => $body, 'post_excerpt' => 'خلاصهٔ سردبیر', 'post_title' => 'عنوان سردبیر' );
+		$GLOBALS['posts'][ $id ] = (object) array( 'ID' => $id, 'post_type' => $type, 'post_status' => 'publish', 'post_content' => $body, 'post_excerpt' => 'خلاصه سردبیر', 'post_title' => 'عنوان سردبیر' );
 		if ( null !== $native ) { $GLOBALS['meta'][ $id ]['_elementor_data'] = wp_json_encode( $native ); $GLOBALS['meta'][ $id ]['_elementor_edit_mode'] = 'builder'; }
 	}
 	function text_widget( string $id, string $html, array $settings = array() ): array {
@@ -123,29 +123,29 @@ namespace {
 	check( str_contains( $nodes[0]['settings']['editor'], 'href="/guides/"' ) && str_contains( $nodes[3]['settings']['editor'], 'start="3"' ), 'Links and ordered-list numbering were lost.' );
 	$applied = Chidemoon_Core_Elementor_Content::upgrade( 1, true );
 	check( 'updated' === $applied['status'], 'Applying supported body failed: ' . $applied['message'] );
-	check( $GLOBALS['posts'][1]->post_content === $body && 'خلاصهٔ سردبیر' === $GLOBALS['posts'][1]->post_excerpt, 'Migration changed editorial source or excerpt.' );
+	check( $GLOBALS['posts'][1]->post_content === $body && 'خلاصه سردبیر' === $GLOBALS['posts'][1]->post_excerpt, 'Migration changed editorial source or excerpt.' );
 	$backup = get_post_meta( 1, Chidemoon_Core_Elementor_Content::BACKUP_META, true );
 	check( $backup['post_content'] === $body && ! $backup['meta']['_elementor_data']['exists'], 'Backup must retain exact original slashes and metadata absence.' );
 	$writes = $GLOBALS['writes'];
 	check( 'unchanged' === Chidemoon_Core_Elementor_Content::upgrade( 1, true )['status'] && $writes === $GLOBALS['writes'] && 1 === $GLOBALS['saves'][1], 'Repeated conversion must have no writes.' );
 
 	$look = array( 'id' => 'editor-look', 'elType' => 'widget', 'widgetType' => 'chidemoon-shop-the-look', 'settings' => array( 'image' => array( 'id' => 99, 'url' => wp_get_attachment_url( 99 ) ), 'caption' => 'متن ویرایش‌شده', 'hotspots' => array( array( '_id' => 'one', 'product_id' => '42', 'product_source_key' => 'basalam:42', 'label' => 'چراغ', 'x' => array( 'size' => 17 ), 'y' => array( 'size' => 31 ) ) ) ), 'elements' => array() );
-	$native = array( array( 'id' => 'editor-container', 'elType' => 'container', 'settings' => array( 'css_classes' => 'my-layout', 'flex_direction' => 'row' ), 'elements' => array( $look, text_widget( 'editor-body', '<h2>عنوان فعلی</h2><p>بدنهٔ ویرایش‌شده</p>' ), text_widget( 'styled-body', '<h2>تایپوگرافی سفارشی</h2><p>این ظاهر حفظ شود</p>', array( 'typography_font_family' => 'Yekan Bakh' ) ) ) ) );
+	$native = array( array( 'id' => 'editor-container', 'elType' => 'container', 'settings' => array( 'css_classes' => 'my-layout', 'flex_direction' => 'row' ), 'elements' => array( $look, text_widget( 'editor-body', '<h2>عنوان فعلی</h2><p>بدنه ویرایش‌شده</p>' ), text_widget( 'styled-body', '<h2>تایپوگرافی سفارشی</h2><p>این ظاهر حفظ شود</p>', array( 'typography_font_family' => 'Yekan Bakh' ) ) ) ) );
 	fixture( 2, '<p>متن قدیمی که نباید برگردد</p>', 'post', $native );
 	$raw_before = $GLOBALS['meta'][2]['_elementor_data'];
 	check( 'updated' === Chidemoon_Core_Elementor_Content::upgrade( 2, true )['status'], 'Native look body was not upgraded.' );
 	$after = json_decode( $GLOBALS['meta'][2]['_elementor_data'], true, 512, JSON_THROW_ON_ERROR );
 	check( $after[0]['settings'] === $native[0]['settings'] && $after[0]['elements'][0] === $look, 'Existing room layout, image or hotspot data changed.' );
 	check( $after[0]['elements'][2] === $native[0]['elements'][2], 'Editor-owned native typography changed.' );
-	check( ! str_contains( $GLOBALS['meta'][2]['_elementor_data'], 'متن قدیمی' ) && str_contains( $GLOBALS['meta'][2]['_elementor_data'], 'بدنهٔ ویرایش‌شده' ), 'Stale post_content replaced the native editorial edits.' );
+	check( ! str_contains( $GLOBALS['meta'][2]['_elementor_data'], 'متن قدیمی' ) && str_contains( $GLOBALS['meta'][2]['_elementor_data'], 'بدنه ویرایش‌شده' ), 'Stale post_content replaced the native editorial edits.' );
 	check( get_post_meta( 2, Chidemoon_Core_Elementor_Content::BACKUP_META, true )['meta']['_elementor_data']['value'] === $raw_before, 'Existing native JSON backup is not exact.' );
 	check( 'unchanged' === Chidemoon_Core_Elementor_Content::upgrade( 2, true )['status'], 'Native look conversion is not idempotent.' );
 
-	$GLOBALS['meta'][99]['_wp_attachment_image_alt'] = 'متن رسانهٔ مشترک';
+	$GLOBALS['meta'][99]['_wp_attachment_image_alt'] = 'متن رسانه مشترک';
 	$images = Chidemoon_Core_Elementor_Content::convert_html( '<figure class="wp-block-image"><img class="wp-image-99" src="https://chidemoon.test/uploads/99.jpg" alt="متن مخصوص این مقاله"><figcaption>زیرنویس <em>قابل ویرایش</em></figcaption></figure>', 'image-case' );
 	$image_widgets = widgets( $images );
 	check( 'image' === $image_widgets[0]['widgetType'] && '' === $image_widgets[0]['settings']['image']['id'] && 'متن مخصوص این مقاله' === $image_widgets[0]['settings']['image']['alt'], 'Per-use image alt must not change to shared media alt.' );
-	check( str_contains( $image_widgets[1]['settings']['editor'], 'قابل ویرایش' ) && 'متن رسانهٔ مشترک' === $GLOBALS['meta'][99]['_wp_attachment_image_alt'], 'Caption or shared attachment metadata changed.' );
+	check( str_contains( $image_widgets[1]['settings']['editor'], 'قابل ویرایش' ) && 'متن رسانه مشترک' === $GLOBALS['meta'][99]['_wp_attachment_image_alt'], 'Caption or shared attachment metadata changed.' );
 	$linked_image = widgets( Chidemoon_Core_Elementor_Content::convert_html( '<p><a href="/products/lamp/" target="_blank" rel="nofollow sponsored"><img src="/uploads/lamp.jpg" alt="چراغ"></a></p>', 'linked-image' ) )[0];
 	check( 'custom' === $linked_image['settings']['link_to'] && '/products/lamp/' === $linked_image['settings']['link']['url'] && true === $linked_image['settings']['link']['is_external'] && true === $linked_image['settings']['link']['nofollow'], 'Native image conversion lost its product link or target.' );
 
@@ -154,7 +154,7 @@ namespace {
 		$writes = $GLOBALS['writes'];
 		check( 'manual' === Chidemoon_Core_Elementor_Content::upgrade( 10 + $i, true )['status'] && $writes === $GLOBALS['writes'], 'Unsupported body must stay unchanged.' );
 	}
-	fixture( 20, '<p>بدنهٔ قدیمی</p>', 'post', array() );
+	fixture( 20, '<p>بدنه قدیمی</p>', 'post', array() );
 	check( 'unchanged' === Chidemoon_Core_Elementor_Content::upgrade( 20, true )['status'], 'Intentionally cleared native canvas was resurrected.' );
 	fixture( 21, '<p>بدنه</p>' );
 	$GLOBALS['meta'][21]['_elementor_data'] = '{broken';
@@ -179,7 +179,7 @@ namespace {
 	check( 'manual' === Chidemoon_Core_Elementor_Content::upgrade( 32, true )['status'], 'An unsupported nested dynamic block should not be silently discarded.' );
 
 	fixture( 40, '<h2>شرح محصول</h2><p>متن کامل محصول</p>', 'product' );
-	check( 'updated' === Chidemoon_Core_Elementor_Content::upgrade( 40, true )['status'] && 'خلاصهٔ سردبیر' === $GLOBALS['posts'][40]->post_excerpt, 'Product full-description conversion changed short description.' );
+	check( 'updated' === Chidemoon_Core_Elementor_Content::upgrade( 40, true )['status'] && 'خلاصه سردبیر' === $GLOBALS['posts'][40]->post_excerpt, 'Product full-description conversion changed short description.' );
 	fixture( 41, '<p>قابل ویرایش</p>' );
 	$GLOBALS['denied_ids'][] = 41;
 	$writes = $GLOBALS['writes'];

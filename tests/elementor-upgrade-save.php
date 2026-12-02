@@ -53,11 +53,11 @@ final class Chidemoon_Upgrade_Save_Acceptance {
 		return array( array( 'id' => 'savebox1', 'elType' => 'container', 'settings' => array( 'flex_direction' => 'column' ), 'elements' => array( array( 'id' => 'savehead', 'elType' => 'widget', 'widgetType' => 'heading', 'settings' => array( 'title' => $title, 'header_size' => 'h2', 'editor_items' => array( array( '_id' => 'editor1', 'title' => 'اول' ), array( '_id' => 'editor2', 'title' => 'دوم' ) ) ), 'elements' => array() ) ) ) );
 	}
 	private function fixture( bool $with_native_data ): int {
-		$id = wp_insert_post( wp_slash( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'عنوان سردبیر', 'post_excerpt' => 'خلاصهٔ سردبیر: C:\\draft', 'post_content' => '<p>متن سردبیر: C:\\editor\\draft و «نقل قول».</p>' ) ), true );
+		$id = wp_insert_post( wp_slash( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'عنوان سردبیر', 'post_excerpt' => 'خلاصه سردبیر: C:\\draft', 'post_content' => '<p>متن سردبیر: C:\\editor\\draft و «نقل قول».</p>' ) ), true );
 		if ( is_wp_error( $id ) || ! $id ) { throw new RuntimeException( 'Could not create a disposable fixture.' ); }
 		$this->posts[] = (int) $id;
 		update_post_meta( $id, '_elementor_css', wp_slash( array( 'time' => 123, 'css' => '/* C:\\editor */' ) ) );
-		update_post_meta( $id, '_elementor_existing_plugin_state', wp_slash( array( 'path' => 'C:\\editor\\choice', 'title' => 'نوشتهٔ فعلی' ) ) );
+		update_post_meta( $id, '_elementor_existing_plugin_state', wp_slash( array( 'path' => 'C:\\editor\\choice', 'title' => 'نوشته فعلی' ) ) );
 		update_post_meta( $id, '_elementor_present_empty_setting', '' );
 		update_post_meta( $id, '_elementor_page_settings', array( 'hide_title' => 'yes', 'background_color' => '#edf7ed' ) );
 		update_post_meta( $id, '_wp_page_template', 'elementor_header_footer' );
@@ -100,7 +100,7 @@ final class Chidemoon_Upgrade_Save_Acceptance {
 		$first_snapshot = $this->invoke( $upgrade, 'snapshot', array( $id ) );
 		$this->invoke( $upgrade, 'save', array( $id, $planned, array( 'first safe save' ), array(), new Chidemoon_Upgrade_Save_Failure_Document( $id, 'success' ), true ) );
 		$this->check( $first_snapshot === get_post_meta( $id, self::BACKUP, true ), 'Successful void save lost the first exact recovery snapshot.' );
-		update_post_meta( $id, '_elementor_data', wp_slash( wp_json_encode( $this->elements( 'ویرایش تازهٔ سردبیر' ) ) ) );
+		update_post_meta( $id, '_elementor_data', wp_slash( wp_json_encode( $this->elements( 'ویرایش تازه سردبیر' ) ) ) );
 		update_post_meta( $id, '_elementor_page_settings', array( 'background_color' => '#fff7ed' ) );
 		wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => '<p>ویرایش تازه: C:\\new\\editor</p>' ) ) );
 		$this->expect_failure( $upgrade, $id, $planned, 'partial' );

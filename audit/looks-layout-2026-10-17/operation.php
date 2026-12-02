@@ -7,7 +7,7 @@ if(count($points)!==2||!$image)throw new RuntimeException('unexpected legacy sce
 $scene=(int)get_post_meta($source,'_chidemoon_reycob_scene',true);
 if($apply){
  add_post_meta($page,'_chidemoon_before_looks_layout_20261017',$raw,true);
- if(!$scene){$scene=wp_insert_post(['post_type'=>'reycob_look','post_status'=>'publish','post_title'=>'گوشهٔ مطالعه با چراغ‌های رومیزی']);if(is_wp_error($scene))throw new RuntimeException($scene->get_error_message());update_post_meta($source,'_chidemoon_reycob_scene',$scene);update_post_meta($scene,'_chidemoon_original_look',$source);}
+ if(!$scene){$scene=wp_insert_post(['post_type'=>'reycob_look','post_status'=>'publish','post_title'=>'گوشه مطالعه با چراغ‌های رومیزی']);if(is_wp_error($scene))throw new RuntimeException($scene->get_error_message());update_post_meta($source,'_chidemoon_reycob_scene',$scene);update_post_meta($scene,'_chidemoon_original_look',$source);}
  update_post_meta($scene,'_reycob_stl_image_id',$image);update_post_meta($scene,'_reycob_stl_points',$points);update_post_meta($scene,'_reycob_stl_navigation','both');
  $card=get_page_by_path('chidemoon-product-card',OBJECT,'elementor_library');if(!$card)throw new RuntimeException('missing product card');
  foreach([$scene,3976]as$id){add_post_meta($id,'_chidemoon_before_gallery_card_20261017',get_post_meta($id,'_reycob_stl_loop_template',true),true);update_post_meta($id,'_reycob_stl_loop_template',$card->ID);}

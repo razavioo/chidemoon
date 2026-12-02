@@ -8,7 +8,7 @@ final class Chidemoon_Core_Branding {
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue' ), 40 );
 		add_action( 'login_enqueue_scripts', array( self::class, 'login_style' ) );
 		add_filter( 'login_headerurl', static fn() => home_url( '/' ) );
-		add_filter( 'login_headertext', static fn() => 'چیدمون — خانه، به سلیقهٔ تو' );
+		add_filter( 'login_headertext', static fn() => 'چیدمون — خانه، به سلیقه تو' );
 		add_action( 'wp_head', array( self::class, 'home_share_image' ), 20 );
 		foreach ( array( 'facebook', 'twitter' ) as $network ) {
 			add_filter( "rank_math/opengraph/{$network}/image", static fn( $url ) => is_front_page() ? self::asset_url( 'chidemoon-share-look.jpg' ) : $url );
@@ -46,6 +46,6 @@ final class Chidemoon_Core_Branding {
 		echo '<meta property="og:url" content="' . esc_url( home_url( '/' ) ) . '">' . "\n";
 		echo '<meta property="og:image" content="' . esc_url( $image ) . '">' . "\n";
 		echo '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' . "\n";
-		echo '<meta property="og:image:alt" content="چیدمون — خانه، به سلیقهٔ تو">' . "\n";
+		echo '<meta property="og:image:alt" content="چیدمون — خانه، به سلیقه تو">' . "\n";
 	}
 }

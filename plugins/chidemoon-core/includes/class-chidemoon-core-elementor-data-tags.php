@@ -10,7 +10,7 @@ final class Chidemoon_Core_Elementor_Content_Label_Tag extends \Elementor\Core\D
 	public function get_group(): array { return array( 'chidemoon' ); }
 	public function get_categories(): array { return array( \Elementor\Modules\DynamicTags\Module::TEXT_CATEGORY ); }
 	protected function register_controls(): void {
-		foreach ( array( 'product' => 'محصول', 'guide' => 'راهنمای خرید', 'comparison' => 'مقایسه', 'look' => 'ایدهٔ چیدمان', 'shoppable' => 'چیدمان قابل خرید', 'concept' => 'ایدهٔ مفهومی', 'post' => 'مطلب' ) as $key => $label ) {
+		foreach ( array( 'product' => 'محصول', 'guide' => 'راهنمای خرید', 'comparison' => 'مقایسه', 'look' => 'ایده چیدمان', 'shoppable' => 'چیدمان قابل خرید', 'concept' => 'ایده مفهومی', 'post' => 'مطلب' ) as $key => $label ) {
 			$this->add_control( $key, array( 'label' => $label, 'type' => \Elementor\Controls_Manager::TEXT, 'default' => $label ) );
 		}
 	}
@@ -19,7 +19,7 @@ final class Chidemoon_Core_Elementor_Content_Label_Tag extends \Elementor\Core\D
 		$key = 'product' === get_post_type( $id ) ? 'product' : 'post';
 		if ( 'post' === $key ) {
 			$label = Chidemoon_Core_Public_Design::post_card_label( $id );
-			$key = array( 'راهنما' => 'guide', 'مقایسه' => 'comparison', 'ایدهٔ چیدمان' => 'look', 'چیدمان قابل خرید' => 'shoppable', 'ایدهٔ مفهومی' => 'concept' )[ $label ] ?? 'post';
+			$key = array( 'راهنما' => 'guide', 'مقایسه' => 'comparison', 'ایده چیدمان' => 'look', 'چیدمان قابل خرید' => 'shoppable', 'ایده مفهومی' => 'concept' )[ $label ] ?? 'post';
 		}
 		echo esc_html( (string) $this->get_settings( $key ) );
 	}
@@ -27,7 +27,7 @@ final class Chidemoon_Core_Elementor_Content_Label_Tag extends \Elementor\Core\D
 
 final class Chidemoon_Core_Elementor_Product_Field_Tag extends \Elementor\Core\DynamicTags\Tag {
 	public function get_name(): string { return 'chidemoon-product-field'; }
-	public function get_title(): string { return 'چیدمون | دادهٔ محصول'; }
+	public function get_title(): string { return 'چیدمون | داده محصول'; }
 	public function get_group(): array { return array( 'chidemoon' ); }
 	public function get_categories(): array { return array( \Elementor\Modules\DynamicTags\Module::TEXT_CATEGORY ); }
 	protected function register_controls(): void {

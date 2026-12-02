@@ -75,8 +75,8 @@ namespace {
 		if ( ! $condition ) throw new \RuntimeException( $message );
 	}
 
-	$html = card_actions( $render, $widget, array( 'details_text' => 'مشاهدهٔ محصول', 'compare_text' => 'بسنج', 'compare_selected_text' => 'حذف انتخاب' ) );
-	assert_actions( str_contains( $html, 'href="/products/42/">مشاهدهٔ محصول</a>' ), 'A native Loop Item must resolve its current product to the internal detail page.' );
+	$html = card_actions( $render, $widget, array( 'details_text' => 'مشاهده محصول', 'compare_text' => 'بسنج', 'compare_selected_text' => 'حذف انتخاب' ) );
+	assert_actions( str_contains( $html, 'href="/products/42/">مشاهده محصول</a>' ), 'A native Loop Item must resolve its current product to the internal detail page.' );
 	assert_actions( str_contains( $html, 'data-compare-product="42"' ) && str_contains( $html, 'data-compare-label="بسنج"' ) && str_contains( $html, 'data-compare-selected-label="حذف انتخاب"' ), 'Editable comparison labels and product identity are missing.' );
 	assert_actions( ! str_contains( $html, '/go/' ) && ! str_contains( $html, 'کارمزد' ), 'The default card must not expose an unrequested seller link.' );
 

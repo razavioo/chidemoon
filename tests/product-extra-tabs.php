@@ -108,9 +108,9 @@ namespace {
 	check( array( 'widget-woocommerce-product-data-tabs' ) === $default->get_style_depends() && array( 'native-parent-script' ) === $default->get_script_depends(), 'Native styles or scripts were replaced.' );
 	check( str_contains( $default->wrapper_for_test(), 'elementor-widget-chidemoon-product-extra-tabs' ) && str_contains( $default->wrapper_for_test(), 'elementor-widget-woocommerce-product-data-tabs' ), 'Native styling wrapper compatibility was lost.' );
 
-	$custom = widget( array( 'info_title' => '  <b>مشخصات محصول</b> ', 'reviews_title' => 'تجربهٔ خریداران' ) );
+	$custom = widget( array( 'info_title' => '  <b>مشخصات محصول</b> ', 'reviews_title' => 'تجربه خریداران' ) );
 	$custom->render_for_test();
-	check( 'مشخصات محصول' === $custom->rendered_tabs['additional_information']['title'] && 'تجربهٔ خریداران' === $custom->rendered_tabs['reviews']['title'], 'Graphically edited product tab titles are not rendered.' );
+	check( 'مشخصات محصول' === $custom->rendered_tabs['additional_information']['title'] && 'تجربه خریداران' === $custom->rendered_tabs['reviews']['title'], 'Graphically edited product tab titles are not rendered.' );
 	check( $attributes_callback === $custom->rendered_tabs['additional_information']['callback'] && $reviews_callback === $custom->rendered_tabs['reviews']['callback'], 'Changing a title replaced its native tab callback.' );
 	$hidden = widget( array( 'show_attributes' => '', 'show_reviews' => '', 'info_title' => 'Hidden attributes' ) );
 	$hidden->render_for_test();

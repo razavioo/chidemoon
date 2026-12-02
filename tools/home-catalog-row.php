@@ -19,9 +19,9 @@ if($found!==1)WP_CLI::error('Expected exactly one magazine section');
 if($updated)WP_CLI::error('Product section already exists');
 $widget=static fn($id,$type,$settings)=>['id'=>$id,'elType'=>'widget','widgetType'=>$type,'settings'=>$settings,'elements'=>[]];
 $section=['id'=>'chprod25','elType'=>'container','isInner'=>false,'settings'=>['content_width'=>'full','flex_direction'=>'column','css_classes'=>'ch-section ch-home-products-section','padding'=>['unit'=>'px','top'=>'40','right'=>'24','bottom'=>'40','left'=>'24','isLinked'=>false],'padding_mobile'=>['unit'=>'px','top'=>'24','right'=>'16','bottom'=>'24','left'=>'16','isLinked'=>false]],'elements'=>[
- $widget('chprhead','heading',['title'=>'محصولات برای خانهٔ تو','header_size'=>'h2']),
+ $widget('chprhead','heading',['title'=>'محصولات برای خانه تو','header_size'=>'h2']),
  $widget('chprfeed','loop-grid',['_skin'=>'product','template_id'=>(string)$card->ID,'columns'=>'4','columns_tablet'=>'2','columns_mobile'=>'1','posts_per_page'=>8,'equal_height'=>'yes','pagination_type'=>'','post_query_post_type'=>'product','post_query_orderby'=>'date','post_query_order'=>'DESC','_css_classes'=>'ch-native-feed ch-home-products-row']),
- $widget('chprlink','button',['text'=>'دیدن همهٔ محصولات','link'=>['url'=>wc_get_page_permalink('shop')],'align'=>'right','_css_classes'=>'ch-link-button'])
+ $widget('chprlink','button',['text'=>'دیدن همه محصولات','link'=>['url'=>wc_get_page_permalink('shop')],'align'=>'right','_css_classes'=>'ch-link-button'])
 ]];
 $insert=static function(array &$items)use(&$insert,$section):bool{foreach($items as $i=>&$n){if(str_contains($n['settings']['css_classes']??'','ch-magazine-section')){array_splice($items,$i+1,0,[$section]);return true;}if(!empty($n['elements'])&&$insert($n['elements']))return true;}return false;};
 if(!$insert($nodes))WP_CLI::error('Insertion failed');
