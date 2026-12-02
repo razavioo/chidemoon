@@ -57,34 +57,45 @@ final class Chidemoon_Core_Discovery {
   $terms = get_terms( $query );
   if ( is_wp_error( $terms ) ) { return $html; }
 
-  $images = array();
+  $parents = array();
   foreach ( $terms as $term ) {
-   $images[ $term->term_id ] = absint( get_term_meta( $term->term_id, 'thumbnail_id', true ) );
+   $parents[ $term->term_id ] = (int) $term->parent;
   }
-  if ( in_array( 0, $images, true ) ) {
-   $products = get_posts( array(
-    'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 80,
-    'orderby' => 'date ID', 'order' => 'DESC',
-   ) );
-   foreach ( $products as $post ) {
-    $thumbnail = get_post_thumbnail_id( $post );
-    if ( ! $thumbnail ) { continue; }
-    $categories = get_the_terms( $post, 'product_cat' );
-    foreach ( is_array( $categories ) ? $categories : array() as $category ) {
-     $ids = array_merge( array( $category->term_id ), get_ancestors( $category->term_id, 'product_cat', 'taxonomy' ) );
-     foreach ( $ids as $id ) {
-      if ( isset( $images[ $id ] ) && ! $images[ $id ] ) { $images[ $id ] = $thumbnail; }
-     }
-    }
-   }
-  }
-  foreach ( $images as $id => $image ) {
-   if ( ! wp_attachment_is_image( $image ) ) { continue; }
-   $html .= '<template data-category-media="' . (int) $id . '">' .
-    wp_get_attachment_image( $image, 'medium_large', false, array( 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async' ) ) .
-    '</template>';
+  $has_children = array_fill_keys( array_values( $parents ), true );
+  foreach ( $parents as $id => $parent ) {
+   // The page shows cards for the children of each root, or for the root itself if it has no children.
+   $parent_is_visible = isset( $parents[ $parent ] );
+   if ( $parent_is_visible && isset( $parents[ $parents[ $parent ] ] ) ) { continue; }
+   if ( ! $parent_is_visible && isset( $has_children[ $id ] ) ) { continue; }
+   $image = self::category_card_image( $id );
+   if ( $image ) { $html .= '<template data-category-media="' . (int) $id . '">' . $image . '</template>'; }
   }
   return $html;
+ }
+ private static function category_card_image( int $term_id ): string {
+  $attributes = array( 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async' );
+  $thumbnail = absint( get_term_meta( $term_id, 'thumbnail_id', true ) );
+  if ( wp_attachment_is_image( $thumbnail ) ) {
+   $image = wp_get_attachment_image( $thumbnail, 'medium_large', false, $attributes );
+   if ( $image ) { return $image; }
+  }
+  $products = get_posts( array(
+   'post_type' => 'product', 'post_status' => 'publish', 'has_password' => false,
+   'posts_per_page' => 8, 'orderby' => 'date ID', 'order' => 'DESC',
+   'update_post_term_cache' => false,
+   'tax_query' => array(
+    array( 'taxonomy' => 'product_cat', 'terms' => array( $term_id ), 'include_children' => true ),
+    array( 'taxonomy' => 'product_visibility', 'field' => 'slug', 'terms' => array( 'exclude-from-catalog' ), 'operator' => 'NOT IN' ),
+   ),
+   'meta_query' => array( array( 'key' => '_thumbnail_id', 'value' => 0, 'compare' => '>', 'type' => 'NUMERIC' ) ),
+  ) );
+  foreach ( $products as $post ) {
+   $thumbnail = get_post_thumbnail_id( $post );
+   if ( ! wp_attachment_is_image( $thumbnail ) ) { continue; }
+   $image = wp_get_attachment_image( $thumbnail, 'medium_large', false, $attributes );
+   if ( $image ) { return $image; }
+  }
+  return '';
  }
  private static function navigation_links(): array {
   $links = array(

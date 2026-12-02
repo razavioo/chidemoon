@@ -131,7 +131,7 @@
    for (const group of category.children.length ? category.children : [category]) {
     const item = element('li', 'ch-discovery-group');
     const heading = element(isPage ? 'h2' : 'div', 'ch-discovery-group-title');
-    const title = link(group.name, group.url);
+    const title = link(group.name, group.url, isPage ? 'ch-discovery-card-link' : '');
     heading.append(title);
     if (isPage) {
      const media = element('span', 'ch-discovery-media');
@@ -141,13 +141,13 @@
      if (thumbnail) {
       const photo = thumbnail.cloneNode(true);
       photo.alt = '';
-      media.append(photo);
       if (group.icon) photo.addEventListener('error', () => media.replaceChildren(group.icon.cloneNode(true)), { once: true });
+      media.append(photo);
      } else if (group.icon) {
       media.append(group.icon.cloneNode(true));
      }
      media.setAttribute('aria-hidden', 'true');
-     title.prepend(media);
+     title.replaceChildren(media, element('span', 'ch-discovery-card-name', group.name));
     } else {
      addCategoryIcon(title, group);
     }
