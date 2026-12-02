@@ -155,7 +155,7 @@
  .ch-discovery-menu-categories {
   inline-size: min(736px, calc(100vw - 48px));
   display: grid;
-  grid-template-columns: 216px minmax(0, 1fr);
+  grid-template-columns: 224px minmax(0, 1fr);
  }
 
  .ch-discovery-rail,
@@ -186,6 +186,32 @@
   gap: 4px;
  }
 
+ body .ch-discovery-rail .ch-discovery-tabs button {
+  --ch-discovery-icon-size: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  font-size: 15px;
+ }
+
+ body .ch-discovery-rail .ch-discovery-tabs [aria-selected="true"] {
+  font-weight: 500;
+ }
+
+ .ch-discovery-menu-categories .ch-category-icon {
+  flex: none;
+  inline-size: var(--ch-discovery-icon-size);
+  block-size: var(--ch-discovery-icon-size);
+  color: var(--chidemoon-forest);
+ }
+
+ .ch-discovery-menu-categories .ch-category-icon svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+ }
+
  .ch-discovery-menu-categories .ch-discovery-branch {
   padding: 12px;
   min-inline-size: 0;
@@ -195,6 +221,8 @@
   margin-block-start: 12px;
   border-block-start: 1px solid var(--chidemoon-line);
   border-radius: 0 0 var(--chidemoon-radius-sm) var(--chidemoon-radius-sm);
+  font-size: 14px;
+  font-weight: 500;
  }
 
  .ch-discovery-menu-categories .ch-discovery-groups {
@@ -203,12 +231,14 @@
  }
 
  .ch-discovery-menu-categories .ch-discovery-group-title > a {
+  --ch-discovery-icon-size: 28px;
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   min-block-size: 44px;
   padding: 6px 12px;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
   color: var(--chidemoon-forest);
  }
 
@@ -228,7 +258,9 @@
  }
 
  .ch-discovery-menu-categories .ch-discovery-links a {
-  font-size: 15px;
+  --ch-discovery-icon-size: 24px;
+  gap: 8px;
+  font-size: 14px;
  }
 
  body .elementor main.ch-main.ch-discovery-page-layout {

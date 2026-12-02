@@ -43,12 +43,20 @@
   });
  }
 
- function subcategories(categories) {
+ function addCategoryIcon(control, category) {
+  if (!category.icon) return;
+  const label = element('span', 'ch-discovery-label', category.name);
+  control.replaceChildren(category.icon.cloneNode(true), label);
+ }
+
+ function subcategories(categories, withIcons) {
   const list = element('ul', 'ch-discovery-links');
   for (const category of categories) {
    const item = element('li');
-   item.append(link(category.name, category.url));
-   if (category.children.length) item.append(subcategories(category.children));
+   const anchor = link(category.name, category.url);
+   if (withIcons) addCategoryIcon(anchor, category);
+   item.append(anchor);
+   if (category.children.length) item.append(subcategories(category.children, withIcons));
    list.append(item);
   }
   return list;
@@ -62,6 +70,7 @@
   let active;
   const buttons = categories.map((category, i) => {
    const button = element('button', '', category.name);
+   if (hover) addCategoryIcon(button, category);
    button.id = prefix + '-tab-' + i;
    button.setAttribute('role', 'tab');
    button.setAttribute('aria-controls', panel.id);
@@ -139,9 +148,11 @@
      }
      media.setAttribute('aria-hidden', 'true');
      title.prepend(media);
+    } else {
+     addCategoryIcon(title, group);
     }
     item.append(heading);
-    if (group.children.length) item.append(subcategories(group.children));
+    if (group.children.length) item.append(subcategories(group.children, !isPage));
     groups.append(item);
    }
    const currentLink = link('همه محصولات ' + category.name, category.url, 'ch-discovery-index');
