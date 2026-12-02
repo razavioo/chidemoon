@@ -217,7 +217,7 @@ class Chidemoon_Elementor_Rebuild {
 	private function links( array $links ): array {
 		$items = array();
 		foreach ( $links as $path => $label ) {
-			$items[] = array( '_id' => $this->id(), 'text' => $label, 'link' => array( 'url' => home_url( $path ) ), 'selected_icon' => array( 'value' => '', 'library' => '' ) );
+			$items[] = array( '_id' => $this->id(), 'text' => $label, 'link' => array( 'url' => home_url( $path ) ), 'selected_icon' => array( 'value' => 'fas fa-arrow-left', 'library' => 'fa-solid' ) );
 		}
 		return $this->widget( 'icon-list', array( 'icon_list' => $items, '_css_classes' => 'ch-footer-nav' ) );
 	}
@@ -435,9 +435,9 @@ class Chidemoon_Elementor_Rebuild {
 			) ),
 			'site-footer' => array( 'footer', array( array( 'type' => 'include', 'name' => 'general' ) ), array(
 				$this->section( array(
-					$this->box( array( $this->heading( 'چیدمون', 'h2' ), $this->text( '<p>خانه، به سلیقهٔ تو</p>', 'ch-footer-tagline' ), $this->text( '<p>از دیدن یک ایده تا انتخاب جزئیات خانه؛ چیدمان‌ها، راهنماها و محصولات را کنار هم پیدا کن.</p>' ) ), 'ch-footer-about' ),
-					$this->box( array( $this->heading( 'کشف چیدمون', 'h3' ), $this->links( array( '/shop-the-look/' => 'ایده‌های چیدمان', '/guides/' => 'راهنمای خرید', '/comparisons/' => 'مقایسهٔ محصولات', '/magazine/' => 'مجلهٔ چیدمون' ) ) ), 'ch-footer-links' ),
-					$this->box( array( $this->heading( 'محصولات', 'h3' ), $this->links( array( '/shop/' => 'فروشگاه', '/product-category/desk-lamps/' => 'چراغ مطالعه' ) ) ), 'ch-footer-links' ),
+					$this->box( array( $this->heading( 'چیدمون', 'h2' ), $this->text( '<p>خانه دلخواهت</p>', 'ch-footer-tagline' ), $this->text( '<p>چیدمون، مجله دکوراسیون و راهنمای انتخاب وسایل خانه.</p>' ) ), 'ch-footer-about' ),
+					$this->box( array( $this->heading( 'ایده و مجله', 'h3' ), $this->links( array( '/shop-the-look/' => 'ایده‌های چیدمان', '/magazine/' => 'مجله چیدمون', '/comparisons/' => 'مقاله‌های مقایسه' ) ) ), 'ch-footer-links', array( 'html_tag' => 'nav' ) ),
+					$this->box( array( $this->heading( 'انتخاب و خرید', 'h3' ), $this->links( array( '/shop/' => 'همه محصولات', '/guides/' => 'راهنمای خرید', '/product-comparison/' => 'مقایسه محصولات' ) ) ), 'ch-footer-links', array( 'html_tag' => 'nav' ) ),
 				), 'ch-footer', array( 'flex_direction' => 'row', 'flex_direction_mobile' => 'column', 'flex_wrap' => 'wrap', 'flex_justify_content' => 'space-between' ) ),
 			) ),
 			'post-single' => array( 'single-post', array( array( 'type' => 'include', 'name' => 'singular', 'sub_name' => 'post' ) ), array(
