@@ -34,6 +34,9 @@ x-wordpress-environment: &wordpress-environment
     define( 'WP_ENVIRONMENT_TYPE', getenv( 'CHIDEMOON_ENVIRONMENT' ) ?: 'production' );
     define( 'DISABLE_WP_CRON', true );
     define( 'FS_METHOD', 'direct' );
+    if ( ! defined( 'WP_CACHE' ) && '1' === getenv( 'CHIDEMOON_PAGE_CACHE' ) ) {
+      define( 'WP_CACHE', true );
+    }
     if ( ! defined( 'WP_DEBUG' ) ) {
       define( 'WP_DEBUG', filter_var( getenv( 'CHIDEMOON_WP_DEBUG' ) ?: '0', FILTER_VALIDATE_BOOLEAN ) );
     }
@@ -73,12 +76,14 @@ services:
     environment:
       <<: *wordpress-environment
       PHP_INI_SCAN_DIR: /opt/chidemoon-ioncube/glibc/conf.d:/usr/local/etc/php/conf.d
+      CHIDEMOON_PAGE_CACHE: ${CHIDEMOON_PAGE_CACHE:-1}
     volumes:
       - chidemoon_wordpress:/var/www/html
       - chidemoon_uploads:/var/www/html/wp-content/uploads
       - ./plugins/chidemoon-core:/var/www/html/wp-content/plugins/chidemoon-core:ro
       - ./plugins/chidemoon-ai:/var/www/html/wp-content/plugins/chidemoon-ai:ro
       - ./plugins/chidemoon-catalog-sync:/var/www/html/wp-content/plugins/chidemoon-catalog-sync:ro
+      - ./ops/advanced-cache.php:/var/www/html/wp-content/advanced-cache.php:ro
       - ./ops/apache-json-compression.conf:/etc/apache2/conf-enabled/chidemoon-json-compression.conf:ro
       - "${CHIDEMOON_RUNTIME_DIR:-/opt/chidemoon/runtime}/ioncube:/opt/chidemoon-ioncube:ro"
     healthcheck:
