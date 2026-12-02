@@ -23,6 +23,11 @@ final class Chidemoon_Core_Discovery {
     if ( 'css' === $type ) { wp_enqueue_style('chidemoon-category-navigation',CHIDEMOON_CORE_URL.$path,array('chidemoon-public-design'),(string)filemtime(CHIDEMOON_CORE_DIR.$path)); }
     else { wp_enqueue_script('chidemoon-category-navigation',CHIDEMOON_CORE_URL.$path,array('chidemoon-public-design'),(string)filemtime(CHIDEMOON_CORE_DIR.$path),true); }
    }
+   $asset = 'assets/css/desktop-navigation.css';
+   wp_enqueue_style( 'chidemoon-desktop-navigation', CHIDEMOON_CORE_URL . $asset, array( 'chidemoon-category-navigation' ), (string) filemtime( CHIDEMOON_CORE_DIR . $asset ) );
+   $asset = 'assets/js/desktop-navigation.js';
+   wp_enqueue_script( 'chidemoon-desktop-navigation', CHIDEMOON_CORE_URL . $asset, array( 'chidemoon-category-navigation' ), (string) filemtime( CHIDEMOON_CORE_DIR . $asset ), true );
+   wp_add_inline_script( 'chidemoon-desktop-navigation', 'window.chidemoonDesktopNavigation = ' . wp_json_encode( self::navigation_links(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';', 'before' );
   }, 40 );
   add_action( 'woocommerce_product_query', array( __CLASS__, 'filter_archive' ), 25 );
   add_action( 'elementor/query/chidemoon_catalog', array( __CLASS__, 'filter_archive' ), 25 );
@@ -40,24 +45,73 @@ final class Chidemoon_Core_Discovery {
   $query = array( 'taxonomy' => 'product_cat', 'hide_empty' => ! $scope, 'hierarchical' => true, 'title_li' => '', 'echo' => false, 'show_count' => false, 'orderby' => 'name' );
   if ( $scope ) { $query['include'] = $scope; }
   $items = wp_list_categories( $query );
-  static $samples = null;
-  if ( null === $samples ) {
-   $samples = array();
-   $products = get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 60, 'no_found_rows' => true, 'orderby' => 'date', 'order' => 'DESC' ) );
+  // The shared Elementor template also renders in the header. Only the landing page
+  // needs media, and inert templates let the browser load only the selected branch.
+  $media = is_page( 'categories' ) ? self::category_media( $query ) : '';
+  return '<nav class="ch-category-tree" aria-label="' . esc_attr__( 'دسته‌بندی محصولات', 'chidemoon-core' ) . '"><ul>' . $items . '</ul>' . $media . '</nav>';
+ }
+ private static function category_media( array $query ): string {
+  static $html = null;
+  if ( null !== $html ) { return $html; }
+  $html = '';
+  $terms = get_terms( $query );
+  if ( is_wp_error( $terms ) ) { return $html; }
+
+  $images = array();
+  foreach ( $terms as $term ) {
+   $images[ $term->term_id ] = absint( get_term_meta( $term->term_id, 'thumbnail_id', true ) );
+  }
+  if ( in_array( 0, $images, true ) ) {
+   $products = get_posts( array(
+    'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 80,
+    'orderby' => 'date ID', 'order' => 'DESC',
+   ) );
    foreach ( $products as $post ) {
-    $terms = get_the_terms( $post->ID, 'product_cat' );
-    if ( ! is_array( $terms ) ) { continue; }
-    $ids = array();
-    foreach ( $terms as $term ) { $ids = array_merge( $ids, array( $term->term_id ), get_ancestors( $term->term_id, 'product_cat', 'taxonomy' ) ); }
-    foreach ( array_unique( $ids ) as $id ) {
-     if ( count( $samples[ $id ] ?? array() ) >= 3 ) { continue; }
-     $samples[ $id ][] = '<a href="' . esc_url( get_permalink( $post->ID ) ) . '">' . get_the_post_thumbnail( $post->ID, 'woocommerce_thumbnail', array( 'loading' => 'lazy' ) ) . '<span>' . esc_html( get_the_title( $post->ID ) ) . '</span></a>';
+    $thumbnail = get_post_thumbnail_id( $post );
+    if ( ! $thumbnail ) { continue; }
+    $categories = get_the_terms( $post, 'product_cat' );
+    foreach ( is_array( $categories ) ? $categories : array() as $category ) {
+     $ids = array_merge( array( $category->term_id ), get_ancestors( $category->term_id, 'product_cat', 'taxonomy' ) );
+     foreach ( $ids as $id ) {
+      if ( isset( $images[ $id ] ) && ! $images[ $id ] ) { $images[ $id ] = $thumbnail; }
+     }
     }
    }
   }
-  $templates = '';
-  foreach ( $samples as $id => $cards ) { $templates .= '<template data-category-samples="' . (int) $id . '"><div class="ch-category-samples">' . implode( '', $cards ) . '</div></template>'; }
-  return '<nav class="ch-category-tree" aria-label="' . esc_attr__( 'دسته‌بندی محصولات', 'chidemoon-core' ) . '"><ul>' . $items . '</ul>' . $templates . '</nav>';
+  foreach ( $images as $id => $image ) {
+   if ( ! wp_attachment_is_image( $image ) ) { continue; }
+   $html .= '<template data-category-media="' . (int) $id . '">' .
+    wp_get_attachment_image( $image, 'medium_large', false, array( 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async' ) ) .
+    '</template>';
+  }
+  return $html;
+ }
+ private static function navigation_links(): array {
+  $links = array(
+   'home' => home_url( '/' ),
+   'categories' => home_url( '/categories/' ),
+   'shop' => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' ),
+  );
+  $links['panels'] = array(
+   'shop' => array( array( 'همهٔ محصولات', $links['shop'] ), array( 'دسته‌بندی محصولات', $links['categories'] ) ),
+   'comparisons' => array(),
+   'shop-the-look' => array(
+    array( 'ایده‌ها بر اساس فضا', home_url( '/shop-the-look/room/' ) ),
+    array( 'ایده‌ها بر اساس سبک', home_url( '/shop-the-look/styles/' ) ),
+   ),
+   'guides' => array(),
+  );
+  foreach ( array( 'shop' => array( 'product-chooser', 'راهنمای انتخاب محصول' ), 'comparisons' => array( 'product-comparison', 'مقایسهٔ محصولات' ) ) as $panel => $entry ) {
+   $page = get_page_by_path( $entry[0] );
+   if ( $page && 'publish' === $page->post_status ) { $links['panels'][ $panel ][] = array( $entry[1], get_permalink( $page ) ); }
+  }
+  foreach ( array( 'comparisons' => 2, 'guides' => 3 ) as $section => $limit ) {
+   $posts = get_posts( array( 'category_name' => $section, 'posts_per_page' => $limit, 'post_status' => 'publish', 'update_post_meta_cache' => false, 'update_post_term_cache' => false ) );
+   foreach ( $posts as $post ) {
+    $links['panels'][ $section ][] = array( get_the_title( $post ), get_permalink( $post ) );
+   }
+  }
+  return $links;
  }
  public static function register_widget( $manager ): void { require_once CHIDEMOON_CORE_DIR . 'includes/class-chidemoon-core-elementor-discovery-widget.php'; $manager->register( new Chidemoon_Core_Elementor_Discovery_Widget() ); }
  public static function selection( string $key, array $input ): array {
