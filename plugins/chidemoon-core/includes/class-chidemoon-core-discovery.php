@@ -104,22 +104,15 @@ final class Chidemoon_Core_Discovery {
    'shop' => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' ),
   );
   $links['panels'] = array(
-   'comparisons' => array(),
    'shop-the-look' => array(
     array( 'ایده‌ها بر اساس فضا', home_url( '/shop-the-look/room/' ) ),
     array( 'ایده‌ها بر اساس سبک', home_url( '/shop-the-look/styles/' ) ),
    ),
    'guides' => array(),
   );
-  $comparison_page = get_page_by_path( 'product-comparison' );
-  if ( $comparison_page && 'publish' === $comparison_page->post_status ) {
-   $links['panels']['comparisons'][] = array( 'مقایسه محصولات', get_permalink( $comparison_page ) );
-  }
-  foreach ( array( 'comparisons' => 2, 'guides' => 3 ) as $section => $limit ) {
-   $posts = get_posts( array( 'category_name' => $section, 'posts_per_page' => $limit, 'post_status' => 'publish', 'update_post_meta_cache' => false, 'update_post_term_cache' => false ) );
-   foreach ( $posts as $post ) {
-    $links['panels'][ $section ][] = array( get_the_title( $post ), get_permalink( $post ) );
-   }
+  $guides = get_posts( array( 'category_name' => 'guides', 'posts_per_page' => 3, 'post_status' => 'publish', 'update_post_meta_cache' => false, 'update_post_term_cache' => false ) );
+  foreach ( $guides as $guide ) {
+   $links['panels']['guides'][] = array( get_the_title( $guide ), get_permalink( $guide ) );
   }
   return $links;
  }
