@@ -3019,7 +3019,7 @@ body .ch-horizontal-controls button[hidden] { display: none; }
 
 /* Product cards in the shared Elementor loop and the search results. */
 body :is(.ch-native-card--product.e-con, .ch-result-card, .ch-product-grid li.product:has(> .woocommerce-loop-product__link)) {
-  --ch-product-card-title: 14px;
+  --ch-product-card-title: 13px;
   --ch-product-card-price: 16px;
   --ch-product-card-inset: 10px;
   --ch-product-card-photo: 1;
@@ -3039,14 +3039,14 @@ body :is(.ch-native-card--product.e-con, .ch-result-card, .ch-product-grid li.pr
 body .ch-catalog-results .ch-native-card--product.e-con.e-flex { border-radius: var(--chidemoon-radius-card); }
 @media (min-width: 768px) {
   body :is(.ch-native-card--product.e-con, .ch-result-card, .ch-product-grid li.product:has(> .woocommerce-loop-product__link)) {
-    --ch-product-card-title: 15px;
+    --ch-product-card-title: 14px;
     --ch-product-card-price: 18px;
     --ch-product-card-inset: 12px;
   }
 }
 @media (min-width: 1025px) {
   body :is(.ch-native-card--product.e-con, .ch-result-card, .ch-product-grid li.product:has(> .woocommerce-loop-product__link)) {
-    --ch-product-card-title: 17px;
+    --ch-product-card-title: 16px;
     --ch-product-card-price: 20px;
     --ch-product-card-inset: 14px;
   }

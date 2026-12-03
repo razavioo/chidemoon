@@ -178,7 +178,7 @@ final class Chidemoon_Core_Search_Facets {
 				. '<div class="ch-result-info"><h2><a href="' . esc_url( get_permalink( $product->get_id() ) ) . '">'
 				. esc_html( $product->get_name() ) . '</a></h2>'
 				. '<div class="ch-result-price">' . wp_kses_post( $product->get_price_html() ) . '</div></div>'
-				. Chidemoon_Core_Compare::control( $product )
+				. Chidemoon_Core_Compare::control( $product, array( 'selected_label' => 'حذف مقایسه' ) )
 				. '</article>';
 		}
 		if ( $suggestions && $cards ) {

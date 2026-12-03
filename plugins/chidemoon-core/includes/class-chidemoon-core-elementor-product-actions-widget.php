@@ -37,7 +37,7 @@ final class Chidemoon_Core_Elementor_Product_Actions_Widget extends \Elementor\W
 		$this->add_control( 'purchase_text', array( 'label' => 'متن دکمه خرید', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'خرید از فروشگاه', 'dynamic' => array( 'active' => true ), 'condition' => array( 'show_purchase' => 'yes' ) ) );
 		$this->add_control( 'show_compare', array( 'label' => 'دکمه مقایسه', 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => 'yes' ) );
 		$this->add_control( 'compare_text', array( 'label' => 'متن دکمه مقایسه', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'مقایسه', 'dynamic' => array( 'active' => true ), 'condition' => array( 'show_compare' => 'yes' ) ) );
-		$this->add_control( 'compare_selected_text', array( 'label' => 'متن پس از انتخاب برای مقایسه', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'حذف از مقایسه', 'dynamic' => array( 'active' => true ), 'condition' => array( 'show_compare' => 'yes' ) ) );
+		$this->add_control( 'compare_selected_text', array( 'label' => 'متن پس از انتخاب برای مقایسه', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'حذف مقایسه', 'dynamic' => array( 'active' => true ), 'condition' => array( 'show_compare' => 'yes' ) ) );
 		$this->add_control( 'unavailable_text', array( 'label' => 'متن پیشنهاد بررسی‌نشده', 'type' => \Elementor\Controls_Manager::TEXTAREA, 'default' => 'پیشنهاد فروشنده این محصول هنوز تأیید نشده است.', 'dynamic' => array( 'active' => true ) ) );
 		$this->add_control( 'missing_text', array( 'label' => 'متن بدون محصول', 'type' => \Elementor\Controls_Manager::TEXTAREA, 'default' => 'محصولی برای این کارت در دسترس نیست.', 'dynamic' => array( 'active' => true ) ) );
 		$this->end_controls_section();
@@ -92,9 +92,10 @@ final class Chidemoon_Core_Elementor_Product_Actions_Widget extends \Elementor\W
 			echo '</div>';
 		}
 		if ( $eligible && 'yes' === ( $settings['show_compare'] ?? 'yes' ) ) {
+			$selected_label = $this->required_text( $settings, 'compare_selected_text', 'حذف مقایسه' );
 			echo Chidemoon_Core_Compare::control( $product, array(
 				'label' => $this->required_text( $settings, 'compare_text', 'مقایسه' ),
-				'selected_label' => $this->required_text( $settings, 'compare_selected_text', 'حذف از مقایسه' ),
+				'selected_label' => 'حذف از مقایسه' === $selected_label ? 'حذف مقایسه' : $selected_label,
 			) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		if ( ! $eligible && ( 'yes' === ( $settings['show_purchase'] ?? '' ) || 'yes' === ( $settings['show_compare'] ?? 'yes' ) ) ) {
