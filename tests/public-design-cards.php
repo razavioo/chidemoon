@@ -89,6 +89,8 @@ function add_query_arg( string $key, string $value, string $url ): string { retu
 function sanitize_title( string $value ): string { return $value; }
 function wp_unslash( string $value ): string { return $value; }
 function is_admin(): bool { return (bool) ( $GLOBALS['test_is_admin'] ?? false ); }
+function is_rtl(): bool { return true; }
+function get_woocommerce_currency(): string { return 'IRT'; }
 function add_action( string $hook, $callback, int $priority = 10 ): void {}
 function add_filter( string $hook, $callback, int $priority = 10, int $accepted_args = 1 ): void { $GLOBALS['test_filters'][ $hook ][] = $callback; }
 function add_shortcode( string $tag, $callback ): void {}
@@ -102,11 +104,15 @@ function check( bool $condition, string $message ): void {
 check( '۱,۱۹۵,۰۰۰' === Chidemoon_Core_Public_Design::public_price_digits( '1,195,000' ), 'Formatted price digits are localized.' );
 Chidemoon_Core_Public_Design::register();
 check( in_array( array( Chidemoon_Core_Public_Design::class, 'public_price_digits' ), $GLOBALS['test_filters']['formatted_woocommerce_price'] ?? array(), true ), 'Price digits run on the formatted number before WooCommerce builds currency HTML.' );
-check( ! isset( $GLOBALS['test_filters']['wc_price'] ), 'The complete price HTML is never transliterated.' );
+check( ! in_array( array( Chidemoon_Core_Public_Design::class, 'public_price_digits' ), $GLOBALS['test_filters']['wc_price'] ?? array(), true ), 'The complete price HTML is never transliterated.' );
+$default_price_args = array( 'currency' => '', 'thousand_separator' => '.', 'decimal_separator' => ',', 'price_format' => '%1$s%2$s' );
+$toman_args = Chidemoon_Core_Public_Design::public_toman_format( $default_price_args );
+check( '٬' === $toman_args['thousand_separator'] && '٫' === $toman_args['decimal_separator'] && '%2$s&nbsp;%1$s' === $toman_args['price_format'], 'Public toman amounts use Persian separators and display the unit after the amount.' );
 $currency_html = '<span class="woocommerce-Price-amount amount"><bdi>' . Chidemoon_Core_Public_Design::public_price_digits( '1,195,000' ) . '<span class="woocommerce-Price-currencySymbol">&#x062A;&#x0648;&#x0645;&#x0627;&#x0646;</span></bdi></span>';
 check( str_contains( $currency_html, '۱,۱۹۵,۰۰۰<span' ) && str_contains( $currency_html, '&#x062A;' ), 'Localized amount leaves currency entities intact.' );
 $GLOBALS['test_is_admin'] = true;
 check( '1,195,000' === Chidemoon_Core_Public_Design::public_price_digits( '1,195,000' ), 'Admin prices are unchanged.' );
+check( $default_price_args === Chidemoon_Core_Public_Design::public_toman_format( $default_price_args ), 'Admin currency formatting is unchanged.' );
 $GLOBALS['test_is_admin'] = false;
 
 $html = '<div class="elementor-posts-container">'

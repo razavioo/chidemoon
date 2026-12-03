@@ -165,9 +165,21 @@ final class Chidemoon_Core_Search_Facets {
 			}
 		}
 		$cards = '';
-		foreach($posts as $post){$p=wc_get_product($post->ID);if(!$p||!Chidemoon_Core_Affiliate::is_publicly_eligible($p))continue;
-			$url=get_permalink($p->get_id());$terms=get_the_terms($p->get_id(),'product_cat');$category=is_array($terms)?end($terms)->name:'';
-			$cards.='<article class="ch-result-card"><a class="ch-result-image" href="'.esc_url($url).'" aria-label="'.esc_attr($p->get_name()).'">'.wp_get_attachment_image($p->get_image_id(),'woocommerce_thumbnail',false,['sizes'=>'(max-width: 600px) calc(50vw - 26px), (max-width: 1024px) 30vw, 300px']).'</a><div class="ch-result-info"><span class="ch-result-category">'.esc_html($category).'</span><h2><a href="'.esc_url($url).'">'.esc_html($p->get_name()).'</a></h2><div class="ch-result-price">'.$p->get_price_html().'</div><div class="ch-result-actions ch-product-card-actions"><a class="ch-product-card-details" href="'.esc_url($url).'">مشاهده محصول</a></div></div></article>';
+		foreach ( $posts as $post ) {
+			$product = wc_get_product( $post->ID );
+			if ( ! $product || ! Chidemoon_Core_Affiliate::is_publicly_eligible( $product ) ) {
+				continue;
+			}
+			$image = wp_get_attachment_image( $product->get_image_id(), 'woocommerce_thumbnail', false, array(
+				'sizes' => '(max-width: 360px) calc(100vw - 32px), (max-width: 700px) 46vw, (max-width: 1200px) 30vw, 340px',
+			) );
+			$cards .= '<article class="ch-result-card">'
+				. '<div class="ch-result-image">' . $image . '</div>'
+				. '<div class="ch-result-info"><h2><a href="' . esc_url( get_permalink( $product->get_id() ) ) . '">'
+				. esc_html( $product->get_name() ) . '</a></h2>'
+				. '<div class="ch-result-price">' . wp_kses_post( $product->get_price_html() ) . '</div></div>'
+				. Chidemoon_Core_Compare::control( $product )
+				. '</article>';
 		}
 		if ( $suggestions && $cards ) {
 			return '<div class="ch-search-summary" data-related-search><h2>پیشنهادهای مرتبط</h2><p>برای عبارت کامل نتیجه‌ای پیدا نشد.</p></div>'
