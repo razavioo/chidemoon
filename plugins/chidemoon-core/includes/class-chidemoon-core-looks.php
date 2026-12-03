@@ -375,13 +375,15 @@ final class Chidemoon_Core_Looks {
   $caption = self::public_excerpt( $id );
   $html = $canvas ? '<figure class="' . esc_attr( trim( 'ch-look-figure ' . $extra_class ) ) . '">' . $canvas .
    ( $caption && ! $is_detail_page ? '<figcaption>' . esc_html( $caption ) . '</figcaption>' : '' ) . '</figure>' : '';
+  $products_heading = $is_detail_page ? 'محصولات در تصویر' : 'محصولات این چیدمان';
+  $html .= self::detail_products( $id, $products_heading );
   if ( $is_detail_page ) {
    if ( '' === trim( $description ) && $caption ) {
     $description = '<p>' . esc_html( $caption ) . '</p>';
    }
    $html .= self::detail_description( $id, $description );
   }
-  $html .= self::detail_products( $id, ! $is_detail_page ) . '<ul class="ch-look-palette" aria-label="' . esc_attr__( 'Approved palette', 'chidemoon-core' ) . '">';
+  $html .= '<ul class="ch-look-palette" aria-label="' . esc_attr__( 'Approved palette', 'chidemoon-core' ) . '">';
   foreach ( (array) get_post_meta( $id, self::PALETTE, true ) as $color ) {
    $term = get_term( (int) ( $color['colorId'] ?? 0 ), 'pa_color' );
    if ( ! $term || is_wp_error( $term ) ) { continue; }
@@ -416,7 +418,7 @@ final class Chidemoon_Core_Looks {
   return $tags->get_updated_html();
  }
 
- private static function detail_products( int $id, bool $show_heading = true ): string {
+ private static function detail_products( int $id, string $heading = 'محصولات این چیدمان' ): string {
   if ( ! function_exists( 'wc_get_product' ) ) { return ''; }
   $ids = array_filter( Chidemoon_Core_Content_Relations::references( $id ), static function ( int $product_id ): bool {
    $product = wc_get_product( $product_id );
@@ -456,8 +458,9 @@ final class Chidemoon_Core_Looks {
   if ( array_values( $ids ) !== array_map( 'intval', $items[1] ) ) {
    $html = do_shortcode( '[products columns="4" orderby="post__in" ids="' . implode( ',', $ids ) . '"]' );
   }
-  return '<section class="ch-look-shopping" aria-label="محصولات این چیدمان">'
-   . ( $show_heading ? '<h2>محصولات این چیدمان</h2>' : '' ) . $html . '</section>';
+  $heading_id = esc_attr( wp_unique_id( 'ch-look-products-heading-' ) );
+  return '<section class="ch-look-shopping" aria-labelledby="' . $heading_id . '">'
+   . '<h2 id="' . $heading_id . '">' . esc_html( $heading ) . '</h2>' . $html . '</section>';
  }
  private static function scene_url( WP_Post $look ): string {
   return get_permalink( $look );

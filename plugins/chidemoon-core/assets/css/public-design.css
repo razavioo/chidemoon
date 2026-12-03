@@ -2399,6 +2399,8 @@ body.search .ch-search .ch-search-summary {
  border: 0;
 }
 .ch-listing-pagination { margin-block: 20px; }
+.ch-catalog-results .ch-listing-pagination[hidden] { display: none; }
+.ch-catalog-load-status { min-block-size: 24px; margin-block: 16px; text-align: center; color: var(--chidemoon-muted); }
 .ch-listing-pagination ul.page-numbers { margin: 0; padding: 0; }
 .ch-listing-pagination ul.page-numbers li { border: 0; }
 body .ch-listing-pagination :is(a, span).page-numbers {
@@ -2639,6 +2641,10 @@ body .comments-area {
  margin-inline: auto;
  padding: 12px 0;
  border-block-start: 1px solid var(--chidemoon-line);
+}
+body.single-chidemoon_look .comments-area {
+ margin-inline: 0 auto;
+ text-align: start;
 }
 .ch-product-single #product-reviews { padding-block: 0 24px; }
 .ch-product-single #reviews { padding-block-start: clamp(28px, 3vw, 36px); }

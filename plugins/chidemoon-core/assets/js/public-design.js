@@ -805,7 +805,7 @@
 			if (!next) return;
 			const catalog = Boolean(widget.closest('.ch-catalog-results'));
 			pagination.classList.add('ch-listing-pagination');
-			const products = catalog || grid.matches('ul.products') || Boolean(grid.querySelector('.ch-native-card--product'));
+			const products = !catalog && (grid.matches('ul.products') || Boolean(grid.querySelector('.ch-native-card--product')));
 			const completeRows = () => {
 				if (!products) return;
 				const cards = [...grid.children].filter(card => card.matches('.e-loop-item, li.product'));
@@ -819,19 +819,32 @@
 				else if (pagination.hidden) completeRows();
 			});
 			if (products) resize.observe(grid);
-			const label = catalog ? 'نمایش بیشتر' : 'نمایش موارد بیشتر';
+			const label = 'نمایش موارد بیشتر';
 			const fetchPage = async url => {
 				const response = await fetch(url, { signal: AbortSignal.timeout(12000), credentials: 'same-origin' });
 				if (!response.ok) throw new Error('pagination');
 				return new DOMParser().parseFromString(await response.text(), 'text/html');
 			};
 			const seen = new Set();
-			const status = document.createElement('button'); status.type = 'button'; status.className = 'ch-scroll-status'; status.textContent = label;
-			status.setAttribute('aria-live', 'polite'); pagination.after(status);
+			const status = document.createElement(catalog ? 'p' : 'button');
+			status.className = catalog ? 'ch-catalog-load-status' : 'ch-scroll-status';
+			status.setAttribute('aria-live', 'polite');
+			if (catalog) {
+				status.setAttribute('role', 'status');
+				pagination.hidden = true;
+			} else {
+				status.type = 'button';
+				status.textContent = label;
+			}
+			pagination.after(status);
 			const load = async () => {
 				if (!widget.isConnected) { observer.disconnect(); return; }
 				if (busy || !next || seen.has(next)) return;
-				busy = true; status.disabled = true; status.textContent = 'در حال بارگذاری…'; grid.setAttribute('aria-busy', 'true');
+				if (catalog) observer.unobserve(status);
+				busy = true;
+				if (!catalog) status.disabled = true;
+				status.textContent = 'در حال بارگذاری…';
+				grid.setAttribute('aria-busy', 'true');
 				const clearSkeleton = catalog ? showProductSkeleton(widget, true) : () => {};
 				try {
 					const url = next;
@@ -847,18 +860,30 @@
 					if (seen.has(next)) next = undefined;
 					if (remotePagination) pagination.replaceChildren(...remotePagination.children);
 					completeRows();
-					if (next) status.textContent = label;
-					else { observer.disconnect(); status.remove(); }
+					if (next) {
+						status.textContent = catalog ? '' : label;
+						if (catalog) observer.observe(status);
+					} else {
+						observer.disconnect(); status.remove();
+					}
 					window.elementorFrontend?.elementsHandler?.runReadyTrigger?.(window.jQuery?.(grid));
-				} catch { observer.disconnect(); pagination.hidden = false; grid.querySelectorAll('.ch-pending-product-row').forEach(card => card.classList.remove('ch-pending-product-row')); status.textContent = 'بارگذاری انجام نشد؛ تلاش دوباره'; }
-				finally { clearSkeleton(); busy = false; status.disabled = false; grid.removeAttribute('aria-busy'); }
+				} catch {
+					observer.disconnect();
+					pagination.hidden = false;
+					grid.querySelectorAll('.ch-pending-product-row').forEach(card => card.classList.remove('ch-pending-product-row'));
+					status.textContent = catalog ? 'بارگذاری خودکار انجام نشد. از صفحه‌بندی استفاده کنید.' : 'بارگذاری انجام نشد؛ تلاش دوباره';
+				} finally {
+					clearSkeleton(); busy = false;
+					if (!catalog) status.disabled = false;
+					grid.removeAttribute('aria-busy');
+				}
 			};
-			status.addEventListener('click', load);
+			if (!catalog) status.addEventListener('click', load);
 			const observer = new IntersectionObserver(entries => {
 				if (!entries.some(entry => entry.isIntersecting)) return;
 				load();
-			}, { rootMargin: catalog ? '1200px' : '350px' });
-			if (!catalog) observer.observe(status);
+			}, { rootMargin: '350px' });
+			observer.observe(status);
 		});
 	}
 
