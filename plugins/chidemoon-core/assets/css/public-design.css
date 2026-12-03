@@ -2530,6 +2530,8 @@ body.single-chidemoon_look .entry-title {
 .ch-look-detail .chidemoon-shop-the-look{margin:0}
 .ch-look-detail .chidemoon-shop-the-look__image{display:block;inline-size:100%;block-size:auto;border-radius:16px}
 .ch-look-detail figcaption{max-inline-size:70ch;line-height:1.9;margin-block-start:16px}
+.ch-look-description { max-inline-size: 70ch; line-height: 1.9; }
+.ch-look-description > :last-child { margin-block-end: 0; }
 .ch-look-shopping > h2,
 .ch-look-related > h2 {
   font-size: var(--ch-look-heading-size, 24px);
