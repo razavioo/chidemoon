@@ -347,33 +347,14 @@ final class Chidemoon_Core_Looks {
   }
   return $excerpt;
  }
- private static function description_with_disclosure( string $description ): string {
-  if ( '' === trim( $description ) || ! class_exists( 'DOMDocument' ) ) { return $description; }
+ private static function detail_description( int $id, string $description ): string {
+  $heading = self::page_heading( $id );
+  if ( '' === trim( $description ) ) { return '<div class="ch-look-description">' . $heading . '</div>'; }
 
-  $document = new DOMDocument( '1.0', 'UTF-8' );
-  $previous = libxml_use_internal_errors( true );
-  $document->loadHTML( '<?xml encoding="UTF-8"><div id="ch-look-copy">' . $description . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET );
-  libxml_clear_errors();
-  libxml_use_internal_errors( $previous );
-  $root = $document->getElementById( 'ch-look-copy' );
-  if ( ! $root ) { return $description; }
-
-  $xpath = new DOMXPath( $document );
-  $text = "normalize-space(translate(., '\u{00A0}', ' '))";
-  $intro = $xpath->query( "./p[$text][1]", $root )->item( 0 );
-  if ( ! $intro || ! $xpath->query( "following-sibling::node()[self::*[not(self::p) or $text or .//img] or self::text()[$text]]", $intro )->length ) {
-   return $description;
-  }
-
-  $visible = '';
-  for ( $node = $root->firstChild; $node !== $intro->nextSibling; $node = $node->nextSibling ) {
-   $visible .= $document->saveHTML( $node );
-  }
-  $remaining = '';
-  for ( $node = $intro->nextSibling; $node; $node = $node->nextSibling ) {
-   $remaining .= $document->saveHTML( $node );
-  }
-  return $visible . '<details class="ch-look-more"><summary><span class="ch-look-more-expand">نمایش بیشتر</span><span class="ch-look-more-collapse">نمایش کمتر</span></summary>' . $remaining . '</details>';
+  $copy_id = esc_attr( wp_unique_id( 'ch-look-description-copy-' ) );
+  return '<div class="ch-look-description ch-look-description--panel">' . $heading .
+   '<div id="' . $copy_id . '" class="ch-look-description-copy">' . $description . '</div>' .
+   '<button type="button" class="ch-look-description-toggle" aria-controls="' . $copy_id . '" hidden>نمایش بیشتر</button></div>';
  }
  public static function render( int $id, string $extra_class = '', bool $include_details = true, ?string $description = null ): string {
   if ( self::POST_TYPE !== get_post_type( $id ) || ( 'publish' !== get_post_status( $id ) && ! current_user_can( 'edit_post', $id ) ) ) { return ''; }
@@ -398,7 +379,7 @@ final class Chidemoon_Core_Looks {
    if ( '' === trim( $description ) && $caption ) {
     $description = '<p>' . esc_html( $caption ) . '</p>';
    }
-   $html .= '<div class="ch-look-description">' . self::page_heading( $id ) . self::description_with_disclosure( $description ) . '</div>';
+   $html .= self::detail_description( $id, $description );
   }
   $html .= self::detail_products( $id, ! $is_detail_page ) . '<ul class="ch-look-palette" aria-label="' . esc_attr__( 'Approved palette', 'chidemoon-core' ) . '">';
   foreach ( (array) get_post_meta( $id, self::PALETTE, true ) as $color ) {

@@ -695,6 +695,57 @@
 		});
 	}
 
+	function enhanceLookDescriptions() {
+		document.querySelectorAll('.ch-look-description--panel').forEach(panel => {
+			const copy = panel.querySelector('.ch-look-description-copy');
+			const button = panel.querySelector('.ch-look-description-toggle');
+			if (!copy || !button) return;
+			const text = copy.innerText.trim().replace(/\n(?:[ \t]*\n)+/g, '\n');
+			if (!text) return;
+
+			const characters = Array.from(text);
+			const preview = document.createElement('p');
+			preview.className = 'ch-look-description-preview';
+			copy.before(preview);
+			let expanded = false;
+			const fits = () => preview.scrollHeight <= preview.clientHeight + 1;
+			const update = () => {
+				preview.hidden = false;
+				preview.textContent = text;
+				const hasMore = !fits();
+				if (hasMore && !expanded) {
+					let min = 0;
+					let max = characters.length;
+					const excerpt = length => characters.slice(0, length).join('').trimEnd().replace(/[.،؛…]+$/u, '') + '…';
+					while (min < max) {
+						const middle = Math.ceil((min + max) / 2);
+						preview.textContent = excerpt(middle);
+						if (fits()) min = middle;
+						else max = middle - 1;
+					}
+					preview.textContent = excerpt(min);
+				}
+				preview.hidden = expanded || !hasMore;
+				copy.hidden = !preview.hidden;
+				button.hidden = !hasMore;
+				button.setAttribute('aria-expanded', String(expanded));
+				button.textContent = expanded ? 'نمایش کمتر' : 'نمایش بیشتر';
+			};
+			button.addEventListener('click', () => {
+				expanded = !expanded;
+				update();
+			});
+			update();
+			let width = panel.clientWidth;
+			new ResizeObserver(() => {
+				if (panel.clientWidth === width) return;
+				width = panel.clientWidth;
+				update();
+			}).observe(panel);
+			document.fonts.ready.then(update);
+		});
+	}
+
 	function onReady() {
 		enhanceHorizontalRows();
 		document.querySelectorAll('.ch-idea-group-tabs').forEach(root => {
@@ -714,6 +765,7 @@
 		});
 		enhanceHomeLookTabs();
 		enhanceStorefront();
+		enhanceLookDescriptions();
 		document.querySelectorAll('button.ch-home-about-more').forEach(button => {
 			const text = document.getElementById(button.getAttribute('aria-controls'));
 			if (!text) return;
