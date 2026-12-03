@@ -39,11 +39,11 @@ Do not introduce raw one-off brand colors inside components. New states must map
 
 Fonts are local in `plugins/chidemoon-core/assets/fonts/` and registered in Elementor's font picker; do not add remote font imports.
 
-- **Display:** YekanBakh, weights 600–700 (800 reserved for the wordmark)
-- **Body/UI:** YekanBakh, weight 400 for prose/product names, 600 for controls/card titles/prices
-- **Source:** owner-supplied licensed WOFF2 files from `ai-agent/client/public/fonts`; local hosting only. Legacy Vazirmatn/Estedad remain available for explicitly styled content.
+- Use Peyda for public headings, prose and controls. Use weights 600–700 for display, 400 for prose, 600 for controls and product card titles, and 700 for card prices.
+- Host the owner-supplied Peyda WOFF2 files in `plugins/chidemoon-core/assets/fonts/peyda/`. Elementor offers Peyda in its local font picker.
 - **Heading rhythm:** hero 1.45, page/section 1.5, article headings 1.6–1.65; no negative tracking
-- **Compact text:** product titles at least 14px, actions at least 13px, metadata at least 12px; mobile text inputs 16px to avoid focus zoom
+- Set product card titles to 12, 13 and 15px and prices to 15, 17 and 19px for mobile, tablet and desktop. Use the smaller amount style for long prices in narrow cards.
+- Use at least 13px for standard actions and 12px for standard metadata. Set mobile text inputs to 16px to avoid focus zoom.
 - **Body base:** at least 16px on mobile, line-height 1.8–2.15 for Persian prose
 - **Measure:** 60–75 Latin-equivalent characters for long-form desktop reading; narrower on mobile
 - **Headings:** balanced wrapping is progressive enhancement; never force words together

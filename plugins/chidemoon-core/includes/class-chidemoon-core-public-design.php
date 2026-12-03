@@ -432,6 +432,7 @@ final class Chidemoon_Core_Public_Design {
 	}
 
 	public static function fonts( array $fonts ): array {
+		$fonts['Peyda'] = \Elementor\Fonts::LOCAL;
 		$fonts['YekanBakh'] = \Elementor\Fonts::LOCAL;
 		$fonts['Vazirmatn'] = \Elementor\Fonts::LOCAL;
 		$fonts['Estedad'] = \Elementor\Fonts::LOCAL;

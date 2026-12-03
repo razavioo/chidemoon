@@ -7,7 +7,6 @@
 @font-face { font-family: Peyda; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/peyda/PeydaWebFaNum-Bold.woff2') format('woff2'); }
 @font-face { font-family: Peyda; font-style: normal; font-weight: 800; font-display: swap; src: url('../fonts/peyda/PeydaWebFaNum-ExtraBold.woff2') format('woff2'); }
 @font-face { font-family: Peyda; font-style: normal; font-weight: 900; font-display: swap; src: url('../fonts/peyda/PeydaWebFaNum-Black.woff2') format('woff2'); }
-body, body.elementor-default { --e-global-typography-primary-font-family: Peyda; --e-global-typography-secondary-font-family: Peyda; --e-global-typography-text-font-family: Peyda; --e-global-typography-accent-font-family: Peyda; }
 /* Licensed local files supplied by the project owner. Keep model/SKU digits Latin. */
 @font-face {
 	font-family: YekanBakh;
@@ -131,8 +130,15 @@ body {
 	--ch-type-product-title: 21px;
 	--ch-type-product-card: 14px;
 	--ch-type-card-price: 17px;
-	--chidemoon-font-body: Peyda, Vazirmatn, Tahoma, sans-serif;
-	--chidemoon-font-display: Peyda, Vazirmatn, Tahoma, sans-serif;
+	--chidemoon-font-body: Peyda, Tahoma, sans-serif;
+	--chidemoon-font-display: var(--chidemoon-font-body);
+}
+
+body, body.elementor-default {
+	--e-global-typography-primary-font-family: var(--chidemoon-font-display);
+	--e-global-typography-secondary-font-family: var(--chidemoon-font-display);
+	--e-global-typography-text-font-family: var(--chidemoon-font-body);
+	--e-global-typography-accent-font-family: var(--chidemoon-font-body);
 }
 
 body.wp-theme-hello-elementor {
@@ -3019,8 +3025,8 @@ body .ch-horizontal-controls button[hidden] { display: none; }
 
 /* Product cards in the shared Elementor loop and the search results. */
 body :is(.ch-native-card--product.e-con, .ch-result-card, .ch-product-grid li.product:has(> .woocommerce-loop-product__link)) {
-  --ch-product-card-title: 13px;
-  --ch-product-card-price: 16px;
+  --ch-product-card-title: 12px;
+  --ch-product-card-price: 15px;
   --ch-product-card-inset: 10px;
   --ch-product-card-photo: 1;
   container: ch-product-card / inline-size;
@@ -3039,15 +3045,15 @@ body :is(.ch-native-card--product.e-con, .ch-result-card, .ch-product-grid li.pr
 body .ch-catalog-results .ch-native-card--product.e-con.e-flex { border-radius: var(--chidemoon-radius-card); }
 @media (min-width: 768px) {
   body :is(.ch-native-card--product.e-con, .ch-result-card, .ch-product-grid li.product:has(> .woocommerce-loop-product__link)) {
-    --ch-product-card-title: 14px;
-    --ch-product-card-price: 18px;
+    --ch-product-card-title: 13px;
+    --ch-product-card-price: 17px;
     --ch-product-card-inset: 12px;
   }
 }
 @media (min-width: 1025px) {
   body :is(.ch-native-card--product.e-con, .ch-result-card, .ch-product-grid li.product:has(> .woocommerce-loop-product__link)) {
-    --ch-product-card-title: 16px;
-    --ch-product-card-price: 20px;
+    --ch-product-card-title: 15px;
+    --ch-product-card-price: 19px;
     --ch-product-card-inset: 14px;
   }
 }
@@ -3262,7 +3268,7 @@ body :is(.ch-native-card--product .ch-product-card-actions, .ch-result-card, .ch
   text-decoration: none;
 }
 .chidemoon-compare-control .ch-compare-check { display: none; }
-.chidemoon-compare-control[aria-pressed="true"] .ch-compare-scale { display: none; }
+.chidemoon-compare-control[aria-pressed="true"] .ch-compare-idle { display: none; }
 .chidemoon-compare-control[aria-pressed="true"] .ch-compare-check { display: inline; }
 @container ch-product-card (width < 210px) {
   body :is(.ch-native-card--product .ch-product-card-actions, .ch-result-card, .ch-product-grid ul.products li.product) .chidemoon-compare-control {

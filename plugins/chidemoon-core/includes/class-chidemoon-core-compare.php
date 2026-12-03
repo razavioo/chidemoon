@@ -366,7 +366,11 @@ final class Chidemoon_Core_Compare {
 			'selected_label' => __( 'انتخاب شده', 'chidemoon-core' ),
 		);
 		return sprintf(
-			'<button type="button" class="chidemoon-compare-control" data-compare-product="%1$d" data-compare-name="%2$s" data-compare-image="%4$s" data-compare-label="%5$s" data-compare-selected-label="%6$s" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ch-compare-scale" d="M12 3v17m-4 0h8M5 7h14M5 7l-3 7h6L5 7Zm14 0-3 7h6l-3-7Z"/><path class="ch-compare-check" d="m5 12 4 4L19 6" hidden="hidden"/></svg><span>%3$s</span></button>',
+			'<button type="button" class="chidemoon-compare-control" data-compare-product="%1$d" data-compare-name="%2$s" data-compare-image="%4$s" data-compare-label="%5$s" data-compare-selected-label="%6$s" aria-pressed="false">'
+			. '<svg viewBox="0 0 24 24" aria-hidden="true">'
+			. '<g class="ch-compare-idle"><rect x="3" y="5" width="7" height="14" rx="1.5"/><rect x="14" y="5" width="7" height="14" rx="1.5"/><path d="M5.5 9.5h2m-2 4h2m9-4h2m-2 4h2"/></g>'
+			. '<path class="ch-compare-check" d="m5 12 4 4L19 6" hidden="hidden"/>'
+			. '</svg><span>%3$s</span></button>',
 			$product->get_id(),
 			esc_attr( $product->get_name() ),
 			esc_html( $labels['label'] ),
