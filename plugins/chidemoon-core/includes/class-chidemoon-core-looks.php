@@ -331,6 +331,22 @@ final class Chidemoon_Core_Looks {
   }
   return $html . '</div>';
  }
+ private static function public_excerpt( int $id ): string {
+  $excerpt = trim( wp_strip_all_tags( (string) get_post_field( 'post_excerpt', $id ) ) );
+  if ( '' === $excerpt ) { return ''; }
+
+  // The original Elementor seed caption was copied into the migrated Look.
+  if ( 'چیدمان بازسازی‌شده بر پایه تصاویر محصولات' === $excerpt && get_post_meta( $id, '_chidemoon_scene_original_post_id', true ) ) { return ''; }
+
+  // Older Studio drafts were prefilled with the job excerpt. Keep editor overrides.
+  $job_id = (int) get_post_meta( $id, '_chidemoon_ai_last_job_id', true );
+  if ( $job_id > 0 && class_exists( 'Chidemoon_AI_Repository' ) ) {
+   $job = Chidemoon_AI_Repository::find( $job_id );
+   $generated = sanitize_text_field( (string) ( $job['result_payload']['excerpt'] ?? '' ) );
+   if ( $excerpt === $generated ) { return ''; }
+  }
+  return $excerpt;
+ }
  public static function render( int $id, string $extra_class = '', bool $include_details = true, ?string $description = null ): string {
   if ( self::POST_TYPE !== get_post_type( $id ) || ( 'publish' !== get_post_status( $id ) && ! current_user_can( 'edit_post', $id ) ) ) { return ''; }
   $spots = array();
@@ -347,7 +363,7 @@ final class Chidemoon_Core_Looks {
   $canvas = self::scene_canvas( (int) $image, $spots, $include_details && get_queried_object_id() === $id );
   if ( ! $include_details ) { return $canvas; }
   $is_detail_page = null !== $description;
-  $caption = wp_strip_all_tags( (string) get_post_field( 'post_excerpt', $id ) );
+  $caption = self::public_excerpt( $id );
   $html = $canvas ? '<figure class="' . esc_attr( trim( 'ch-look-figure ' . $extra_class ) ) . '">' . $canvas .
    ( $caption && ! $is_detail_page ? '<figcaption>' . esc_html( $caption ) . '</figcaption>' : '' ) . '</figure>' : '';
   if ( $is_detail_page ) {

@@ -108,12 +108,7 @@ final class Chidemoon_Core_Discovery {
     array( 'ایده‌ها بر اساس فضا', home_url( '/shop-the-look/room/' ) ),
     array( 'ایده‌ها بر اساس سبک', home_url( '/shop-the-look/styles/' ) ),
    ),
-   'guides' => array(),
   );
-  $guides = get_posts( array( 'category_name' => 'guides', 'posts_per_page' => 3, 'post_status' => 'publish', 'update_post_meta_cache' => false, 'update_post_term_cache' => false ) );
-  foreach ( $guides as $guide ) {
-   $links['panels']['guides'][] = array( get_the_title( $guide ), get_permalink( $guide ) );
-  }
   return $links;
  }
  public static function register_widget( $manager ): void { require_once CHIDEMOON_CORE_DIR . 'includes/class-chidemoon-core-elementor-discovery-widget.php'; $manager->register( new Chidemoon_Core_Elementor_Discovery_Widget() ); }
