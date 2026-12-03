@@ -49,14 +49,12 @@
   control.replaceChildren(category.icon.cloneNode(true), label);
  }
 
- function subcategories(categories, withIcons) {
+ function subcategories(categories) {
   const list = element('ul', 'ch-discovery-links');
   for (const category of categories) {
    const item = element('li');
-   const anchor = link(category.name, category.url);
-   if (withIcons) addCategoryIcon(anchor, category);
-   item.append(anchor);
-   if (category.children.length) item.append(subcategories(category.children, withIcons));
+   item.append(link(category.name, category.url));
+   if (category.children.length) item.append(subcategories(category.children));
    list.append(item);
   }
   return list;
@@ -74,9 +72,12 @@
    button.id = prefix + '-tab-' + i;
    button.setAttribute('role', 'tab');
    button.setAttribute('aria-controls', panel.id);
-   button.addEventListener('click', () => select(i));
+   button.addEventListener('click', () => {
+    if (hover && i === active) change(category);
+    else select(i);
+   });
    if (hover) button.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse' && !panel.contains(document.activeElement)) select(i);
+    if (event.pointerType === 'mouse' && !panel.querySelector(':focus-visible')) select(i);
    });
    tabs.append(button);
    return button;
@@ -118,59 +119,105 @@
   return tabs;
  }
 
- function categoryPanel(categories, id, tree = null) {
-  const isPage = Boolean(tree);
-  const view = element('div', isPage ? 'ch-discovery-page' : 'ch-discovery-menu-categories');
+ function categoryMenu(categories, id) {
+  const view = element('div', 'ch-discovery-menu-categories');
+  const panel = element('div', 'ch-discovery-branch');
+  panel.id = id + '-branch';
+  panel.setAttribute('role', 'tabpanel');
+  panel.tabIndex = -1;
+  const rail = element('div', 'ch-discovery-rail');
+  const tabs = categoryTabs(categories, panel, id, true, show);
+  rail.append(tabs, link('همه دسته‌ها', config.categories, 'ch-discovery-index'));
+  view.append(rail, panel);
+  return view;
+
+  function show(category, previous = null) {
+   const groups = element('ul', 'ch-discovery-groups');
+   const footer = element('div', 'ch-discovery-menu-footer');
+   for (const group of category.children.length ? category.children : [category]) {
+    const item = element('li', 'ch-discovery-group');
+    const heading = element('div', 'ch-discovery-group-title');
+    const title = link(group.name, group.url);
+    addCategoryIcon(title, group);
+    heading.append(title);
+    item.append(heading);
+    const preview = group.children.slice(0, 3);
+    if (preview.length) {
+     const links = element('ul', 'ch-discovery-links');
+     for (const child of preview) {
+      const row = element('li');
+      const anchor = link(child.name, child.url);
+      addCategoryIcon(anchor, child);
+      row.append(anchor);
+      links.append(row);
+     }
+     item.append(links);
+    }
+    if (group.children.length > preview.length || preview.some(child => child.children.length)) {
+     const more = element('button', 'ch-discovery-more', 'همه زیر‌دسته‌ها');
+     more.setAttribute('aria-label', 'همه زیر‌دسته‌های ' + group.name);
+     more.addEventListener('click', () => {
+      const scroll = groups.scrollTop;
+      show(group, () => {
+       panel.focus({ preventScroll: true });
+       panel.replaceChildren(groups, footer);
+       groups.scrollTop = scroll;
+       more.focus();
+      });
+     });
+     item.append(more);
+    }
+    groups.append(item);
+   }
+   if (previous) {
+    const back = element('button', 'ch-discovery-back', 'بازگشت');
+    back.addEventListener('click', previous);
+    footer.append(back);
+   }
+   footer.append(link('همه محصولات ' + category.name, category.url, 'ch-discovery-index'));
+   if (panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
+   panel.replaceChildren(groups, footer);
+   if (previous) groups.querySelector('a').focus();
+  }
+ }
+
+ function categoryPage(categories, id, tree) {
+  const view = element('div', 'ch-discovery-page');
   const panel = element('div', 'ch-discovery-branch');
   panel.id = id + '-branch';
   panel.setAttribute('role', 'tabpanel');
   const footer = element('div', 'ch-discovery-branch-footer');
 
-  const tabs = categoryTabs(categories, panel, id, !isPage, category => {
+  const tabs = categoryTabs(categories, panel, id, false, category => {
    const groups = element('ul', 'ch-discovery-groups');
    for (const group of category.children.length ? category.children : [category]) {
     const item = element('li', 'ch-discovery-group');
-    const heading = element(isPage ? 'h2' : 'div', 'ch-discovery-group-title');
-    const title = link(group.name, group.url, isPage ? 'ch-discovery-card-link' : '');
+    const heading = element('h2', 'ch-discovery-group-title');
+    const title = link(group.name, group.url, 'ch-discovery-card-link');
     heading.append(title);
-    if (isPage) {
-     const media = element('span', 'ch-discovery-media');
-     const image = tree.querySelector('template[data-category-media="' + group.id + '"]');
-     const thumbnail = image?.content.querySelector('img') ||
-      tree.querySelector('template[data-category-samples="' + group.id + '"]')?.content.querySelector('img');
-     if (thumbnail) {
-      const photo = thumbnail.cloneNode(true);
-      photo.alt = '';
-      if (group.icon) photo.addEventListener('error', () => media.replaceChildren(group.icon.cloneNode(true)), { once: true });
-      media.append(photo);
-     } else if (group.icon) {
-      media.append(group.icon.cloneNode(true));
-     }
-     media.setAttribute('aria-hidden', 'true');
-     title.replaceChildren(media, element('span', 'ch-discovery-card-name', group.name));
-    } else {
-     addCategoryIcon(title, group);
+    const media = element('span', 'ch-discovery-media');
+    const image = tree.querySelector('template[data-category-media="' + group.id + '"]');
+    const thumbnail = image?.content.querySelector('img') ||
+     tree.querySelector('template[data-category-samples="' + group.id + '"]')?.content.querySelector('img');
+    if (thumbnail) {
+     const photo = thumbnail.cloneNode(true);
+     photo.alt = '';
+     if (group.icon) photo.addEventListener('error', () => media.replaceChildren(group.icon.cloneNode(true)), { once: true });
+     media.append(photo);
+    } else if (group.icon) {
+     media.append(group.icon.cloneNode(true));
     }
+    media.setAttribute('aria-hidden', 'true');
+    title.replaceChildren(media, element('span', 'ch-discovery-card-name', group.name));
     item.append(heading);
-    if (group.children.length) item.append(subcategories(group.children, !isPage));
+    if (group.children.length) item.append(subcategories(group.children));
     groups.append(item);
    }
    const currentLink = link('همه محصولات ' + category.name, category.url, 'ch-discovery-index');
-   if (isPage) {
-    footer.replaceChildren(currentLink);
-    panel.replaceChildren(groups, footer);
-   } else {
-    panel.replaceChildren(groups, currentLink);
-   }
+   footer.replaceChildren(currentLink);
+   panel.replaceChildren(groups, footer);
   });
-
-  if (isPage) {
-   view.append(tabs, panel);
-  } else {
-   const rail = element('div', 'ch-discovery-rail');
-   rail.append(tabs, link('همه دسته‌ها', config.categories, 'ch-discovery-index'));
-   view.append(rail, panel);
-  }
+  view.append(tabs, panel);
   return view;
  }
 
@@ -178,7 +225,7 @@
   if (!tree || menuKey(location.href) !== 'categories') return;
   const categories = categoryData(tree.querySelector(':scope > ul'));
   if (!categories.some(category => category.children.length)) return;
-  tree.after(categoryPanel(categories, 'ch-page-categories', tree));
+  tree.after(categoryPage(categories, 'ch-page-categories', tree));
   tree.classList.add('ch-discovery-source');
 
   const page = tree.closest('main.ch-main');
@@ -278,7 +325,7 @@
    pane.id = id;
    pane.hidden = true;
    if (hasHierarchy) {
-    pane.append(categoryPanel(categories, id));
+    pane.append(categoryMenu(categories, id));
    } else {
     const links = element('ul', 'ch-desktop-simple');
     const entries = new Map((routes || []).map(([name, url]) => [url, name]));
