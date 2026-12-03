@@ -359,6 +359,7 @@ class Chidemoon_AI_Runner {
 	 * @param array<string, mixed> $job
 	 */
 	private static function run_image_job( array $job, Chidemoon_AI_Provider_Interface $provider ): void {
+		$is_cover = Chidemoon_AI_Product_Cover::is_job( $job );
 		$input_moderation = Chidemoon_AI_Moderation::review_input( $job );
 		if ( is_wp_error( $input_moderation ) ) {
 			self::record_moderation_error( $job, $input_moderation );
@@ -367,10 +368,27 @@ class Chidemoon_AI_Runner {
 		}
 		Chidemoon_AI_Repository::record_moderation( (int) $job['id'], $input_moderation );
 
+		$originals = array();
+		if ( $is_cover ) {
+			$originals = $job['request_payload']['source_attachment_ids'];
+			$selected = Chidemoon_AI_Product_Cover::select_sources( $job, $provider );
+			if ( is_wp_error( $selected ) ) {
+				self::fail( $job, $selected, $provider );
+				return;
+			}
+			$job['request_payload']['source_attachment_ids'] = $selected;
+		}
 		$result = $provider->generate_image( $job );
 		if ( is_wp_error( $result ) ) {
 			self::fail( $job, $result, $provider );
 			return;
+		}
+		if ( $is_cover ) {
+			$result = Chidemoon_AI_Cover_Style::normalize( $result );
+			if ( is_wp_error( $result ) ) {
+				self::fail( $job, $result, $provider );
+				return;
+			}
 		}
 		$output_moderation = Chidemoon_AI_Moderation::review_image_output( $result );
 		if ( is_wp_error( $output_moderation ) ) {
@@ -393,6 +411,10 @@ class Chidemoon_AI_Runner {
 			'attachment_id'  => $attachment_id,
 			'revised_prompt' => sanitize_text_field( (string) ( $result['revised_prompt'] ?? '' ) ),
 		);
+		if ( $is_cover ) {
+			$provenance['prompt_version'] = $payload['catalog_cover'];
+			$image += Chidemoon_AI_Product_Cover::assess( $job, $provider, $attachment_id, $originals );
+		}
 		if ( ! Chidemoon_AI_Repository::mark_review_required( (int) $job['id'], $image, $provenance ) ) {
 			self::fail( $job, new WP_Error( 'chidemoon_ai_state_conflict', __( 'The AI image job changed before review could begin.', 'chidemoon-ai' ) ), $provider );
 			return;

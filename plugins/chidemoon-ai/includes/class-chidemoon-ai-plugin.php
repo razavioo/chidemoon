@@ -27,6 +27,7 @@ class Chidemoon_AI_Plugin {
 		Chidemoon_AI_Activator::maybe_upgrade();
 		Chidemoon_AI_Settings::register();
 		Chidemoon_AI_Runner::register();
+		Chidemoon_AI_Product_Cover::register();
 		Chidemoon_AI_Assistant_Widget::register();
 		add_action( 'rest_api_init', array( 'Chidemoon_AI_REST_Controller', 'register' ) );
 

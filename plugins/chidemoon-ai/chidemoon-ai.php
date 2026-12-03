@@ -38,6 +38,8 @@ require_once CHIDEMOON_AI_DIR . 'includes/class-chidemoon-ai-gemini.php';
 require_once CHIDEMOON_AI_DIR . 'includes/class-chidemoon-ai-openai-compatible-provider.php';
 require_once CHIDEMOON_AI_DIR . 'includes/class-chidemoon-ai-moderation.php';
 require_once CHIDEMOON_AI_DIR . 'includes/class-chidemoon-ai-media.php';
+require_once CHIDEMOON_AI_DIR . 'includes/class-chidemoon-ai-cover-style.php';
+require_once CHIDEMOON_AI_DIR . 'includes/class-chidemoon-ai-product-cover.php';
 require_once CHIDEMOON_AI_DIR . 'includes/class-chidemoon-ai-runner.php';
 require_once CHIDEMOON_AI_DIR . 'includes/class-chidemoon-ai-assistant.php';
 require_once CHIDEMOON_AI_DIR . 'includes/class-chidemoon-ai-assistant-widget.php';

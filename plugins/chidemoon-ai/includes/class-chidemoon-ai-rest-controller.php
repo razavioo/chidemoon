@@ -737,7 +737,8 @@ class Chidemoon_AI_REST_Controller {
 	 * @return true|WP_Error
 	 */
 	public static function can_retry_job( WP_REST_Request $request ): true|WP_Error {
-		if ( ! current_user_can( Chidemoon_AI_Capabilities::GENERATE ) ) {
+		$job = Chidemoon_AI_Repository::find( absint( $request['id'] ) );
+		if ( ! current_user_can( Chidemoon_AI_Capabilities::GENERATE ) || ( $job && Chidemoon_AI_Product_Cover::is_job( $job ) ) ) {
 			return self::forbidden();
 		}
 
@@ -774,7 +775,12 @@ class Chidemoon_AI_REST_Controller {
 			return self::error( 'chidemoon_ai_job_not_found', __( 'The AI job was not found.', 'chidemoon-ai' ), 404 );
 		}
 
-		return self::can_edit_job_target( $job ) ? true : self::forbidden();
+		return ! Chidemoon_AI_Product_Cover::is_job( $job ) && self::can_edit_job_target( $job ) ? true : self::forbidden();
+	}
+
+	public static function queue_product_cover( WP_REST_Request $request, int $product_id, array $payload ): WP_REST_Response|WP_Error {
+		$request->set_header( 'Idempotency-Key', 'product-cover-' . $product_id . '-' . wp_generate_uuid4() );
+		return self::queue_job( $request, 'image', $product_id, array(), $payload );
 	}
 
 	/**
