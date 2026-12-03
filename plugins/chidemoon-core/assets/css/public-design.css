@@ -486,8 +486,7 @@ body.search-no-results .ch-search-recovery { display: block; }
 .ch-editorial-feed .elementor-post__meta-data { margin-block: 0; }
 .ch-editorial-feed .elementor-post__read-more { align-self: flex-start; margin-block-start: 6px; }
 
-.ch-home-action button.ch-home-about-more,
-.ch-look-description button.ch-look-description-toggle {
+.ch-home-action button.ch-home-about-more {
 	background: transparent;
 	border: 0;
 	width: fit-content;
@@ -2561,8 +2560,45 @@ body.single-chidemoon_look .entry-title {
 .ch-look-description-preview { margin-block-end: 0; }
 .ch-look-description-preview { max-block-size: 3lh; overflow: hidden; white-space: pre-line; }
 .ch-look-description-copy a { color: var(--chidemoon-forest); text-decoration: underline; }
-.ch-look-description button.ch-look-description-toggle { color: var(--chidemoon-forest); min-block-size: 44px; margin-block-start: 4px; }
+.ch-look-description button.ch-look-description-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  margin-block-start: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--chidemoon-forest);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ch-look-description button.ch-look-description-toggle:hover { text-decoration: underline; }
+.ch-look-description-toggle::after {
+  content: "";
+  inline-size: 7px;
+  block-size: 7px;
+  margin-block-start: -4px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.ch-look-description-toggle[aria-expanded="true"]::after {
+  margin-block-start: 4px;
+  transform: rotate(225deg);
+}
 .ch-look-description :is(a, button):focus-visible { outline: 2px solid var(--chidemoon-focus); outline-offset: 3px; }
+@media (min-width: 1024px) {
+  .ch-look-description {
+    inline-size: 100%;
+    padding-block-start: 24px;
+    border-block-start: 1px solid var(--chidemoon-line);
+    font-size: 1.125rem;
+    line-height: 1.9;
+  }
+  .ch-look-description-copy p { text-wrap: pretty; }
+}
 .ch-look-shopping > h2,
 .ch-look-related > h2 {
   font-size: var(--ch-look-heading-size, 24px);
