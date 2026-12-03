@@ -2532,7 +2532,7 @@ body.single-chidemoon_look .entry-title {
 .ch-look-detail figcaption{max-inline-size:70ch;line-height:1.9;margin-block-start:16px}
 .ch-look-description {
   inline-size: min(100%, 58rem);
-  margin-inline: auto;
+  margin-inline: 0 auto;
   font-size: clamp(1rem, 0.96rem + 0.1vw, 1.0625rem);
   line-height: 1.85;
   text-align: start;
@@ -2544,12 +2544,42 @@ body.single-chidemoon_look .entry-title {
   margin-block: 0 clamp(12px, 2vw, 20px);
   text-wrap: balance;
 }
-.ch-look-description > p {
+.ch-look-description > p,
+.ch-look-more > p {
   font-size: inherit;
   line-height: inherit;
   margin-block: 0 clamp(12px, 1.5vw, 16px);
 }
-.ch-look-description > :last-child { margin-block-end: 0; }
+.ch-look-description > :last-child,
+.ch-look-description > p:has(+ .ch-look-more),
+.ch-look-more > :last-child { margin-block-end: 0; }
+.ch-look-more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  color: var(--chidemoon-forest);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.ch-look-more > summary::-webkit-details-marker { display: none; }
+.ch-look-more > summary:focus-visible { outline: 2px solid var(--chidemoon-focus); outline-offset: 3px; }
+.ch-look-more > summary:hover { text-decoration: underline; }
+.ch-look-more > summary::after {
+  content: "";
+  inline-size: 7px;
+  block-size: 7px;
+  direction: ltr;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  rotate: -45deg;
+  translate: 0 -2px;
+}
+.ch-look-more[open] > summary::after { rotate: 135deg; translate: 0 2px; }
+.ch-look-more:not([open]) .ch-look-more-collapse,
+.ch-look-more[open] .ch-look-more-expand { display: none; }
 .ch-look-shopping > h2,
 .ch-look-related > h2 {
   font-size: var(--ch-look-heading-size, 24px);
