@@ -910,6 +910,21 @@
 				window.addEventListener('scroll', sync, { passive: true }); sync();
 			}
 		}
+		document.querySelectorAll(':is(.ch-header-search, .ch-page-search) .e-search-input-wrapper').forEach(wrapper => {
+			const input = wrapper.querySelector('.e-search-input');
+			if (!input || wrapper.querySelector('.ch-search-clear')) return;
+			const clear = document.createElement('button');
+			clear.type = 'button';
+			clear.className = 'ch-search-clear';
+			clear.textContent = 'حذف';
+			clear.setAttribute('aria-label', 'حذف عبارت جستجو');
+			clear.addEventListener('click', () => {
+				input.value = '';
+				input.dispatchEvent(new Event('input', { bubbles: true }));
+				input.focus();
+			});
+			wrapper.append(clear);
+		});
 		const searchIcon = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>';
 		document.querySelectorAll('.ch-header-search .e-search-submit').forEach(button => { button.innerHTML = searchIcon; button.setAttribute('aria-label', 'جستجو در چیدمون'); });
 		const product = document.querySelector('.ch-product-single');

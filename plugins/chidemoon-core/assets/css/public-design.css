@@ -3023,3 +3023,33 @@ body .ch-horizontal-controls button[hidden] { display: none; }
  body .ch-product-single .ch-product-section-nav { gap: 16px; }
  body .ch-product-section-nav a { min-block-size: 44px; padding-block: 10px; }
 }
+
+.e-search-input-wrapper:has(> .ch-search-clear) > :is(svg, i),
+.e-search-input:placeholder-shown ~ .ch-search-clear {
+	display: none;
+}
+.e-search-input-wrapper:has(> .ch-search-clear) input::-webkit-search-cancel-button {
+	display: none;
+}
+.e-search-input-wrapper:has(> .ch-search-clear) input.e-search-input:not(:placeholder-shown) {
+	padding-inline-end: 52px !important;
+}
+.elementor-widget-search .e-search-input-wrapper > .ch-search-clear {
+	position: absolute;
+	inset-inline-end: 2px;
+	inset-block-start: 50%;
+	transform: translateY(-50%);
+	min-inline-size: 44px;
+	min-block-size: 44px;
+	padding: 0 6px;
+	border: 0;
+	background: transparent;
+	color: #963f33;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 700;
+	cursor: pointer;
+}
+.ch-search-clear:is(:hover, :focus-visible) {
+	text-decoration: underline;
+}
