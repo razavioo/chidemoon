@@ -1183,7 +1183,7 @@ body .ch-sort-select .ch-sort-trigger { display: flex; align-items: center; just
 body .ch-sort-select .ch-sort-option { display: flex; align-items: center; justify-content: space-between; inline-size: 100%; min-block-size: 42px; padding: 9px 12px; border: 0; border-radius: 7px; background: transparent; color: var(--chidemoon-ink); text-align: start; }
 body .ch-sort-select .ch-sort-option:is(:hover, :focus-visible) { background: #f3f6f3; outline: none; box-shadow: none; }
 body .ch-sort-select .ch-sort-option[aria-checked="true"] { background: #edf4ee; color: var(--chidemoon-forest); font-weight: 600; }
-.ch-sort-option[aria-checked="true"]::after { content: 'âœ“'; font-size: 14px; }
+.ch-sort-option[aria-checked="true"]::after { content: '\2713'; font-size: 14px; }
 body .ch-sort-select .ch-sort-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) { border-color: #9cb4a3; outline: none; box-shadow: none; background: #fff; }
 @media (max-width: 600px) { .woocommerce-ordering .ch-sort-select { flex: 1; max-inline-size: 240px; } }
 @media (max-width: 600px) {
