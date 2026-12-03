@@ -152,6 +152,16 @@
   border-block-start: 1px solid var(--chidemoon-line);
  }
 
+ .ch-desktop-simple a:has(> .ch-look-menu-icon) {
+  gap: 10px;
+ }
+
+ .ch-desktop-simple li:first-child:has(> .ch-discovery-index > .ch-look-menu-icon):not(:last-child) {
+  margin-block-end: 8px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--chidemoon-line);
+ }
+
  .ch-discovery-menu-categories {
   inline-size: min(1152px, calc(100vw - 52px));
   display: grid;

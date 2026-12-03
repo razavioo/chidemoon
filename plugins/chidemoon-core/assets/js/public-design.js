@@ -461,6 +461,7 @@
 			const lookTools = document.querySelector('.ch-look-browse > .ch-look-tools');
 			if (lookMenu && lookTools && location.pathname.replace(/\/$/, '') === '/shop-the-look') {
 				const shortcuts = lookMenu.cloneNode(true);
+				shortcuts.querySelector('.ch-look-menu-index')?.remove();
 				shortcuts.className = 'ch-mobile-look-shortcuts';
 				lookTools.prepend(shortcuts);
 			}

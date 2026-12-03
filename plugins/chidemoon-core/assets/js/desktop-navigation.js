@@ -328,15 +328,23 @@
     pane.append(categoryMenu(categories, id));
    } else {
     const links = element('ul', 'ch-desktop-simple');
-    const entries = new Map((routes || []).map(([name, url]) => [url, name]));
+    const entries = new Map();
+    const icons = new Map();
+    if (key === 'shop-the-look') entries.set(anchor.href, indexLabels[key]);
+    for (const [name, url] of routes || []) entries.set(url, name);
     if (!tree) nativeMenu?.querySelectorAll('a[href]').forEach(node => {
      if (!entries.has(node.href)) entries.set(node.href, node.textContent.trim());
+     const icon = node.querySelector('.ch-look-menu-icon');
+     if (icon) icons.set(node.href, icon);
     });
     if (!entries.has(anchor.href)) entries.set(anchor.href, key === 'categories' ? 'همه دسته‌ها' : indexLabels[key] || label);
     entries.forEach((name, url) => {
      if (!name) return;
      const item = element('li');
-     item.append(link(name, url, url === anchor.href ? 'ch-discovery-index' : ''));
+     const destination = link(name, url, url === anchor.href ? 'ch-discovery-index' : '');
+     const icon = icons.get(url);
+     if (icon) destination.prepend(icon.cloneNode(true));
+     item.append(destination);
      links.append(item);
     });
     pane.append(links);
