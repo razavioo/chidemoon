@@ -428,7 +428,7 @@
 				['دسته‌بندی', '/categories/', 'M5.5 4h3A1.5 1.5 0 0 1 10 5.5v3A1.5 1.5 0 0 1 8.5 10h-3A1.5 1.5 0 0 1 4 8.5v-3A1.5 1.5 0 0 1 5.5 4zM15.5 4h3A1.5 1.5 0 0 1 20 5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 14 8.5v-3A1.5 1.5 0 0 1 15.5 4zM5.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3A1.5 1.5 0 0 1 5.5 14zM15.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5z', '.ch-category-tree'],
 				['محصولات', '/shop/', 'M4 8h16l1 12H3L4 8zM8 9V7a4 4 0 0 1 8 0v2'],
 				['ایده‌ها', '/shop-the-look/', 'M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 16l5-5 4 4 3-3 4 4M15 8h1'],
-				['مقایسه', '/product-comparison/', 'M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4']
+				['مقایسه', '/product-comparison/', window.chidemoonPublicDesign?.compareIconPath ?? '']
 			];
 			let drawerTrigger;
 			for (const [label, path, icon, selector] of entries) {
@@ -450,7 +450,8 @@
 				if (location.pathname === path) control.setAttribute('aria-current', 'page');
 				const symbol = document.createElement('span');
 				symbol.setAttribute('aria-hidden', 'true');
-				symbol.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg>`;
+				symbol.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path/></svg>';
+				symbol.querySelector('path').setAttribute('d', icon);
 				control.append(symbol, label);
 				bottomNav.append(control);
 			}

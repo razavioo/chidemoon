@@ -494,6 +494,10 @@ final class Chidemoon_Core_Public_Design {
 			file_exists( $script ) ? (string) filemtime( $script ) : CHIDEMOON_CORE_VERSION,
 			true
 		);
-		wp_add_inline_script( 'chidemoon-public-design', 'window.chidemoonPublicDesign = ' . wp_json_encode( array( 'searchQuery' => is_search() ? get_search_query( false ) : '' ) ) . ';', 'before' );
+		$settings = array(
+			'searchQuery'     => is_search() ? get_search_query( false ) : '',
+			'compareIconPath' => Chidemoon_Core_Compare::ICON_PATH,
+		);
+		wp_add_inline_script( 'chidemoon-public-design', 'window.chidemoonPublicDesign = ' . wp_json_encode( $settings ) . ';', 'before' );
 	}
 }
