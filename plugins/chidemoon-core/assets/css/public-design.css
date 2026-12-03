@@ -2542,10 +2542,12 @@ body.single-chidemoon_look .entry-title {
   text-align: start;
   overflow-wrap: anywhere;
 }
-.ch-look-description > h1.entry-title {
+.ch-look-detail > h1.entry-title {
   font-size: var(--ch-type-page);
   line-height: 1.45;
-  margin-block: 0 clamp(12px, 2vw, 20px);
+  margin-block: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 .ch-look-description-copy p,

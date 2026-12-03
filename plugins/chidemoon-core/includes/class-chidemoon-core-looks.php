@@ -347,12 +347,11 @@ final class Chidemoon_Core_Looks {
   }
   return $excerpt;
  }
- private static function detail_description( int $id, string $description ): string {
-  $heading = self::page_heading( $id );
-  if ( '' === trim( $description ) ) { return '<div class="ch-look-description">' . $heading . '</div>'; }
+ private static function detail_description( string $description ): string {
+  if ( '' === trim( $description ) ) { return ''; }
 
   $copy_id = esc_attr( wp_unique_id( 'ch-look-description-copy-' ) );
-  return '<div class="ch-look-description">' . $heading .
+  return '<div class="ch-look-description">' .
    '<div id="' . $copy_id . '" class="ch-look-description-copy">' . $description . '</div>' .
    '<button type="button" class="ch-look-description-toggle" aria-controls="' . $copy_id . '" hidden>نمایش بیشتر</button></div>';
  }
@@ -373,7 +372,8 @@ final class Chidemoon_Core_Looks {
   if ( ! $include_details ) { return $canvas; }
   $is_detail_page = null !== $description;
   $caption = self::public_excerpt( $id );
-  $html = $canvas ? '<figure class="' . esc_attr( trim( 'ch-look-figure ' . $extra_class ) ) . '">' . $canvas .
+  $html = $is_detail_page ? self::page_heading( $id ) : '';
+  $html .= $canvas ? '<figure class="' . esc_attr( trim( 'ch-look-figure ' . $extra_class ) ) . '">' . $canvas .
    ( $caption && ! $is_detail_page ? '<figcaption>' . esc_html( $caption ) . '</figcaption>' : '' ) . '</figure>' : '';
   $products_heading = $is_detail_page ? 'محصولات در تصویر' : 'محصولات این چیدمان';
   $html .= self::detail_products( $id, $products_heading );
@@ -381,7 +381,7 @@ final class Chidemoon_Core_Looks {
    if ( '' === trim( $description ) && $caption ) {
     $description = '<p>' . esc_html( $caption ) . '</p>';
    }
-   $html .= self::detail_description( $id, $description );
+   $html .= self::detail_description( $description );
   }
   $html .= '<ul class="ch-look-palette" aria-label="' . esc_attr__( 'Approved palette', 'chidemoon-core' ) . '">';
   foreach ( (array) get_post_meta( $id, self::PALETTE, true ) as $color ) {
