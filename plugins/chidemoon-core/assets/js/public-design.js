@@ -696,9 +696,9 @@
 	}
 
 	function enhanceLookDescriptions() {
-		document.querySelectorAll('.ch-look-description--panel').forEach(panel => {
-			const copy = panel.querySelector('.ch-look-description-copy');
-			const button = panel.querySelector('.ch-look-description-toggle');
+		document.querySelectorAll('.ch-look-description').forEach(description => {
+			const copy = description.querySelector('.ch-look-description-copy');
+			const button = description.querySelector('.ch-look-description-toggle');
 			if (!copy || !button) return;
 			const text = copy.innerText.trim().replace(/\n(?:[ \t]*\n)+/g, '\n');
 			if (!text) return;
@@ -736,12 +736,12 @@
 				update();
 			});
 			update();
-			let width = panel.clientWidth;
+			let width = description.clientWidth;
 			new ResizeObserver(() => {
-				if (panel.clientWidth === width) return;
-				width = panel.clientWidth;
+				if (description.clientWidth === width) return;
+				width = description.clientWidth;
 				update();
-			}).observe(panel);
+			}).observe(description);
 			document.fonts.ready.then(update);
 		});
 	}

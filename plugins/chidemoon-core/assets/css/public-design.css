@@ -492,11 +492,11 @@ body.search-no-results .ch-search-recovery { display: block; }
 	border: 0;
 	width: fit-content;
 	padding: 10px 0;
-	color: var(--chidemoon-surface);
 	font-size: 13px;
 	text-decoration: underline;
 	cursor: pointer;
 }
+.ch-home-action button.ch-home-about-more { color: var(--chidemoon-surface); }
 .ch-home-action [hidden],
 .ch-look-description [hidden] { display: none !important; }
 .ch-idea-group-more { margin: 20px 0 0; text-align: center; }
@@ -1488,19 +1488,12 @@ html.ch-search-modal-open { overflow:hidden; }
 .elementor .ch-home-action.e-con {
  display: grid; grid-template-columns: 1.15fr 1fr; gap: 0; padding: 0;
  width: 100%; margin-block-start: 32px; overflow: hidden; isolation: isolate;
-}
-.elementor .ch-home-action.e-con,
-.ch-look-description--panel {
- border-radius: 24px; background-color: var(--chidemoon-forest-deep); color: var(--chidemoon-surface);
-}
-.elementor .ch-home-action-copy.e-con,
-.ch-look-description--panel {
- padding: clamp(28px, 4vw, 56px);
- background-image: radial-gradient(ellipse at 100% 0%, var(--chidemoon-forest), transparent 75%);
+ border-radius: 24px; background: var(--chidemoon-forest-deep); color: var(--chidemoon-surface);
 }
 .elementor .ch-home-action-copy.e-con {
- width: 100%; min-width: 0; gap: 16px;
+ width: 100%; min-width: 0; padding: clamp(28px, 4vw, 56px); gap: 16px;
  justify-content: center; align-items: flex-start; position: relative;
+ background: radial-gradient(ellipse at 100% 0%, var(--chidemoon-forest), transparent 75%);
 }
 .ch-home-action .elementor-heading-title { color: var(--chidemoon-surface); font-size: var(--ch-type-section, 28px); line-height: 1.6; }
 .ch-home-action p { margin: 0; color: var(--chidemoon-surface-muted); }
@@ -1513,9 +1506,8 @@ html.ch-search-modal-open { overflow:hidden; }
 .ch-home-action-image .elementor-widget-container { height: 100%; }
 .ch-home-action .ch-home-action-image img { display: block; width: 100%; height: 100%; min-height: 330px; object-fit: cover; border-radius: 0; }
 @media (max-width: 767px) {
- .elementor .ch-home-action.e-con { grid-template-columns: 1fr; margin-block-start: 20px; }
- .elementor .ch-home-action.e-con, .ch-look-description--panel { border-radius: 18px; }
- .elementor .ch-home-action-copy.e-con, .ch-look-description--panel { padding: 28px 24px; }
+ .elementor .ch-home-action.e-con { grid-template-columns: 1fr; border-radius: 18px; margin-block-start: 20px; }
+ .elementor .ch-home-action-copy.e-con { padding: 28px 24px; }
  .ch-home-action .elementor-heading-title { font-size: 21px; }
  .ch-home-action .ch-home-action-image { grid-row: 1; }
  .ch-home-action .ch-home-action-image img { height: 210px; min-height: 0; }
@@ -2541,7 +2533,8 @@ body.single-chidemoon_look .entry-title {
 .ch-look-detail .chidemoon-shop-the-look__image{display:block;inline-size:100%;block-size:auto;border-radius:16px}
 .ch-look-detail figcaption{max-inline-size:70ch;line-height:1.9;margin-block-start:16px}
 .ch-look-description {
-  inline-size: 100%;
+  inline-size: min(100%, 58rem);
+  margin-inline: 0 auto;
   font-size: clamp(1rem, 0.96rem + 0.1vw, 1.0625rem);
   line-height: 1.85;
   text-align: start;
@@ -2553,9 +2546,6 @@ body.single-chidemoon_look .entry-title {
   margin-block: 0 clamp(12px, 2vw, 20px);
   text-wrap: balance;
 }
-.ch-look-description--panel > h1.entry-title { color: inherit; }
-.ch-look-description-copy,
-.ch-look-description-preview { color: var(--chidemoon-surface-muted); }
 .ch-look-description-copy p,
 .ch-look-description-preview {
   font-size: inherit;
@@ -2566,9 +2556,9 @@ body.single-chidemoon_look .entry-title {
 .ch-look-description-copy > :last-child,
 .ch-look-description-preview { margin-block-end: 0; }
 .ch-look-description-preview { max-block-size: 3lh; overflow: hidden; white-space: pre-line; }
-.ch-look-description-copy a { color: inherit; text-decoration: underline; }
-.ch-look-description button.ch-look-description-toggle { min-block-size: 44px; margin-block-start: 4px; }
-.ch-look-description :is(a, button):focus-visible { outline: 2px solid var(--chidemoon-surface); outline-offset: 3px; }
+.ch-look-description-copy a { color: var(--chidemoon-forest); text-decoration: underline; }
+.ch-look-description button.ch-look-description-toggle { color: var(--chidemoon-forest); min-block-size: 44px; margin-block-start: 4px; }
+.ch-look-description :is(a, button):focus-visible { outline: 2px solid var(--chidemoon-focus); outline-offset: 3px; }
 .ch-look-shopping > h2,
 .ch-look-related > h2 {
   font-size: var(--ch-look-heading-size, 24px);

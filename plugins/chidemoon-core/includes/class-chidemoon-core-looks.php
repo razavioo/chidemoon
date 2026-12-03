@@ -352,7 +352,7 @@ final class Chidemoon_Core_Looks {
   if ( '' === trim( $description ) ) { return '<div class="ch-look-description">' . $heading . '</div>'; }
 
   $copy_id = esc_attr( wp_unique_id( 'ch-look-description-copy-' ) );
-  return '<div class="ch-look-description ch-look-description--panel">' . $heading .
+  return '<div class="ch-look-description">' . $heading .
    '<div id="' . $copy_id . '" class="ch-look-description-copy">' . $description . '</div>' .
    '<button type="button" class="ch-look-description-toggle" aria-controls="' . $copy_id . '" hidden>نمایش بیشتر</button></div>';
  }
