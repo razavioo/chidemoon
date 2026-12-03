@@ -5,12 +5,12 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 final class Chidemoon_Core_Look_Watermark {
  public static function register(): void {
   add_action( 'add_meta_boxes', static function(): void {
-   foreach ( array('reycob_look','chidemoon_look') as $type ) add_meta_box('chidemoon-watermark','واترمارک چیدمون',array(__CLASS__,'editor'),$type,'side');
+   foreach ( array('chidemoon_look') as $type ) add_meta_box('chidemoon-watermark','واترمارک چیدمون',array(__CLASS__,'editor'),$type,'side');
   });
   add_action( 'save_post', array(__CLASS__,'save_editor'), 90, 2 );
   add_action( 'wp_after_insert_post', static function($id,$post): void {
-   if(!in_array($post->post_type,array('reycob_look','chidemoon_look'),true)||wp_is_post_revision($id))return;
-   $image=(int)(get_post_meta($id,'_reycob_stl_image_id',true) ?: get_post_thumbnail_id($id));
+   if(!in_array($post->post_type,array('chidemoon_look'),true)||wp_is_post_revision($id))return;
+   $image=(int)(get_post_thumbnail_id($id));
    if($image&&!get_post_meta($image,'_chidemoon_watermarked_files',true))self::apply($image);
   }, 100, 2 );
   add_action( 'added_post_meta', array( __CLASS__, 'assigned' ), 20, 4 );
@@ -32,7 +32,7 @@ final class Chidemoon_Core_Look_Watermark {
  }
  public static function editor( $post ): void {
   wp_nonce_field('chidemoon_watermark','chidemoon_watermark_nonce');
-  $id = (int)(get_post_meta($post->ID,'_reycob_stl_image_id',true) ?: get_post_thumbnail_id($post->ID));
+  $id = (int)(get_post_thumbnail_id($post->ID));
   $settings = (array)get_post_meta($id,'_chidemoon_watermark_settings',true);
   echo '<p>واترمارک به‌صورت مورب روی کل عکس تکرار می‌شود.</p>';
   $fields = array(
@@ -49,8 +49,8 @@ final class Chidemoon_Core_Look_Watermark {
   echo '<p><label><input type="checkbox" name="chwm_apply" value="1"> اعمال یا بازسازی واترمارک هنگام ذخیره</label></p>';
  }
  public static function save_editor( $post_id, $post ): void {
-  if(!in_array($post->post_type,array('reycob_look','chidemoon_look'),true)||wp_is_post_revision($post_id)||!current_user_can('edit_post',$post_id)||!isset($_POST['chidemoon_watermark_nonce'])||!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['chidemoon_watermark_nonce'])),'chidemoon_watermark')||empty($_POST['chwm_apply'])) return;
-  $id=(int)(get_post_meta($post_id,'_reycob_stl_image_id',true) ?: get_post_thumbnail_id($post_id));
+  if(!in_array($post->post_type,array('chidemoon_look'),true)||wp_is_post_revision($post_id)||!current_user_can('edit_post',$post_id)||!isset($_POST['chidemoon_watermark_nonce'])||!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['chidemoon_watermark_nonce'])),'chidemoon_watermark')||empty($_POST['chwm_apply'])) return;
+  $id=(int)(get_post_thumbnail_id($post_id));
   if(!$id)return;
   update_post_meta( $id, '_chidemoon_watermark_settings', array(
    'size' => round( self::number( $_POST['chwm_size'] ?? null, 22, 5, 25 ), 1 ),
@@ -61,7 +61,7 @@ final class Chidemoon_Core_Look_Watermark {
   if(is_wp_error($result)) wp_die(esc_html($result->get_error_message()));
  }
  public static function assigned( $meta_id, $post_id, $key, $value ): void {
-  if ( ! in_array( $key, array( '_reycob_stl_image_id', '_thumbnail_id' ), true ) || ! in_array( get_post_type( $post_id ), array( 'reycob_look', 'chidemoon_look' ), true ) ) { return; }
+  if ( ! in_array( $key, array( '_thumbnail_id' ), true ) || ! in_array( get_post_type( $post_id ), array( 'chidemoon_look' ), true ) ) { return; }
   $result = self::apply( (int) $value );
   if ( is_wp_error( $result ) ) { error_log( 'Chidemoon watermark: ' . $result->get_error_message() ); }
  }

@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 final class Chidemoon_Core_Content_Relations {
  const EDITORIAL = '_chidemoon_editorial_product_ids';
  const INDEX = '_chidemoon_content_product';
- const TYPES = array( 'post', 'page', 'chidemoon_look', 'reycob_look' );
+ const TYPES = array( 'post', 'page', 'chidemoon_look' );
  private static bool $indexing = false;
 
  public static function register(): void {
@@ -13,7 +13,7 @@ final class Chidemoon_Core_Content_Relations {
   add_action( 'save_post', static function ( $id ): void { self::index( (int) $id ); }, 100 );
   foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $hook ) {
    add_action( $hook, static function ( $mid, $id, $key ): void {
-    if ( in_array( $key, array( '_elementor_data', self::EDITORIAL, '_reycob_stl_points' ), true ) ) { self::index( (int) $id ); }
+    if ( in_array( $key, array( '_elementor_data', self::EDITORIAL ), true ) ) { self::index( (int) $id ); }
    }, 100, 3 );
   }
   add_filter( 'elementor/widget/render_content', array( __CLASS__, 'append_products' ), 90, 2 );
@@ -50,7 +50,7 @@ final class Chidemoon_Core_Content_Relations {
   if ( 'chidemoon_look' === get_post_type( $id ) ) {
    foreach ( Chidemoon_Core_Looks::relationships( $id ) as $row ) { $ids[] = (int) $row['product_id']; }
   }
-  foreach ( (array) get_post_meta( $id, '_reycob_stl_points', true ) as $point ) { if ( is_array( $point ) ) { $ids[] = absint( $point['product_id'] ?? 0 ); } }
+  foreach ( (array) get_post_meta( $id, true ) as $point ) { if ( is_array( $point ) ) { $ids[] = absint( $point['product_id'] ?? 0 ); } }
   $walk = static function ( array $data ) use ( &$walk, &$ids ): void {
    if ( 'chidemoon-compare-table' === ( $data['widgetType'] ?? '' ) ) {
     $override = $data['settings']['ids_text'] ?? '';
@@ -127,9 +127,9 @@ final class Chidemoon_Core_Content_Relations {
   $html = '<section class="ch-product-context" aria-labelledby="' . esc_attr( $heading_id ) . '"><p class="ch-context-eyebrow">از محصول تا ایده</p><h2 id="' . esc_attr( $heading_id ) . '">' . esc_html( $atts['heading'] ?? 'این محصول در چیدمون' ) . '</h2><div class="ch-context-grid">';
   foreach ( $items as $item ) {
    $type = get_post_type( $item );
-   $look = in_array( $type, array( 'chidemoon_look', 'reycob_look' ), true ) || (bool) get_post_meta( $item, '_chidemoon_native_look', true );
-   $url = 'reycob_look' === $type ? home_url( '/shop-the-look/#ch-scene-' . $item ) : get_permalink( $item );
-   $image_id = 'reycob_look' === $type ? (int) get_post_meta( $item, '_reycob_stl_image_id', true ) : get_post_thumbnail_id( $item );
+   $look = in_array( $type, array( 'chidemoon_look' ), true ) || (bool) get_post_meta( $item, '_chidemoon_native_look', true );
+   $url = get_permalink( $item );
+   $image_id = get_post_thumbnail_id( $item );
    $label = $look ? 'ایده چیدمان' : ( has_category( 'comparisons', $item ) || 'product-comparison' === get_post_field( 'post_name', $item ) ? 'مقایسه' : ( has_category( 'guides', $item ) ? 'راهنمای خرید' : 'مجله چیدمون' ) );
    $html .= '<a class="ch-context-card" href="' . esc_url( $url ) . '">' . ( $image_id ? wp_get_attachment_image( $image_id, 'medium_large', false, array( 'loading' => 'lazy' ) ) : '' ) . '<div><span>' . esc_html( $label ) . '</span><h3>' . esc_html( get_the_title( $item ) ) . '</h3><p>' . esc_html( $look ? 'دیدن چیدمان' : 'خواندن مطلب' ) . ' <span aria-hidden="true">←</span></p></div></a>';
   }

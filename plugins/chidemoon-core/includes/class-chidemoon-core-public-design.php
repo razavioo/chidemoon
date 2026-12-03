@@ -441,16 +441,6 @@ final class Chidemoon_Core_Public_Design {
 	}
 
 	public static function enqueue(): void {
-		// Elementor renders shortcodes after wp_head. REYCOB otherwise queues
-		// its stylesheet too late, leaving hotspots and carousel unpositioned.
-		if ( class_exists( 'REYCOB_Shop_The_Look' ) && ! ( is_page( 'shop-the-look' ) && has_shortcode( (string) get_post_meta( get_queried_object_id(), '_elementor_data', true ), 'chidemoon_look_gallery' ) && ! isset( $_GET['elementor-preview'] ) ) ) {
-			wp_enqueue_style(
-				'reycob-stl-frontend',
-				plugins_url( 'reycob-shop-the-look/assets/frontend.css' ),
-				array(),
-				REYCOB_Shop_The_Look::VERSION
-			);
-		}
 		$path = CHIDEMOON_CORE_DIR . 'assets/css/public-design.css';
 		wp_enqueue_style(
 			'chidemoon-public-design',

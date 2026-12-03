@@ -22,7 +22,6 @@ final class Chidemoon_Core_Looks {
   add_action( 'init', array( __CLASS__, 'register_model' ), 6 );
   add_filter( 'use_block_editor_for_post_type', static fn( $use, $type ) => self::POST_TYPE === $type ? false : $use, 10, 2 );
   add_action( 'add_meta_boxes_' . self::POST_TYPE, array( __CLASS__, 'add_editor' ) );
-  add_action( 'add_meta_boxes_reycob_look', array( __CLASS__, 'add_scene_taxonomy_checklists' ), 20 );
   add_action( 'save_post_' . self::POST_TYPE, array( __CLASS__, 'save_editor' ), 20, 2 );
   add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
   add_filter( 'rest_pre_insert_' . self::POST_TYPE, static function( $prepared, $request ) {
@@ -42,54 +41,13 @@ final class Chidemoon_Core_Looks {
    if ( $error ) { delete_transient( $key ); echo '<div class="notice notice-error"><p>' . esc_html( $error ) . '</p></div>'; }
   } );
   add_filter( 'the_content', array( __CLASS__, 'render_content' ), 25 );
-  add_filter( 'register_reycob_look_post_type_args', static function ( array $args ): array {
-   $args['publicly_queryable'] = true;
-   return $args;
-  } );
-  add_action( 'init', static function (): void {
-   if ( ! post_type_exists( 'reycob_look' ) ) {
-    register_post_type( 'reycob_look', array( 'publicly_queryable' => true, 'rewrite' => false, 'query_var' => false ) );
-   }
-  }, 90 );
   add_action( 'init', static function (): void { add_post_type_support( self::POST_TYPE, 'comments' ); }, 99 );
   add_shortcode( 'chidemoon_product_looks', array( __CLASS__, 'product_looks_shortcode' ) );
   add_shortcode( 'chidemoon_look_gallery', array( __CLASS__, 'gallery' ) );
   add_shortcode( 'chidemoon_home_looks', array( __CLASS__, 'home_looks' ) );
-  add_action( 'init', static function(): void {
-   if ( ! post_type_exists( 'reycob_look' ) ) { return; }
-   foreach ( self::filter_taxonomies() as $taxonomy ) {
-    register_taxonomy_for_object_type( $taxonomy, 'reycob_look' );
-   }
-  }, 20 );
-  add_action( 'admin_init', static function(): void {
-   foreach ( array( 'chidemoon_style', 'chidemoon_look_color' ) as $name ) {
-    $taxonomy = get_taxonomy( $name );
-    if ( $taxonomy ) {
-     $taxonomy->meta_box_sanitize_cb = array( __CLASS__, 'sanitize_scene_taxonomy_input' );
-    }
-   }
-  } );
   add_action( 'woocommerce_after_single_product_summary', array( __CLASS__, 'product_looks' ), 12 );
   add_filter( 'option_elementor_cpt_support', static fn( $types ) => array_values( array_unique( array_merge( $types, array( self::POST_TYPE ) ) ) ) );
  }
- public static function add_scene_taxonomy_checklists(): void {
-  foreach ( array( 'chidemoon_style', 'chidemoon_look_color' ) as $name ) {
-   $taxonomy = get_taxonomy( $name );
-   if ( ! $taxonomy || ! current_user_can( $taxonomy->cap->assign_terms ) ) { continue; }
-
-   remove_meta_box( 'tagsdiv-' . $name, 'reycob_look', 'side' );
-   add_meta_box( $name . 'div', $taxonomy->labels->name, 'post_categories_meta_box', 'reycob_look', 'side', 'core', array( 'taxonomy' => $name ) );
-  }
- }
-
- public static function sanitize_scene_taxonomy_input( $taxonomy, $terms ) {
-  $post_id = isset( $_POST['post_ID'] ) ? absint( $_POST['post_ID'] ) : 0;
-  if ( is_array( $terms ) && 'reycob_look' === get_post_type( $post_id ) ) {
-   return taxonomy_meta_box_sanitize_cb_checkboxes( $taxonomy, $terms );
-  }
-  return taxonomy_meta_box_sanitize_cb_input( $taxonomy, $terms );
- }
-
  public static function install(): void {
   global $wpdb;
   dbDelta( "CREATE TABLE {$wpdb->prefix}chidemoon_look_products (
@@ -110,7 +68,7 @@ final class Chidemoon_Core_Looks {
   ) {$wpdb->get_charset_collate()};" );
  }
  public static function register_model(): void {
-  register_taxonomy('chidemoon_look_color', array(self::POST_TYPE,'reycob_look'), array('label'=>'رنگ‌های چیدمان','public'=>false,'show_ui'=>true,'show_in_rest'=>true,'hierarchical'=>false,'capabilities'=>array('manage_terms'=>'chidemoon_manage_affiliate','edit_terms'=>'chidemoon_manage_affiliate','delete_terms'=>'chidemoon_manage_affiliate','assign_terms'=>'chidemoon_manage_affiliate')));
+  register_taxonomy('chidemoon_look_color', self::POST_TYPE, array('label'=>'رنگ‌های چیدمان','public'=>false,'show_ui'=>true,'show_in_rest'=>true,'hierarchical'=>false,'capabilities'=>array('manage_terms'=>'chidemoon_manage_affiliate','edit_terms'=>'chidemoon_manage_affiliate','delete_terms'=>'chidemoon_manage_affiliate','assign_terms'=>'chidemoon_manage_affiliate')));
   $capabilities = array_fill_keys( array( 'edit_posts', 'edit_others_posts', 'publish_posts', 'read_private_posts', 'delete_posts', 'delete_private_posts', 'delete_published_posts', 'delete_others_posts', 'edit_private_posts', 'edit_published_posts', 'create_posts' ), 'chidemoon_manage_affiliate' );
   $capabilities['edit_post'] = 'edit_chidemoon_look'; $capabilities['read_post'] = 'read_chidemoon_look'; $capabilities['delete_post'] = 'delete_chidemoon_look';
   register_post_type( self::POST_TYPE, array( 'labels' => array( 'name' => __( 'Looks', 'chidemoon-core' ), 'singular_name' => __( 'Look', 'chidemoon-core' ) ), 'public' => true, 'show_in_rest' => true, 'has_archive' => true, 'rewrite' => array( 'slug' => 'looks' ), 'supports' => array( 'title', 'editor', 'thumbnail', 'excerpt', 'revisions', 'custom-fields', 'author', 'elementor' ), 'taxonomies' => array( 'chidemoon_style', 'chidemoon_room' ), 'map_meta_cap' => true, 'capabilities' => $capabilities, 'menu_icon' => 'dashicons-layout' ) );
@@ -211,7 +169,7 @@ final class Chidemoon_Core_Looks {
   return $html.'</div><div class="ch-filter-actions"><button class="ch-look-filter-submit" type="submit">اعمال فیلترها</button><a class="ch-sidebar-reset ch-look-filter-reset" href="'.esc_url($url).'">پاک کردن فیلترها</a></div></form></aside>';
  }
  public static function gallery( $attributes = array() ): string {
-  $args = array( 'post_type' => array( self::POST_TYPE, 'reycob_look' ), 'post_status' => 'publish', 'posts_per_page' => ! empty( $attributes['preview_limit'] ) ? max( 1, min( 12, (int) $attributes['preview_limit'] ) ) : -1, 'orderby' => 'date', 'order' => 'DESC' );
+  $args = array( 'post_type' => self::POST_TYPE, 'post_status' => 'publish', 'posts_per_page' => ! empty( $attributes['preview_limit'] ) ? max( 1, min( 12, (int) $attributes['preview_limit'] ) ) : -1, 'orderby' => 'date', 'order' => 'DESC' );
   $args=array_merge($args,self::filter_query($_GET));
   $landing = Chidemoon_Core_Look_Pages::current_term();
   if ( isset( $attributes['term'] ) && $attributes['term'] instanceof WP_Term ) { $landing = $attributes['term']; }
@@ -221,15 +179,11 @@ final class Chidemoon_Core_Looks {
   $shown = 0;
   foreach ( get_posts( $args ) as $look ) {
    if ( self::POST_TYPE === $look->post_type && get_post_meta( $look->ID, '_chidemoon_reycob_scene', true ) ) { continue; }
-   if ( 'reycob_look' === $look->post_type ) {
-    $content = self::hotspot_scene( $look->ID, 0 === $shown );
-   } else {
-    $content = self::render( $look->ID, '', false );
-   }
+   $content = self::render( $look->ID, '', false );
    if ( ! trim( $content ) ) { continue; }
    // Published Looks remain discoverable before optional hotspot approval.
    if ( ! str_contains( $content, '<img' ) ) { continue; }
-   $title = (string) get_post_meta( $look->ID, '_reycob_stl_heading', true ) ?: $look->post_title;
+   $title = $look->post_title;
    $content = preg_replace( '/^<h2>.*?<\/h2>/s', '', $content, 1 );
    $chips = '';
    foreach ( array( 'chidemoon_room' => 'فضا', 'chidemoon_style' => 'سبک' ) as $taxonomy => $label ) {
@@ -255,14 +209,14 @@ final class Chidemoon_Core_Looks {
  public static function home_looks(array $attributes = array()): string {
   $hero = 'hero' === ($attributes['mode'] ?? '');
   if ( ! $hero ) { return self::home_tabs(); }
-  $scenes = get_posts(array('post_type'=>'reycob_look','post_status'=>'publish','posts_per_page'=>12,'orderby'=>'date','order'=>'DESC'));
+  $scenes = get_posts(array('post_type'=>self::POST_TYPE,'post_status'=>'publish','posts_per_page'=>12,'orderby'=>'date','order'=>'DESC'));
   // The homepage hero is a permanent editorial selection. New Looks belong to
   // the full ideas page and the shoppable strip, never to this fixed hero.
   $fixed = array_map('absint', (array) get_option('chidemoon_home_hero_look_ids', array()));
   if ($hero && count($fixed) !== 3) {
    $fixed = array();
    foreach ($scenes as $scene) {
-    $points = array_filter((array) get_post_meta($scene->ID, '_reycob_stl_points', true), static function($point) {
+    $points = array_filter(self::relationships($scene->ID), static function($point) {
      $product = wc_get_product((int)($point['product_id'] ?? 0));
      return $product && Chidemoon_Core_Affiliate::is_offer_available($product);
     });
@@ -273,20 +227,11 @@ final class Chidemoon_Core_Looks {
   }
   if ($hero && count($fixed) === 3) {
    $lookup = array_fill_keys($fixed, true);
-   $scenes = array_values(array_filter(get_posts(array('post_type'=>array('reycob_look',self::POST_TYPE),'post_status'=>'publish','post__in'=>$fixed,'orderby'=>'post__in','posts_per_page'=>3)), static fn($scene) => isset($lookup[$scene->ID])));
+   $scenes = array_values(array_filter(get_posts(array('post_type'=>self::POST_TYPE,'post_status'=>'publish','post__in'=>$fixed,'orderby'=>'post__in','posts_per_page'=>3)), static fn($scene) => isset($lookup[$scene->ID])));
   }
   $cards = array();
   foreach($scenes as $scene) {
-   $points = array_filter((array)get_post_meta($scene->ID,'_reycob_stl_points',true), static function($point) {
-    $product = wc_get_product((int)($point['product_id'] ?? 0));
-    return $product && Chidemoon_Core_Affiliate::is_offer_available($product);
-   });
-   if ('reycob_look' === $scene->post_type) {
-    if (count($points)<2) continue;
-    $content = self::hotspot_scene($scene->ID,$hero);
-   } else {
-    $content = self::render($scene->ID,'',false);
-   }
+   $content = self::render($scene->ID,'',false);
    if (!$content) continue;
    if ( $hero ) {
     $sizes = count( $cards ) < 2 ? '(max-width: 767px) calc((100vw - 54px) / 2), (max-width: 1280px) 24vw, 320px' : '(max-width: 767px) calc(100vw - 44px), 640px';
@@ -307,12 +252,12 @@ final class Chidemoon_Core_Looks {
  public static function home_tab_cards( string $room = '', int $limit = 12 ): string {
   $cards = array();
   for ( $page = 1; count( $cards ) < $limit; ++$page ) {
-   $args = array( 'post_type' => array( self::POST_TYPE, 'reycob_look' ), 'post_status' => 'publish', 'posts_per_page' => 24, 'paged' => $page, 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ) );
+   $args = array( 'post_type' => self::POST_TYPE, 'post_status' => 'publish', 'posts_per_page' => 24, 'paged' => $page, 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ) );
    if ( '' !== $room ) { $args['tax_query'] = array( array( 'taxonomy' => 'chidemoon_room', 'field' => 'slug', 'terms' => $room ) ); }
    $scenes = get_posts( $args );
    foreach ( $scenes as $scene ) {
     if ( self::POST_TYPE === $scene->post_type && get_post_meta( $scene->ID, '_chidemoon_reycob_scene', true ) ) { continue; }
-    $content = 'reycob_look' === $scene->post_type ? self::hotspot_scene( $scene->ID ) : self::render( $scene->ID, '', false );
+    $content = self::render( $scene->ID, '', false );
     if ( ! str_contains( $content, 'class="ch-scene-point"' ) && ! str_contains( $content, 'class="chidemoon-shop-the-look__hotspot"' ) ) { continue; }
     $content = str_replace( 'ch-scene-' . $scene->ID . '-', 'ch-home-tabs-' . $scene->ID . '-', $content );
     $cards[] = self::strip_card( $scene, $content );
@@ -361,12 +306,6 @@ final class Chidemoon_Core_Looks {
   }
   if ( ! $srcset ) { return $image; }
   return '<picture><source type="image/webp" srcset="' . esc_attr( implode( ', ', $srcset ) ) . '" sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) calc(100vw - 48px), 1232px">' . $image . '</picture>';
- }
- public static function hotspot_scene( int $id, bool $first = false, bool $include_title = true ): string {
-  $image_id = (int) get_post_meta( $id, '_reycob_stl_image_id', true );
-  $title = (string) get_post_meta( $id, '_reycob_stl_heading', true ) ?: get_the_title( $id );
-  $canvas = self::scene_canvas( $image_id, (array) get_post_meta( $id, '_reycob_stl_points', true ), $first );
-  return $canvas && $include_title ? '<h2>' . esc_html( $title ) . '</h2>' . $canvas : $canvas;
  }
  private static function scene_canvas( int $image_id, array $points, bool $first ): string {
   $image = self::scene_image( $image_id, $first );
@@ -418,7 +357,7 @@ final class Chidemoon_Core_Looks {
  }
  private static function strip_card( WP_Post $look, string $content ): string {
   $url = esc_url( self::scene_url( $look ) );
-  $label = (string) get_post_meta( $look->ID, '_reycob_stl_heading', true ) ?: get_the_title( $look );
+  $label = get_the_title( $look );
   $content = preg_replace( '~^<h2>.*?</h2>~s', '', $content, 1 ) ?? $content;
   $content = self::scene_sizes( $content, '(max-width: 767px) 82vw, 360px' );
   return '<article class="ch-home-look-card" data-look-id="' . (int) $look->ID . '">' .
@@ -485,9 +424,7 @@ final class Chidemoon_Core_Looks {
   return '<section class="ch-look-shopping"><h2>محصولات این چیدمان</h2>' . $html . '</section>';
  }
  private static function scene_url( WP_Post $look ): string {
-  return 'reycob_look' === $look->post_type
-   ? add_query_arg( array( 'post_type' => 'reycob_look', 'p' => $look->ID ), home_url( '/' ) )
-   : get_permalink( $look );
+  return get_permalink( $look );
  }
  private static function link_scene( string $content, WP_Post $look ): string {
   $link = '<a class="ch-look-image-link" href="' . esc_url( self::scene_url( $look ) ) .
@@ -500,19 +437,16 @@ final class Chidemoon_Core_Looks {
   ) ?? $content;
  }
  public static function render_content( string $content ): string {
-  if ( ! is_singular( array( self::POST_TYPE, 'reycob_look' ) ) || ! in_the_loop() || ! is_main_query() ) { return $content; }
+  if ( ! is_singular( self::POST_TYPE ) || ! in_the_loop() || ! is_main_query() ) { return $content; }
   $id = get_the_ID();
-  if ( 'reycob_look' === get_post_type( $id ) ) {
-   $content .= '<div class="ch-look-detail">' . self::hotspot_scene( $id, true, false ) . self::detail_products( $id ) . '</div>';
-  } elseif ( ! str_contains( $content, 'ch-look-detail' ) && ! str_contains( $content, 'chidemoon-shop-the-look' ) ) {
+  if ( ! str_contains( $content, 'ch-look-detail' ) && ! str_contains( $content, 'chidemoon-shop-the-look' ) ) {
    $content .= self::render( $id );
   }
   $query = array(
-   'post_type' => array( self::POST_TYPE, 'reycob_look' ), 'post_status' => 'publish',
+   'post_type' => self::POST_TYPE, 'post_status' => 'publish',
    'post__not_in' => array( $id ), 'posts_per_page' => 3,
-   'meta_query' => array( 'relation' => 'OR',
+   'meta_query' => array(
     array( 'key' => '_thumbnail_id', 'compare' => 'EXISTS' ),
-    array( 'key' => '_reycob_stl_image_id', 'compare' => 'EXISTS' ),
    ), 'no_found_rows' => true,
   );
   $matches = array( 'relation' => 'OR' );
@@ -534,7 +468,7 @@ final class Chidemoon_Core_Looks {
   $heading = isset( $query['tax_query'] ) ? 'چیدمان‌های مشابه' : 'چیدمان‌های دیگر';
   $content .= '<section class="ch-look-related"><h2>' . $heading . '</h2><div class="ch-home-look-strip" aria-label="' . esc_attr( $heading ) . '">';
   foreach ( $related as $look ) {
-   $scene = 'reycob_look' === $look->post_type ? self::hotspot_scene( $look->ID ) : self::render( $look->ID, '', false );
+   $scene = self::render( $look->ID, '', false );
    if ( ! str_contains( $scene, '<img' ) ) { continue; }
    $content .= self::strip_card( $look, $scene );
   }

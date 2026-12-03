@@ -32,7 +32,7 @@ final class Chidemoon_Core_Look_Views {
   } );
  }
  private static function valid( int $id ): bool {
-  return 'publish' === get_post_status( $id ) && in_array( get_post_type( $id ), array( 'reycob_look', 'chidemoon_look' ), true );
+  return 'publish' === get_post_status( $id ) && in_array( get_post_type( $id ), array( 'chidemoon_look' ), true );
  }
  public static function counts( WP_REST_Request $request ) {
   global $wpdb;

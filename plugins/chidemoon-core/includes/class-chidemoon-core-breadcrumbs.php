@@ -28,7 +28,7 @@ final class Chidemoon_Core_Breadcrumbs {
    elseif ( has_category( 'comparisons', $id ) ) { $trail[] = array( 'مقایسه‌ها', home_url( '/comparisons/' ) ); }
    elseif ( get_post_meta( $id, '_chidemoon_native_look', true ) ) { $trail[] = array( 'چیدمان‌ها', home_url( '/shop-the-look/' ) ); }
    $trail[] = array( get_the_title( $id ), get_permalink( $id ) );
-  } elseif ( is_singular( array( 'chidemoon_look', 'reycob_look' ) ) ) {
+  } elseif ( is_singular( array( 'chidemoon_look' ) ) ) {
    $trail[] = array( 'چیدمان‌ها', home_url( '/shop-the-look/' ) );
    $trail[] = array( get_the_title( get_queried_object_id() ), get_permalink( get_queried_object_id() ) );
   } elseif ( is_page() ) {

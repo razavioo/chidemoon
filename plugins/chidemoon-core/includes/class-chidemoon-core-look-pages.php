@@ -128,10 +128,10 @@ final class Chidemoon_Core_Look_Pages {
    foreach ( $terms as $term ) {
     if ( 'none' === $term->slug || str_starts_with( $term->slug, 'review-' ) ) { continue; }
     $image = 0;
-    $looks = get_posts( array( 'post_type' => array( 'reycob_look', Chidemoon_Core_Looks::POST_TYPE ), 'post_status' => 'publish', 'posts_per_page' => -1, 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ), 'tax_query' => array( array( 'taxonomy' => $taxonomy, 'field' => 'term_id', 'terms' => $term->term_id ) ) ) );
+    $looks = get_posts( array( 'post_type' => Chidemoon_Core_Looks::POST_TYPE, 'post_status' => 'publish', 'posts_per_page' => -1, 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ), 'tax_query' => array( array( 'taxonomy' => $taxonomy, 'field' => 'term_id', 'terms' => $term->term_id ) ) ) );
     foreach ( $looks as $look ) {
      if ( get_post_meta( $look->ID, '_chidemoon_reycob_scene', true ) ) { continue; }
-     $image = 'reycob_look' === $look->post_type ? (int) get_post_meta( $look->ID, '_reycob_stl_image_id', true ) : (int) get_post_thumbnail_id( $look->ID );
+     $image = (int) get_post_thumbnail_id( $look->ID );
      if ( $image ) { break; }
     }
     $card = '<a class="ch-look-category-card" href="' . esc_url( self::url( $term ) ) . '">' . ( $image ? wp_get_attachment_image( $image, 'medium_large', false, array( 'loading' => 'lazy', 'alt' => $term->name ) ) : '<span class="ch-look-category-placeholder" aria-hidden="true">' . esc_html( $term->name ) . '</span>' ) . '<span class="ch-look-category-name">' . esc_html( $term->name ) . '<span aria-hidden="true">â†</span></span></a>';
