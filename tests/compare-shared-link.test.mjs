@@ -48,6 +48,7 @@ describe('shared comparison links', () => {
     };
     const requests = [];
     runInNewContext(source, {
+      MutationObserver: class { observe() {} },
       window: { addEventListener() {}, ChidemoonCompare: config, location: { search: '?products=1,2' } },
       document,
       localStorage: { getItem() { return stored; }, setItem(_key, value) { stored = value; } },
@@ -106,6 +107,7 @@ describe('shared comparison links', () => {
       labels: { count: 'محصول برای مقایسه', searchError: 'خطای شبکه', needMore: 'یک محصول دیگر' },
     };
     runInNewContext(source, {
+      MutationObserver: class { observe() {} },
       window: { addEventListener() {}, ChidemoonCompare: config, location: { search: '?products=1,2' } },
       document,
       localStorage: { getItem() { return stored; }, setItem(_key, value) { stored = value; } },
@@ -135,6 +137,7 @@ describe('shared comparison links', () => {
       documentElement: { classList: { remove() {} }, style: { removeProperty() {} } },
     };
     runInNewContext(source, {
+      MutationObserver: class { observe() {} },
       window: {
         addEventListener() {}, ChidemoonCompare: { key: 'compare', maximum: 4, restUrl: '/compare-products', labels: { searchError: 'خطای شبکه' } },
         location: { search: '?products=999' },

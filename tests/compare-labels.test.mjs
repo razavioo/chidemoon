@@ -47,6 +47,7 @@ test('Elementor comparison copy survives selection changes across card and detai
     documentElement: { classList: { remove() {} }, style: { removeProperty() {} } },
   };
   runInNewContext(source, {
+    MutationObserver: class { observe() {} },
     window: {
       addEventListener() {}, ChidemoonCompare: {
         key: 'compare', maximum: 4, compareUrl: '/product-comparison/',
