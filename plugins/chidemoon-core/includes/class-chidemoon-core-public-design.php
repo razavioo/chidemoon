@@ -60,6 +60,7 @@ final class Chidemoon_Core_Public_Design {
 		add_action( 'elementor/query/chidemoon_related_products', array( __CLASS__, 'related_products_query' ) );
 		add_filter( 'elementor/query/get_query_args/current_query', array( __CLASS__, 'catalog_query_args' ) );
 		add_action( 'woocommerce_product_query', array( __CLASS__, 'shuffle_shop_query' ) );
+		add_filter( 'loop_shop_per_page', static fn() => 24, 100 );
 		add_filter( 'posts_clauses', array( __CLASS__, 'catalog_ordering_clauses' ), 100, 2 );
 		add_action( 'pre_get_posts', static function ( WP_Query $query ): void {
 			if ( ! is_admin() && $query->is_main_query() && $query->is_search() ) {

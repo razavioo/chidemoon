@@ -987,6 +987,7 @@ body .ch-price-stepper button:disabled { background: #e7efe8; color: #87a28e; op
 .ch-sidebar-filters button:disabled, .ch-catalog-filters button:disabled { opacity: .42; cursor: default; }
 .ch-sidebar-reset[hidden] { display: none; }
 .ch-scroll-status { display: block; margin: 28px auto; padding: 12px 24px; background: var(--chidemoon-surface-muted); color: var(--chidemoon-forest); border: 0; border-radius: 10px; font: inherit; }
+.ch-scroll-status[hidden] { display: none; }
 .ch-catalog-tools select, .ch-product-archive .woocommerce-ordering select { appearance: none; padding-inline: 16px 42px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2341734c' stroke-width='1.8'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 14px center; }
 .ch-product-single .ch-product-summary h1.elementor-heading-title, .ch-product-single h1.product_title { font-size: var(--ch-type-product-title); line-height: 1.65; font-weight: 600; text-wrap: pretty; }
 .ch-product-media .woocommerce-product-gallery { padding: 20px; background: var(--chidemoon-surface-muted); border: 1px solid var(--chidemoon-line); border-radius: 20px; overflow: hidden; }

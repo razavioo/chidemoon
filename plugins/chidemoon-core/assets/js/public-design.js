@@ -842,23 +842,40 @@
 				status.textContent = label;
 			}
 			pagination.after(status);
+			const retry = document.createElement('button');
+			retry.type = 'button';
+			retry.className = 'ch-scroll-status';
+			retry.textContent = 'بارگذاری بیشتر';
+			retry.hidden = true;
+			if (catalog) status.after(retry);
 			const load = async () => {
 				if (!widget.isConnected) { observer.disconnect(); return; }
 				if (busy || !next || seen.has(next)) return;
 				if (catalog) observer.unobserve(status);
 				busy = true;
+				retry.hidden = true;
 				if (!catalog) status.disabled = true;
 				status.textContent = 'در حال بارگذاری…';
 				grid.setAttribute('aria-busy', 'true');
 				const clearSkeleton = catalog ? showProductSkeleton(widget, true) : () => {};
 				try {
 					const url = next;
-					const doc = await fetchPage(url);
 					const id = widget.dataset.id;
-					const remote = id ? doc.querySelector(`[data-id="${id}"]`) :
-						doc.querySelector(widget.matches('.ch-chooser-results') ? '.ch-chooser-results' : '.ch-editorial-feed');
-					const source = remote?.querySelector('.elementor-loop-container, ul.products, .elementor-posts-container, .ch-chooser-list');
-					if (!source?.children.length) throw new Error('listing');
+					let remote, source;
+					for (let attempt = 0; ; attempt++) {
+						try {
+							const doc = await fetchPage(url);
+							remote = id ? doc.querySelector(`[data-id="${id}"]`) :
+								doc.querySelector(widget.matches('.ch-chooser-results') ? '.ch-chooser-results' : '.ch-editorial-feed');
+							source = remote?.querySelector('.elementor-loop-container, ul.products, .elementor-posts-container, .ch-chooser-list');
+							if (!source?.children.length) throw new Error('listing');
+							break;
+						} catch (error) {
+							if (!catalog || attempt >= 2 || !widget.isConnected) throw error;
+							await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)));
+						}
+					}
+					if (catalog) pagination.hidden = true;
 					[...source.children].forEach(child => grid.append(document.importNode(child, true)));
 					const remotePagination = remote.querySelector('.elementor-pagination, .woocommerce-pagination, .ch-chooser-pagination');
 					seen.add(url); next = nextPage(remotePagination);
@@ -869,14 +886,15 @@
 						status.textContent = catalog ? '' : label;
 						if (catalog) observer.observe(status);
 					} else {
-						observer.disconnect(); status.remove();
+						observer.disconnect(); status.remove(); retry.remove();
 					}
 					window.elementorFrontend?.elementsHandler?.runReadyTrigger?.(window.jQuery?.(grid));
 				} catch {
 					observer.disconnect();
 					pagination.hidden = false;
 					grid.querySelectorAll('.ch-pending-product-row').forEach(card => card.classList.remove('ch-pending-product-row'));
-					status.textContent = catalog ? 'بارگذاری خودکار انجام نشد. از صفحه‌بندی استفاده کنید.' : 'بارگذاری انجام نشد؛ تلاش دوباره';
+					status.textContent = catalog ? 'بارگذاری خودکار انجام نشد.' : 'بارگذاری انجام نشد؛ تلاش دوباره';
+					if (catalog) retry.hidden = false;
 				} finally {
 					clearSkeleton(); busy = false;
 					if (!catalog) status.disabled = false;
@@ -884,6 +902,7 @@
 				}
 			};
 			if (!catalog) status.addEventListener('click', load);
+			else retry.addEventListener('click', load);
 			const observer = new IntersectionObserver(entries => {
 				if (!entries.some(entry => entry.isIntersecting)) return;
 				load();
