@@ -3714,6 +3714,8 @@ body :is(.ch-native-card--product .ch-product-card-actions, .ch-result-card, .ch
 
 .ch-scene-popover > img,
 .chidemoon-shop-the-look__tooltip .chidemoon-shop-the-look__product-image {
+ align-self: start;
+ object-position: center top;
  grid-column: 1;
  grid-row: 1;
  inline-size: 100%;
