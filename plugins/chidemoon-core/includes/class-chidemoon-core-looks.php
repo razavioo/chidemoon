@@ -41,6 +41,9 @@ final class Chidemoon_Core_Looks {
    if ( $error ) { delete_transient( $key ); echo '<div class="notice notice-error"><p>' . esc_html( $error ) . '</p></div>'; }
   } );
   add_filter( 'the_content', array( __CLASS__, 'render_content' ), 25 );
+  add_filter( 'hello_elementor_page_title', static function ( bool $show ): bool {
+   return $show && ( ! is_singular( self::POST_TYPE ) || post_password_required() );
+  } );
   add_action( 'init', static function (): void { add_post_type_support( self::POST_TYPE, 'comments' ); }, 99 );
   add_shortcode( 'chidemoon_product_looks', array( __CLASS__, 'product_looks_shortcode' ) );
   add_shortcode( 'chidemoon_look_gallery', array( __CLASS__, 'gallery' ) );
@@ -328,7 +331,31 @@ final class Chidemoon_Core_Looks {
   }
   return $html . '</div>';
  }
- public static function render( int $id, string $extra_class = '', bool $include_details = true ): string {
+ private static function public_excerpt( int $id ): string {
+  $excerpt = trim( wp_strip_all_tags( (string) get_post_field( 'post_excerpt', $id ) ) );
+  if ( '' === $excerpt ) { return ''; }
+
+  // The original Elementor seed caption was copied into the migrated Look.
+  if ( 'چیدمان بازسازی‌شده بر پایه تصاویر محصولات' === $excerpt && get_post_meta( $id, '_chidemoon_scene_original_post_id', true ) ) { return ''; }
+
+  // Older Studio drafts were prefilled with the job excerpt. Keep editor overrides.
+  $job_id = (int) get_post_meta( $id, '_chidemoon_ai_last_job_id', true );
+  if ( $job_id > 0 && class_exists( 'Chidemoon_AI_Repository' ) ) {
+   $job = Chidemoon_AI_Repository::find( $job_id );
+   $generated = sanitize_text_field( (string) ( $job['result_payload']['excerpt'] ?? '' ) );
+   if ( $excerpt === $generated ) { return ''; }
+  }
+  return $excerpt;
+ }
+ private static function detail_description( string $description ): string {
+  if ( '' === trim( $description ) ) { return ''; }
+
+  $copy_id = esc_attr( wp_unique_id( 'ch-look-description-copy-' ) );
+  return '<div class="ch-look-description">' .
+   '<div id="' . $copy_id . '" class="ch-look-description-copy">' . $description . '</div>' .
+   '<button type="button" class="ch-look-description-toggle" aria-controls="' . $copy_id . '" hidden>نمایش بیشتر</button></div>';
+ }
+ public static function render( int $id, string $extra_class = '', bool $include_details = true, ?string $description = null ): string {
   if ( self::POST_TYPE !== get_post_type( $id ) || ( 'publish' !== get_post_status( $id ) && ! current_user_can( 'edit_post', $id ) ) ) { return ''; }
   $spots = array();
   // Publishing a Look Studio draft also publishes its saved hotspot positions.
@@ -343,10 +370,20 @@ final class Chidemoon_Core_Looks {
   $image = get_post_thumbnail_id( $id );
   $canvas = self::scene_canvas( (int) $image, $spots, $include_details && get_queried_object_id() === $id );
   if ( ! $include_details ) { return $canvas; }
-  $caption = wp_strip_all_tags( (string) get_post_field( 'post_excerpt', $id ) );
-  $html = $canvas ? '<figure class="' . esc_attr( trim( 'ch-look-figure ' . $extra_class ) ) . '">' . $canvas .
-   ( $caption ? '<figcaption>' . esc_html( $caption ) . '</figcaption>' : '' ) . '</figure>' : '';
-  $html .= self::detail_products( $id ) . '<ul class="ch-look-palette" aria-label="' . esc_attr__( 'Approved palette', 'chidemoon-core' ) . '">';
+  $is_detail_page = null !== $description;
+  $caption = self::public_excerpt( $id );
+  $html = $is_detail_page ? self::page_heading( $id ) : '';
+  $html .= $canvas ? '<figure class="' . esc_attr( trim( 'ch-look-figure ' . $extra_class ) ) . '">' . $canvas .
+   ( $caption && ! $is_detail_page ? '<figcaption>' . esc_html( $caption ) . '</figcaption>' : '' ) . '</figure>' : '';
+  $products_heading = $is_detail_page ? 'محصولات در تصویر' : 'محصولات این چیدمان';
+  $html .= self::detail_products( $id, $products_heading );
+  if ( $is_detail_page ) {
+   if ( '' === trim( $description ) && $caption ) {
+    $description = '<p>' . esc_html( $caption ) . '</p>';
+   }
+   $html .= self::detail_description( $description );
+  }
+  $html .= '<ul class="ch-look-palette" aria-label="' . esc_attr__( 'Approved palette', 'chidemoon-core' ) . '">';
   foreach ( (array) get_post_meta( $id, self::PALETTE, true ) as $color ) {
    $term = get_term( (int) ( $color['colorId'] ?? 0 ), 'pa_color' );
    if ( ! $term || is_wp_error( $term ) ) { continue; }
@@ -381,7 +418,7 @@ final class Chidemoon_Core_Looks {
   return $tags->get_updated_html();
  }
 
- private static function detail_products( int $id ): string {
+ private static function detail_products( int $id, string $heading = 'محصولات این چیدمان' ): string {
   if ( ! function_exists( 'wc_get_product' ) ) { return ''; }
   $ids = array_filter( Chidemoon_Core_Content_Relations::references( $id ), static function ( int $product_id ): bool {
    $product = wc_get_product( $product_id );
@@ -421,7 +458,9 @@ final class Chidemoon_Core_Looks {
   if ( array_values( $ids ) !== array_map( 'intval', $items[1] ) ) {
    $html = do_shortcode( '[products columns="4" orderby="post__in" ids="' . implode( ',', $ids ) . '"]' );
   }
-  return '<section class="ch-look-shopping"><h2>محصولات این چیدمان</h2>' . $html . '</section>';
+  $heading_id = esc_attr( wp_unique_id( 'ch-look-products-heading-' ) );
+  return '<section class="ch-look-shopping" aria-labelledby="' . $heading_id . '">'
+   . '<h2 id="' . $heading_id . '">' . esc_html( $heading ) . '</h2>' . $html . '</section>';
  }
  private static function scene_url( WP_Post $look ): string {
   return get_permalink( $look );
@@ -436,11 +475,23 @@ final class Chidemoon_Core_Looks {
    1
   ) ?? $content;
  }
+ private static function page_heading( int $id ): string {
+  return '<h1 class="entry-title">' . esc_html( get_the_title( $id ) ) . '</h1>';
+ }
  public static function render_content( string $content ): string {
-  if ( ! is_singular( self::POST_TYPE ) || ! in_the_loop() || ! is_main_query() ) { return $content; }
+  if ( ! is_singular( self::POST_TYPE ) || ! in_the_loop() || ! is_main_query() || post_password_required() ) { return $content; }
   $id = get_the_ID();
-  if ( ! str_contains( $content, 'ch-look-detail' ) && ! str_contains( $content, 'chidemoon-shop-the-look' ) ) {
-   $content .= self::render( $id );
+  {
+   // Some older Looks repeat the WordPress title at the start of their description.
+   $content = preg_replace_callback( '~^\s*<h1\b[^>]*>(.*?)</h1>\s*~is', static function ( array $match ) use ( $id ): string {
+    $title = html_entity_decode( wp_strip_all_tags( $match[1] ), ENT_QUOTES, 'UTF-8' );
+    return trim( $title ) === get_the_title( $id ) ? '' : $match[0];
+   }, $content, 1 ) ?? $content;
+   if ( ! str_contains( $content, 'ch-look-detail' ) && ! str_contains( $content, 'chidemoon-shop-the-look' ) ) {
+    $content = self::render( $id, '', true, $content );
+   } elseif ( ! preg_match( '~<h1\b~i', $content ) ) {
+    $content = self::page_heading( $id ) . $content;
+   }
   }
   $query = array(
    'post_type' => self::POST_TYPE, 'post_status' => 'publish',

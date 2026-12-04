@@ -81,9 +81,13 @@ final class Chidemoon_Core_Look_Pages {
   return '';
  }
  public static function menu(): string {
+  $all_icon = '<svg class="ch-look-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 16l5-5 4 4 3-3 4 4M15 8h1"/></svg>';
   $space_icon = '<svg class="ch-look-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v11H3Z"/><path d="M8 21v-8h8v8M3 10h18"/></svg>';
   $style_icon = '<svg class="ch-look-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 1-2.8h2A4 4 0 0 0 21 10c0-4-4-7-9-7Z"/><circle cx="7" cy="10" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/><circle cx="6.5" cy="14" r="1"/></svg>';
-  return '<nav class="ch-look-menu ch-look-menu--simple" aria-label="دسته‌بندی ایده‌های چیدمون"><a class="ch-look-menu-heading" href="' . esc_url( home_url( '/shop-the-look/room/' ) ) . '">' . $space_icon . '<span>فضا</span></a><a class="ch-look-menu-heading" href="' . esc_url( home_url( '/shop-the-look/styles/' ) ) . '">' . $style_icon . '<span>سبک</span></a></nav>';
+  return '<nav class="ch-look-menu ch-look-menu--simple" aria-label="دسته‌بندی ایده‌های چیدمون">'
+   . '<a class="ch-look-menu-heading ch-look-menu-index" href="' . esc_url( home_url( '/shop-the-look/' ) ) . '">' . $all_icon . '<span>همه ایده‌های چیدمون</span></a>'
+   . '<a class="ch-look-menu-heading" href="' . esc_url( home_url( '/shop-the-look/room/' ) ) . '">' . $space_icon . '<span>فضا</span></a>'
+   . '<a class="ch-look-menu-heading" href="' . esc_url( home_url( '/shop-the-look/styles/' ) ) . '">' . $style_icon . '<span>سبک</span></a></nav>';
   $html = '<nav class="ch-look-menu" aria-label="دسته‌بندی ایده‌های چیدمون">';
   foreach ( array( 'chidemoon_room' => array( 'فضاها', 'room' ), 'chidemoon_style' => array( 'سبک‌ها', 'styles' ) ) as $taxonomy => $group ) {
    if ( is_page( 'room' ) && 'chidemoon_style' === $taxonomy || is_page( 'styles' ) && 'chidemoon_room' === $taxonomy ) { continue; }

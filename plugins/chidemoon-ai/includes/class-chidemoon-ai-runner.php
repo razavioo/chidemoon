@@ -540,7 +540,6 @@ class Chidemoon_AI_Runner {
 		$product_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) ( $result['product_ids'] ?? array() ) ) ) ) );
 		$hotspots    = is_array( $result['hotspots_proposal'] ?? null ) ? array_values( $result['hotspots_proposal'] ) : Chidemoon_AI_Look::heuristic_hotspots( $product_ids );
 		$room        = sanitize_key( (string) ( $result['room'] ?? '' ) );
-		$caption = sanitize_text_field( (string) ( $result['excerpt'] ?? '' ) );
 		$title = sanitize_text_field( (string) ( $result['title'] ?? 'چیدمان خانه با جزئیات منتخب' ) );
 
 		$post_id = wp_insert_post(
@@ -551,7 +550,6 @@ class Chidemoon_AI_Runner {
 				'comment_status' => 'open',
 				'post_title'   => $title ?: 'چیدمان خانه با جزئیات منتخب',
 				'post_content' => '',
-				'post_excerpt' => $caption,
 			),
 			true
 		);

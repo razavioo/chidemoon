@@ -46,11 +46,14 @@ final class Chidemoon_Core_Public_Design {
 			return is_home() ? get_the_title( (int) get_option( 'page_for_posts' ) ) : $title;
 		} );
 		add_filter( 'elementor/widget/render_content', array( __CLASS__, 'featured_image' ), 10, 2 );
+		add_filter( 'elementor/widget/render_content', array( __CLASS__, 'product_card_media' ), 15, 2 );
 		add_filter( 'elementor/widget/render_content', array( __CLASS__, 'content_card_details' ), 20, 2 );
 		add_action( 'woocommerce_after_shop_loop_item_title', array( __CLASS__, 'loop_merchant' ), 11 );
 		add_filter( 'woocommerce_product_add_to_cart_text', array( __CLASS__, 'loop_offer_text' ), 110, 2 );
 		add_filter( 'woocommerce_loop_add_to_cart_args', array( __CLASS__, 'loop_offer_label' ), 110, 2 );
+		add_filter( 'wc_price_args', array( __CLASS__, 'public_toman_format' ), 100 );
 		add_filter( 'formatted_woocommerce_price', array( __CLASS__, 'public_price_digits' ), 100 );
+		add_filter( 'wc_price', array( __CLASS__, 'mark_long_toman_amount' ), 100, 3 );
 		add_filter( 'woocommerce_catalog_orderby', array( __CLASS__, 'catalog_orderby_labels' ) );
 		add_action( 'elementor/widgets/register', array( __CLASS__, 'widgets' ) );
 		add_action( 'elementor/dynamic_tags/register', array( __CLASS__, 'data_tags' ) );
@@ -177,6 +180,19 @@ final class Chidemoon_Core_Public_Design {
 		return $content;
 	}
 
+	public static function product_card_media( string $content, $widget ): string {
+		if ( 'image' !== $widget->get_name() || 'product' !== get_post_type( get_the_ID() ) ) {
+			return $content;
+		}
+		$classes = preg_split( '/\s+/', (string) $widget->get_settings_for_display( '_css_classes' ) );
+		if ( ! in_array( 'ch-native-card-media', $classes, true ) ) {
+			return $content;
+		}
+
+		// The product title supplies the card link. Avoid a second focus stop on its photo.
+		return preg_replace( '~<a\b[^>]*>(.*?)</a>~is', '$1', $content, 1 ) ?? $content;
+	}
+
 	public static function related_posts_query( WP_Query $query ): void {
 		$post_id = (int) get_queried_object_id();
 		if ( ! $post_id || 'post' !== get_post_type( $post_id ) ) {
@@ -222,6 +238,27 @@ final class Chidemoon_Core_Public_Design {
 			$args['attributes']['aria-label'] = sprintf( Chidemoon_Core_Affiliate::is_publicly_eligible( $product ) ? 'دیدن پیشنهاد فروشنده برای %s' : 'دیدن جزئیات محصول %s', $product->get_name() );
 		}
 		return $args;
+	}
+
+	public static function public_toman_format( array $args ): array {
+		if ( is_admin() || ! is_rtl() || 'IRT' !== ( ( $args['currency'] ?? '' ) ?: get_woocommerce_currency() ) ) {
+			return $args;
+		}
+		$args['thousand_separator'] = '٬';
+		$args['decimal_separator'] = '٫';
+		$args['price_format'] = '%2$s&nbsp;%1$s';
+		return $args;
+	}
+
+	public static function mark_long_toman_amount( string $html, string $price, array $args ): string {
+		if ( '٬' !== ( $args['thousand_separator'] ?? '' ) || preg_match_all( '/\p{Nd}/u', $price ) < 11 ) {
+			return $html;
+		}
+		$tags = new WP_HTML_Tag_Processor( $html );
+		if ( $tags->next_tag( array( 'class_name' => 'woocommerce-Price-amount' ) ) ) {
+			$tags->add_class( 'ch-price-amount-long' );
+		}
+		return $tags->get_updated_html();
 	}
 
 	public static function public_price_digits( string $price ): string {
@@ -395,6 +432,7 @@ final class Chidemoon_Core_Public_Design {
 	}
 
 	public static function fonts( array $fonts ): array {
+		$fonts['Peyda'] = \Elementor\Fonts::LOCAL;
 		$fonts['YekanBakh'] = \Elementor\Fonts::LOCAL;
 		$fonts['Vazirmatn'] = \Elementor\Fonts::LOCAL;
 		$fonts['Estedad'] = \Elementor\Fonts::LOCAL;
@@ -456,6 +494,10 @@ final class Chidemoon_Core_Public_Design {
 			file_exists( $script ) ? (string) filemtime( $script ) : CHIDEMOON_CORE_VERSION,
 			true
 		);
-		wp_add_inline_script( 'chidemoon-public-design', 'window.chidemoonPublicDesign = ' . wp_json_encode( array( 'searchQuery' => is_search() ? get_search_query( false ) : '' ) ) . ';', 'before' );
+		$settings = array(
+			'searchQuery'     => is_search() ? get_search_query( false ) : '',
+			'compareIconPath' => Chidemoon_Core_Compare::ICON_PATH,
+		);
+		wp_add_inline_script( 'chidemoon-public-design', 'window.chidemoonPublicDesign = ' . wp_json_encode( $settings ) . ';', 'before' );
 	}
 }

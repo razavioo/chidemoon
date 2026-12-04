@@ -428,7 +428,7 @@
 				['دسته‌بندی', '/categories/', 'M5.5 4h3A1.5 1.5 0 0 1 10 5.5v3A1.5 1.5 0 0 1 8.5 10h-3A1.5 1.5 0 0 1 4 8.5v-3A1.5 1.5 0 0 1 5.5 4zM15.5 4h3A1.5 1.5 0 0 1 20 5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 14 8.5v-3A1.5 1.5 0 0 1 15.5 4zM5.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3A1.5 1.5 0 0 1 5.5 14zM15.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5z', '.ch-category-tree'],
 				['محصولات', '/shop/', 'M4 8h16l1 12H3L4 8zM8 9V7a4 4 0 0 1 8 0v2'],
 				['ایده‌ها', '/shop-the-look/', 'M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 16l5-5 4 4 3-3 4 4M15 8h1'],
-				['مقایسه', '/product-comparison/', 'M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4']
+				['مقایسه', '/product-comparison/', window.chidemoonPublicDesign?.compareIconPath ?? '']
 			];
 			let drawerTrigger;
 			for (const [label, path, icon, selector] of entries) {
@@ -450,7 +450,8 @@
 				if (location.pathname === path) control.setAttribute('aria-current', 'page');
 				const symbol = document.createElement('span');
 				symbol.setAttribute('aria-hidden', 'true');
-				symbol.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg>`;
+				symbol.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path/></svg>';
+				symbol.querySelector('path').setAttribute('d', icon);
 				control.append(symbol, label);
 				bottomNav.append(control);
 			}
@@ -460,6 +461,7 @@
 			const lookTools = document.querySelector('.ch-look-browse > .ch-look-tools');
 			if (lookMenu && lookTools && location.pathname.replace(/\/$/, '') === '/shop-the-look') {
 				const shortcuts = lookMenu.cloneNode(true);
+				shortcuts.querySelector('.ch-look-menu-index')?.remove();
 				shortcuts.className = 'ch-mobile-look-shortcuts';
 				lookTools.prepend(shortcuts);
 			}
@@ -694,6 +696,57 @@
 		});
 	}
 
+	function enhanceLookDescriptions() {
+		document.querySelectorAll('.ch-look-description').forEach(description => {
+			const copy = description.querySelector('.ch-look-description-copy');
+			const button = description.querySelector('.ch-look-description-toggle');
+			if (!copy || !button) return;
+			const text = copy.innerText.trim().replace(/\n(?:[ \t]*\n)+/g, '\n');
+			if (!text) return;
+
+			const characters = Array.from(text);
+			const preview = document.createElement('p');
+			preview.className = 'ch-look-description-preview';
+			copy.before(preview);
+			let expanded = false;
+			const fits = () => preview.scrollHeight <= preview.clientHeight + 1;
+			const update = () => {
+				preview.hidden = false;
+				preview.textContent = text;
+				const hasMore = !fits();
+				if (hasMore && !expanded) {
+					let min = 0;
+					let max = characters.length;
+					const excerpt = length => characters.slice(0, length).join('').trimEnd().replace(/[.،؛…]+$/u, '') + '…';
+					while (min < max) {
+						const middle = Math.ceil((min + max) / 2);
+						preview.textContent = excerpt(middle);
+						if (fits()) min = middle;
+						else max = middle - 1;
+					}
+					preview.textContent = excerpt(min);
+				}
+				preview.hidden = expanded || !hasMore;
+				copy.hidden = !preview.hidden;
+				button.hidden = !hasMore;
+				button.setAttribute('aria-expanded', String(expanded));
+				button.textContent = expanded ? 'نمایش کمتر' : 'نمایش بیشتر';
+			};
+			button.addEventListener('click', () => {
+				expanded = !expanded;
+				update();
+			});
+			update();
+			let width = description.clientWidth;
+			new ResizeObserver(() => {
+				if (description.clientWidth === width) return;
+				width = description.clientWidth;
+				update();
+			}).observe(description);
+			document.fonts.ready.then(update);
+		});
+	}
+
 	function onReady() {
 		enhanceHorizontalRows();
 		document.querySelectorAll('.ch-idea-group-tabs').forEach(root => {
@@ -713,6 +766,7 @@
 		});
 		enhanceHomeLookTabs();
 		enhanceStorefront();
+		enhanceLookDescriptions();
 		document.querySelectorAll('button.ch-home-about-more').forEach(button => {
 			const text = document.getElementById(button.getAttribute('aria-controls'));
 			if (!text) return;
@@ -752,7 +806,7 @@
 			if (!next) return;
 			const catalog = Boolean(widget.closest('.ch-catalog-results'));
 			pagination.classList.add('ch-listing-pagination');
-			const products = catalog || grid.matches('ul.products') || Boolean(grid.querySelector('.ch-native-card--product'));
+			const products = !catalog && (grid.matches('ul.products') || Boolean(grid.querySelector('.ch-native-card--product')));
 			const completeRows = () => {
 				if (!products) return;
 				const cards = [...grid.children].filter(card => card.matches('.e-loop-item, li.product'));
@@ -766,19 +820,32 @@
 				else if (pagination.hidden) completeRows();
 			});
 			if (products) resize.observe(grid);
-			const label = catalog ? 'نمایش بیشتر' : 'نمایش موارد بیشتر';
+			const label = 'نمایش موارد بیشتر';
 			const fetchPage = async url => {
 				const response = await fetch(url, { signal: AbortSignal.timeout(12000), credentials: 'same-origin' });
 				if (!response.ok) throw new Error('pagination');
 				return new DOMParser().parseFromString(await response.text(), 'text/html');
 			};
 			const seen = new Set();
-			const status = document.createElement('button'); status.type = 'button'; status.className = 'ch-scroll-status'; status.textContent = label;
-			status.setAttribute('aria-live', 'polite'); pagination.after(status);
+			const status = document.createElement(catalog ? 'p' : 'button');
+			status.className = catalog ? 'ch-catalog-load-status' : 'ch-scroll-status';
+			status.setAttribute('aria-live', 'polite');
+			if (catalog) {
+				status.setAttribute('role', 'status');
+				pagination.hidden = true;
+			} else {
+				status.type = 'button';
+				status.textContent = label;
+			}
+			pagination.after(status);
 			const load = async () => {
 				if (!widget.isConnected) { observer.disconnect(); return; }
 				if (busy || !next || seen.has(next)) return;
-				busy = true; status.disabled = true; status.textContent = 'در حال بارگذاری…'; grid.setAttribute('aria-busy', 'true');
+				if (catalog) observer.unobserve(status);
+				busy = true;
+				if (!catalog) status.disabled = true;
+				status.textContent = 'در حال بارگذاری…';
+				grid.setAttribute('aria-busy', 'true');
 				const clearSkeleton = catalog ? showProductSkeleton(widget, true) : () => {};
 				try {
 					const url = next;
@@ -794,18 +861,30 @@
 					if (seen.has(next)) next = undefined;
 					if (remotePagination) pagination.replaceChildren(...remotePagination.children);
 					completeRows();
-					if (next) status.textContent = label;
-					else { observer.disconnect(); status.remove(); }
+					if (next) {
+						status.textContent = catalog ? '' : label;
+						if (catalog) observer.observe(status);
+					} else {
+						observer.disconnect(); status.remove();
+					}
 					window.elementorFrontend?.elementsHandler?.runReadyTrigger?.(window.jQuery?.(grid));
-				} catch { observer.disconnect(); pagination.hidden = false; grid.querySelectorAll('.ch-pending-product-row').forEach(card => card.classList.remove('ch-pending-product-row')); status.textContent = 'بارگذاری انجام نشد؛ تلاش دوباره'; }
-				finally { clearSkeleton(); busy = false; status.disabled = false; grid.removeAttribute('aria-busy'); }
+				} catch {
+					observer.disconnect();
+					pagination.hidden = false;
+					grid.querySelectorAll('.ch-pending-product-row').forEach(card => card.classList.remove('ch-pending-product-row'));
+					status.textContent = catalog ? 'بارگذاری خودکار انجام نشد. از صفحه‌بندی استفاده کنید.' : 'بارگذاری انجام نشد؛ تلاش دوباره';
+				} finally {
+					clearSkeleton(); busy = false;
+					if (!catalog) status.disabled = false;
+					grid.removeAttribute('aria-busy');
+				}
 			};
-			status.addEventListener('click', load);
+			if (!catalog) status.addEventListener('click', load);
 			const observer = new IntersectionObserver(entries => {
 				if (!entries.some(entry => entry.isIntersecting)) return;
 				load();
-			}, { rootMargin: catalog ? '1200px' : '350px' });
-			if (!catalog) observer.observe(status);
+			}, { rootMargin: '350px' });
+			observer.observe(status);
 		});
 	}
 
@@ -910,21 +989,6 @@
 				window.addEventListener('scroll', sync, { passive: true }); sync();
 			}
 		}
-		document.querySelectorAll(':is(.ch-header-search, .ch-page-search) .e-search-input-wrapper').forEach(wrapper => {
-			const input = wrapper.querySelector('.e-search-input');
-			if (!input || wrapper.querySelector('.ch-search-clear')) return;
-			const clear = document.createElement('button');
-			clear.type = 'button';
-			clear.className = 'ch-search-clear';
-			clear.textContent = 'حذف';
-			clear.setAttribute('aria-label', 'حذف عبارت جستجو');
-			clear.addEventListener('click', () => {
-				input.value = '';
-				input.dispatchEvent(new Event('input', { bubbles: true }));
-				input.focus();
-			});
-			wrapper.append(clear);
-		});
 		const searchIcon = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>';
 		document.querySelectorAll('.ch-header-search .e-search-submit').forEach(button => { button.innerHTML = searchIcon; button.setAttribute('aria-label', 'جستجو در چیدمون'); });
 		const product = document.querySelector('.ch-product-single');

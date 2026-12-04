@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class Chidemoon_Core_Compare {
+	public const ICON_PATH = 'M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4';
 	public const MAX_PRODUCTS = 4;
 	private const QUERY_VAR = 'products';
 	private const SEARCH_LIMIT = 12;
@@ -366,13 +367,18 @@ final class Chidemoon_Core_Compare {
 			'selected_label' => __( 'انتخاب شده', 'chidemoon-core' ),
 		);
 		return sprintf(
-			'<button type="button" class="chidemoon-compare-control" data-compare-product="%1$d" data-compare-name="%2$s" data-compare-image="%4$s" data-compare-label="%5$s" data-compare-selected-label="%6$s" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M12 4l3 3-3 3M20 17H9M12 14l-3 3 3 3"/></svg><span>%3$s</span></button>',
+			'<button type="button" class="chidemoon-compare-control" data-compare-product="%1$d" data-compare-name="%2$s" data-compare-image="%4$s" data-compare-label="%5$s" data-compare-selected-label="%6$s" aria-pressed="false">'
+			. '<svg viewBox="0 0 24 24" aria-hidden="true">'
+			. '<g class="ch-compare-idle"><rect x="3" y="5" width="7" height="14" rx="1.5"/><rect x="14" y="5" width="7" height="14" rx="1.5"/><path d="M5.5 9.5h2m-2 4h2m9-4h2m-2 4h2"/></g>'
+			. '<path class="ch-compare-check" d="m5 12 4 4L19 6" hidden="hidden"/>'
+			. '</svg><span>%3$s</span></button>',
 			$product->get_id(),
 			esc_attr( $product->get_name() ),
 			esc_html( $labels['label'] ),
 			esc_attr( (string) wp_get_attachment_image_url( $product->get_image_id(), 'woocommerce_gallery_thumbnail' ) ),
 			esc_attr( $labels['label'] ),
-			esc_attr( $labels['selected_label'] )
+			esc_attr( $labels['selected_label'] ),
+			esc_attr( self::ICON_PATH )
 		);
 	}
 
