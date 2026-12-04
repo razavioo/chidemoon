@@ -15,8 +15,8 @@ if ( ! defined( 'ABSPATH' ) || PHP_SAPI === 'cli' || getenv( 'CHIDEMOON_PAGE_CAC
 		|| ( $_SERVER['QUERY_STRING'] ?? '' ) !== ''
 		|| ! empty( $_COOKIE )
 		|| ! empty( $_SERVER['HTTP_COOKIE'] )
-		|| isset( $_SERVER['HTTP_AUTHORIZATION'] )
-		|| isset( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] )
+		|| ( $_SERVER['HTTP_AUTHORIZATION'] ?? '' ) !== ''
+		|| ( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '' ) !== ''
 		|| isset( $_SERVER['PHP_AUTH_USER'] )
 		|| ( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE )
 	) {

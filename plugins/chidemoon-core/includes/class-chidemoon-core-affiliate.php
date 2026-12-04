@@ -17,6 +17,7 @@ final class Chidemoon_Core_Affiliate {
 	public const META_SOURCE_KEY     = '_chidemoon_source_key';
 
 	private const REDIRECT_QUERY_VAR = 'chidemoon_affiliate_product';
+	private const BASALAM_PUBLIC_LINK = 'https://a.bslm.ir/api/v1/tracking/click/g/1301c85b4df57144597418b50a36765a';
 
 	public static function register(): void {
 		add_filter( 'woocommerce_get_price_html', array( __CLASS__, 'price_source' ), 200, 2 );
@@ -384,10 +385,17 @@ final class Chidemoon_Core_Affiliate {
 	}
 
 	public static function tracking_url( int $product_id ): string {
-		$destination = self::get_affiliate_url_by_id( $product_id );
+		$product = wc_get_product( $product_id );
+		$destination = $product instanceof WC_Product ? self::get_affiliate_url( $product ) : '';
 		if ( '' === $destination ) {
 			return '';
 		}
+
+		$basalam_link = self::basalam_tracking_url( $product, $destination );
+		if ( $basalam_link !== $destination ) {
+			return $basalam_link;
+		}
+
 		return add_query_arg(
 			array(
 				'utm_source'   => 'chidemoon',
@@ -397,6 +405,25 @@ final class Chidemoon_Core_Affiliate {
 			$destination
 		);
 	}
+
+	private static function basalam_tracking_url( WC_Product $product, string $destination ): string {
+		$parts = wp_parse_url( $destination );
+		$host  = strtolower( $parts['host'] ?? '' );
+		if ( ! in_array( $host, array( 'basalam.com', 'www.basalam.com' ), true ) || isset( $parts['user'] ) ) {
+			return $destination;
+		}
+
+		$source_keys = (array) $product->get_meta( '_chidemoon_source_aliases', true );
+		$source_keys[] = $product->get_meta( self::META_SOURCE_KEY, true );
+		foreach ( $source_keys as $source_key ) {
+			if ( is_string( $source_key ) && str_starts_with( $source_key, 'kalahamoon:' ) ) {
+				return self::BASALAM_PUBLIC_LINK . '?b64=' . rawurlencode( base64_encode( $destination ) );
+			}
+		}
+
+		return $destination;
+	}
+
 	/** Marketplace identity comes from exact destination hosts, never seller names. */
 	public static function marketplace( WC_Product $product ): string {
 		foreach ( array( self::META_AFFILIATE_URL, '_product_url', self::META_SOURCE_URL ) as $key ) {
@@ -487,7 +514,7 @@ final class Chidemoon_Core_Affiliate {
 		// External merchant destination validated by is_allowed_affiliate_url()
 		// inside get_affiliate_url(). wp_safe_redirect() would reject every
 		// off-site merchant host, so wp_redirect() is intentional here.
-		wp_redirect( $url, 302, 'Chidemoon Core' );
+		wp_redirect( self::basalam_tracking_url( $product, $url ), 302, 'Chidemoon Core' );
 		exit;
 	}
 

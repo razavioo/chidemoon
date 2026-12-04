@@ -572,7 +572,7 @@
 	function enhanceSceneHotspots() {
 		document.querySelectorAll('.ch-scene-canvas:not([data-ready])').forEach((canvas) => {
 			canvas.dataset.ready = 'true';
-			let active, timer;
+			let active, closeTimer;
 			const panelFor = button => canvas.querySelector('#' + CSS.escape(button.getAttribute('aria-controls')));
 			// Source percentages refer to the full image, not the cropped frame.
 			if (canvas.closest('.ch-home-look-card')) {
@@ -597,7 +597,7 @@
 				mapPoints();
 			}
 			const close = () => {
-				clearTimeout(timer);
+				clearTimeout(closeTimer);
 				canvas.querySelectorAll('.ch-scene-popover').forEach(p => { p.hidden = true; });
 				canvas.querySelectorAll('.ch-scene-point').forEach(b => b.setAttribute('aria-expanded', 'false'));
 				active = null;
@@ -626,12 +626,20 @@
 				button.setAttribute('aria-expanded', 'true'); position();
 			};
 			canvas.querySelectorAll('.ch-scene-point').forEach(button => {
-				button.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open(button); });
+				button.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') open(button); });
+				button.addEventListener('pointerleave', event => {
+					if (event.pointerType === 'mouse' && active === button) closeTimer = setTimeout(close, 240);
+				});
+				const panel = panelFor(button);
+				panel?.addEventListener('pointerenter', event => {
+					if (event.pointerType === 'mouse' && active === button) clearTimeout(closeTimer);
+				});
+				panel?.addEventListener('pointerleave', event => {
+					if (event.pointerType === 'mouse' && active === button) close();
+				});
 				button.addEventListener('focus', () => open(button));
 				button.addEventListener('click', () => open(button));
 			});
-			canvas.addEventListener('pointerover', () => clearTimeout(timer));
-			canvas.addEventListener('pointerleave', () => { timer = setTimeout(close, 160); });
 			canvas.addEventListener('focusout', e => { if (!canvas.contains(e.relatedTarget)) close(); });
 			canvas.addEventListener('keydown', e => {
 				if (e.key === 'Escape') { const button = active; close(); if (button) { button.focus(); close(); } }

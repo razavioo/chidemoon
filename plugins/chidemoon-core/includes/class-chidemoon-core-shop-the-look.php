@@ -199,8 +199,11 @@ final class Chidemoon_Core_Shop_The_Look {
 						<?php endif; ?>
 						<div class="chidemoon-shop-the-look__tooltip-body">
 							<h3><a class="ch-hotspot-product-title" href="<?php echo esc_url( Chidemoon_Core_Affiliate::tracking_url( $product_id ) ); ?>" target="_blank" rel="nofollow sponsored noopener"><?php echo esc_html( $product['title'] ); ?></a></h3>
-							<div class="chidemoon-shop-the-look__price"><?php echo wp_kses_post( $product['price'] ); ?></div>
-							<?php echo Chidemoon_Core_Affiliate::render_affiliate_cta( array( 'product_id' => $product_id ) ); ?>
+							<?php if ( Chidemoon_Core_Affiliate::is_offer_available( $product['product'] ) ) : ?>
+								<a class="ch-scene-cta" href="<?php echo esc_url( Chidemoon_Core_Affiliate::tracking_url( $product_id ) ); ?>" target="_blank" rel="nofollow sponsored noopener"><?php echo trim( $product['price'] ) !== '' ? wp_kses_post( $product['price'] ) : esc_html( 'مشاهده محصول' ); ?></a>
+							<?php else : ?>
+								<div class="chidemoon-shop-the-look__price"><?php echo esc_html( 'ناموجود' ); ?></div>
+							<?php endif; ?>
 							<?php echo Chidemoon_Core_Compare::control( $product['product'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						</div>
 					</div>

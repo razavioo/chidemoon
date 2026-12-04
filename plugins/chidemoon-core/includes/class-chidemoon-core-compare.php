@@ -11,6 +11,7 @@ final class Chidemoon_Core_Compare {
 	public const ICON_PATH = 'M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4';
 	public const MAX_PRODUCTS = 4;
 	private const QUERY_VAR = 'products';
+	private const FEATURED_OPTION = 'chidemoon_featured_comparison_products';
 	private const SEARCH_LIMIT = 12;
 	private const CATALOGUE_LIMIT = 24;
 
@@ -30,30 +31,60 @@ final class Chidemoon_Core_Compare {
 		add_action( 'woocommerce_product_options_general_product_data', array( __CLASS__, 'experience_editor' ) );
 		add_action( 'woocommerce_admin_process_product_object', array( __CLASS__, 'save_experience' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'register_admin_menu' ), 20 );
+		add_action( 'admin_post_chidemoon_save_featured_comparison', array( __CLASS__, 'save_featured_comparison' ) );
 		add_action( 'init', array( __CLASS__, 'register_elementor_compare_support' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'redirect_legacy_comparison' ) );
 	}
 
-	/** A curated, use-case comparison; never presented as a hands-on test. */
+	private static function featured_ids(): array {
+		return (array) get_option( self::FEATURED_OPTION, array( 451, 455 ) );
+	}
+
+	public static function save_featured_comparison(): void {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You are not allowed to manage comparisons.', 'chidemoon-core' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'chidemoon_save_featured_comparison' );
+		$first = $_POST['featured_first'] ?? '';
+		$second = $_POST['featured_second'] ?? '';
+		$ids = is_string( $first ) && ctype_digit( $first ) && is_string( $second ) && ctype_digit( $second )
+			? self::product_ids( array( $first, $second ) )
+			: array();
+		if ( count( $ids ) !== 2 || count( self::selected_products( $ids ) ) !== 2 ) {
+			wp_safe_redirect( admin_url( 'admin.php?page=chidemoon-compare&featured=invalid' ) );
+			exit;
+		}
+		update_option( self::FEATURED_OPTION, $ids );
+		wp_safe_redirect( admin_url( 'admin.php?page=chidemoon-compare&featured=saved' ) );
+		exit;
+	}
+
+	/** A curated, use-case comparison drawn from the products selected in WordPress. */
 	public static function home_comparison(): string {
+		if ( ! function_exists( 'wc_get_product' ) ) {
+			return '';
+		}
+		$products = self::selected_products( self::featured_ids() );
+		if ( count( $products ) !== 2 ) {
+			return '';
+		}
 		self::enqueue_assets();
-		$products = array_map( 'wc_get_product', array( 451, 455 ) );
-		foreach ( $products as $product ) {
-			if ( ! $product || ! Chidemoon_Core_Affiliate::is_publicly_eligible( $product ) ) { return ''; }
-		}
-		$rows = array();
-		$usage = array_map( array(__CLASS__, 'experience_values'), $products );
-		foreach ( self::experience_fields() as $key=>$label ) { $rows[] = array($label, $usage[0][$key]??'', $usage[1][$key]??''); }
-		$html = '<div data-home-editorial-comparison><p class="ch-home-comparison-intro">کدوم محصول برای شما مناسبه؟ جزئی‌ترین مقایسه رو اینجا میبینی</p><p class="chidemoon-comparison-scroll-hint">برای دیدن هر دو محصول، جدول را به چپ و راست بکش.</p><div class="chidemoon-comparison-table-wrap" tabindex="0" role="region" aria-label="مقایسه کاربردی دو چراغ مطالعه"><table class="chidemoon-comparison-table" data-product-count="2"><caption class="chidemoon-sr-only">مقایسه کاربردی دو چراغ مطالعه</caption><thead><tr><th scope="col">در استفاده روزمره</th>';
-		foreach ( $products as $product ) {
-			$html .= '<th scope="col"><button type="button" class="chidemoon-comparison-table__remove" data-home-comparison-remove data-home-product="'.(int)$product->get_id().'" aria-label="'.esc_attr('حذف '.$product->get_name().' از مقایسه').'">'.self::remove_icon().'</button><a href="' . esc_url( get_permalink( $product->get_id() ) ) . '">' . $product->get_image( 'woocommerce_thumbnail' ) . '<span>' . esc_html( $product->get_name() ) . '</span></a></th>';
-		}
-		$html .= '</tr></thead><tbody>';
-		foreach ( $rows as $row ) { $html .= '<tr><th scope="row">' . esc_html( $row[0] ) . '</th><td>' . esc_html( $row[1] ) . '</td><td>' . esc_html( $row[2] ) . '</td></tr>'; }
-		$html .= '<tr><th scope="row"><span class="chidemoon-sr-only">مشاهده محصول</span></th>';
-		foreach ( $products as $product ) { $html .= '<td>' . ( Chidemoon_Core_Affiliate::is_offer_available( $product ) ? Chidemoon_Core_Affiliate::render_affiliate_cta( array( 'product_id' => $product->get_id() ) ) : '<span>خرید در دسترس نیست</span>' ) . '</td>'; }
-		$search = str_replace('ch-compare-search','ch-home-compare-search',self::render_picker_shortcode());
-		return $html . '</tr></tbody></table></div><div data-home-comparison-search hidden>'.$search.'</div><button type="button" class="ch-home-comparison-reset" data-home-comparison-reset hidden>بازگرداندن محصولات مقایسه</button><p class="ch-home-comparison-note">جدول مقایسه برا اساس مشخصات ثبت شده فروشندگان است. در صورت مشاهده هرگونه اشکال لطفا اطلاع دهید.</p><p data-home-comparison-feedback class="chidemoon-sr-only" aria-live="polite"></p></div>';
+		ob_start();
+		?>
+		<section class="ch-compare-preview" dir="rtl" aria-label="مقایسه محصولات">
+			<h2>مقایسه محصولات</h2>
+			<div class="ch-compare-preview__pair">
+				<?php foreach ( $products as $product ) : ?>
+					<div class="ch-compare-preview__product">
+						<div class="ch-compare-preview__image"><?php echo $product->get_image( 'woocommerce_thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ); ?></div>
+						<strong dir="auto"><?php echo esc_html( $product->get_name() ); ?></strong>
+					</div>
+				<?php endforeach; ?>
+			</div>
+			<a class="ch-compare-preview__cta" href="<?php echo esc_url( self::comparison_url( self::featured_ids() ) . '#chidemoon-comparison-table' ); ?>">مشاهده مقایسه <span aria-hidden="true">←</span></a>
+		</section>
+		<?php
+		return (string) ob_get_clean();
 	}
 
 	private static function remove_icon(): string {
@@ -186,7 +217,8 @@ final class Chidemoon_Core_Compare {
 			'args'=>array('ids'=>array('type'=>'string','maxLength'=>64,'sanitize_callback'=>'sanitize_text_field')),
 			'callback'=>static function(WP_REST_Request $request){
 				$throttled=self::throttle_public_search();if(is_wp_error($throttled))return $throttled;
-				$html=self::render_comparison_table(self::selected_products((string)$request->get_param('ids')));
+				$products = self::selected_products( (string) $request->get_param( 'ids' ) );
+				$html = self::render_comparison_table( $products );
 				if(class_exists('Chidemoon_Core_Responsive_Images'))$html=Chidemoon_Core_Responsive_Images::rewrite($html,get_option('chidemoon_responsive_images_v1',array()));
 				return rest_ensure_response(array('html'=>$html));
 			}
@@ -578,6 +610,36 @@ final class Chidemoon_Core_Compare {
 				<a href="<?php echo esc_url( $compare_url ); ?>" target="_blank"><?php echo esc_html( $compare_url ); ?></a>
 				— <code>[chidemoon_compare_table]</code> <?php esc_html_e( 'یا بلوک مقایسه را در آن صفحه قرار دهید.', 'chidemoon-core' ); ?>
 			</p>
+			<?php if ( current_user_can( 'manage_woocommerce' ) ) : ?>
+				<h2>مقایسهٔ ویژهٔ صفحهٔ اصلی</h2>
+				<?php if ( 'saved' === ( $_GET['featured'] ?? '' ) ) : ?>
+					<div class="notice notice-success inline"><p>محصولات مقایسه ذخیره شدند.</p></div>
+				<?php elseif ( 'invalid' === ( $_GET['featured'] ?? '' ) ) : ?>
+					<div class="notice notice-error inline"><p>دو محصول متفاوت و قابل مقایسه انتخاب کنید.</p></div>
+				<?php endif; ?>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="chidemoon_save_featured_comparison">
+					<?php wp_nonce_field( 'chidemoon_save_featured_comparison' ); ?>
+					<?php $featured = self::featured_ids(); ?>
+					<p class="description">محصولات اخیر را از پیشنهادها انتخاب کنید یا شناسهٔ هر محصول قابل مقایسه را وارد کنید. متن ویژگی‌ها در بخش «مقایسه کاربردی چیدمون» در ویرایش محصول قابل تغییر است.</p>
+					<?php foreach ( array( 'first' => 'محصول سمت راست', 'second' => 'محصول سمت چپ' ) as $index => $label ) : ?>
+						<?php $id = $featured[ 'first' === $index ? 0 : 1 ] ?? 0; ?>
+						<?php $product = $id ? wc_get_product( $id ) : null; ?>
+						<p>
+							<label for="featured_<?php echo esc_attr( $index ); ?>"><?php echo esc_html( $label ); ?></label>
+							<input type="text" inputmode="numeric" pattern="[0-9]+" size="8" list="featured-products" id="featured_<?php echo esc_attr( $index ); ?>" name="featured_<?php echo esc_attr( $index ); ?>" value="<?php echo esc_attr( $id ); ?>" required>
+							<?php if ( $product ) : ?><a href="<?php echo esc_url( get_edit_post_link( $id ) ); ?>"><?php echo esc_html( $product->get_name() ); ?></a><?php endif; ?>
+						</p>
+					<?php endforeach; ?>
+					<datalist id="featured-products">
+						<?php foreach ( $catalogue as $product ) : ?>
+							<option value="<?php echo esc_attr( $product->get_id() ); ?>"><?php echo esc_html( $product->get_name() ); ?></option>
+						<?php endforeach; ?>
+					</datalist>
+					<?php submit_button( 'ذخیره محصولات مقایسه' ); ?>
+				</form>
+			<?php endif; ?>
+
 			<h2><?php esc_html_e( 'محصولات قابل مقایسه (حداکثر ۲۴ مورد اخیر)', 'chidemoon-core' ); ?></h2>
 			<?php if ( empty( $catalogue ) ) : ?>
 				<p><em><?php esc_html_e( 'هنوز محصول قابل‌مقایسه‌ای وجود ندارد. محصول را منتشر، بررسی‌شده و دارای آدرس مقصد معتبر کنید.', 'chidemoon-core' ); ?></em></p>
@@ -687,7 +749,7 @@ final class Chidemoon_Core_Compare {
 		?>
 		<div id="chidemoon-comparison-table" class="chidemoon-comparison-table-section">
 			<div class="chidemoon-comparison-toolbar">
-				<div><span class="chidemoon-comparison-eyebrow">کنار هم، انتخاب روشن‌تر</span><h2>مقایسه در یک نگاه</h2><p>قیمت، جزئیات و تفاوت‌های <?php echo esc_html( number_format_i18n( count( $products ) ) ); ?> محصول</p></div>
+				<h2>مقایسه محصولات</h2>
 				<div class="chidemoon-comparison-toolbar__actions" data-comparison-tools hidden><button type="button" data-comparison-share>کپی لینک مقایسه</button></div>
 			</div>
 			<p class="chidemoon-comparison-scroll-hint">برای دیدن همه محصولات، جدول را به چپ و راست بکشید.</p>

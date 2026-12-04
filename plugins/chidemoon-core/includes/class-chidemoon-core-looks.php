@@ -320,8 +320,9 @@ final class Chidemoon_Core_Looks {
   foreach ( $points as $point ) {
    $product = wc_get_product( (int) ( $point['product_id'] ?? 0 ) );
    if ( ! $product || ! Chidemoon_Core_Affiliate::is_publicly_eligible( $product ) || '1' === (string) $product->get_meta( '_chidemoon_source_withdrawn', true ) || ! isset( $point['x'], $point['y'] ) ) { continue; }
+   $price = Chidemoon_Core_Affiliate::hotspot_price( $product );
    $offer = Chidemoon_Core_Affiliate::is_offer_available( $product )
-    ? '<div class="ch-scene-price">' . Chidemoon_Core_Affiliate::hotspot_price( $product ) . '</div><a class="ch-scene-cta" href="' . esc_url( Chidemoon_Core_Affiliate::tracking_url( $product->get_id() ) ) . '" target="_blank" rel="nofollow sponsored noopener">' . esc_html( Chidemoon_Core_Affiliate::purchase_label( $product ) ) . '</a>'
+    ? '<a class="ch-scene-cta" href="' . esc_url( Chidemoon_Core_Affiliate::tracking_url( $product->get_id() ) ) . '" target="_blank" rel="nofollow sponsored noopener">' . ( trim( $price ) !== '' ? $price : esc_html( 'مشاهده محصول' ) ) . '</a>'
     : '<div class="ch-scene-price">' . esc_html( 'ناموجود' ) . '</div>';
    $key = wp_unique_id( 'ch-scene-product-' );
    $title = '<a class="ch-hotspot-product-title" href="' . esc_url( Chidemoon_Core_Affiliate::tracking_url( $product->get_id() ) ) . '" target="_blank" rel="nofollow sponsored noopener">' . esc_html( $product->get_name() ) . '</a>';

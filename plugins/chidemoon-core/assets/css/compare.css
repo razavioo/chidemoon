@@ -453,3 +453,104 @@ body .chidemoon-comparison-table > tbody > tr.is-different > th { border-inline-
  }
  .chidemoon-comparison-table .chidemoon-button { white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* The homepage teaser follows the preceding Elementor section's content edge. */
+body.home .elementor .ch-main > .ch-section.e-con:has(+ .ch-home-comparison-section .ch-compare-preview) {
+	padding-block-end: 0;
+}
+body.home .elementor .ch-main > .ch-section.e-con:has(+ .ch-home-comparison-section .ch-compare-preview) > .e-con-inner {
+	padding-block-end: 0;
+}
+body.home .elementor .ch-main > .ch-home-comparison-section.e-con,
+body.home .elementor .ch-main > .ch-home-comparison-section.e-con > .e-con-inner {
+	padding-block-start: 0;
+}
+.ch-home-comparison-section > :is(.ch-home-section-header, .elementor-widget-text-editor),
+.ch-home-comparison-section > .e-con-inner > :is(.ch-home-section-header, .elementor-widget-text-editor) {
+	display: none;
+}
+.ch-compare-preview {
+	--compare-forest: var(--chidemoon-forest, #123f34);
+	display: grid;
+	gap: 12px;
+	margin-block-start: 8px;
+	padding: clamp(12px, 2vw, 24px);
+	border: 1px solid var(--chidemoon-line, #ccd6d0);
+	border-radius: 16px;
+	background: #f6f7f2;
+	color: var(--compare-forest);
+}
+body .ch-compare-preview h2 { margin: 0; color: inherit; font-size: clamp(19px, 2vw, 26px); line-height: 1.4; }
+.ch-compare-preview__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ch-compare-preview__product {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-inline-size: 0;
+	padding: 6px;
+	border: 1px solid var(--chidemoon-line, #ccd6d0);
+	border-radius: 16px;
+	background: #fff;
+}
+.ch-compare-preview__product strong { padding-inline-end: 4px; font-size: clamp(13px, 1.6vw, 17px); line-height: 1.55; overflow-wrap: anywhere; }
+.ch-compare-preview__image { flex: 0 0 clamp(58px, 8vw, 92px); }
+body .ch-compare-preview__image img { display: block; inline-size: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 12px; }
+body .ch-compare-preview__cta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	justify-self: end;
+	gap: 32px;
+	min-block-size: 44px;
+	padding-inline: 16px;
+	border-radius: 16px;
+	background: var(--compare-forest);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 700;
+}
+body .ch-compare-preview__cta:hover { background: #205849; color: #fff; }
+.ch-compare-preview__cta:focus-visible { outline: 2px solid var(--compare-forest); outline-offset: 3px; }
+
+.chidemoon-comparison-table-section .chidemoon-comparison-toolbar { margin-block-end: 12px; }
+body .chidemoon-comparison-toolbar h2 { margin: 0; }
+.chidemoon-comparison-table-section .chidemoon-comparison-table-wrap { border-radius: 16px; }
+body .chidemoon-comparison-table-section .chidemoon-comparison-table :is(th, td) { padding: 10px 14px; }
+body .chidemoon-comparison-table-section .chidemoon-comparison-table thead th:not(:first-child) { position: relative; }
+body .chidemoon-comparison-table-section .chidemoon-comparison-table thead a { text-align: start; gap: 8px; }
+body .chidemoon-comparison-table-section .chidemoon-comparison-table thead img {
+	inline-size: clamp(60px, 9vw, 112px);
+	justify-self: start;
+	margin: 0;
+	border-radius: 12px;
+}
+body .chidemoon-comparison-table-section .chidemoon-comparison-table thead .chidemoon-comparison-table__remove {
+	position: absolute;
+	inset-block-start: 8px;
+	inset-inline-end: 8px;
+	inline-size: 44px;
+	min-block-size: 44px;
+	margin: 0;
+}
+body .chidemoon-comparison-table-section .chidemoon-comparison-table tbody tr[data-comparison-usage="verdict"] > :is(th, td) {
+	background: #eaf0e8;
+}
+@media (max-width: 767px) {
+	.ch-compare-preview__product { flex-direction: column; align-items: stretch; gap: 6px; }
+	.ch-compare-preview__image { flex: auto; inline-size: 64px; }
+	.ch-compare-preview__product strong { padding: 0 4px 4px; }
+	body .ch-compare-preview__cta { justify-self: stretch; }
+	body .chidemoon-comparison-table-section .chidemoon-comparison-table[data-product-count="2"] { inline-size: 100%; }
+	body .chidemoon-comparison-table-section .chidemoon-comparison-table[data-product-count="2"] :is(th, td) {
+		min-inline-size: 0;
+		max-inline-size: none;
+		inline-size: auto;
+		padding: 8px;
+	}
+	body .chidemoon-comparison-table-section .chidemoon-comparison-table[data-product-count="2"] tr > :first-child { inline-size: 23%; }
+	body .chidemoon-comparison-table-section .chidemoon-comparison-table[data-product-count="2"] thead .chidemoon-comparison-table__remove {
+		position: static;
+		margin-block-start: 4px;
+	}
+	.chidemoon-comparison-table-section:has([data-product-count="2"]) .chidemoon-comparison-scroll-hint { display: none; }
+}

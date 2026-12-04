@@ -9,6 +9,7 @@
 		var tooltips = root.querySelectorAll('.chidemoon-shop-the-look__tooltip');
 		var active = null;
 		var focusManaged = false;
+		var closeTimer;
 
 		function tooltipFor(spot) {
 			return document.getElementById(spot.dataset.tooltip);
@@ -41,6 +42,7 @@
 		}
 
 		function closeAll(restore) {
+			clearTimeout(closeTimer);
 			var previous = active;
 			hotspots.forEach(function (spot) { spot.setAttribute('aria-expanded', 'false'); });
 			tooltips.forEach(function (tooltip) {
@@ -68,11 +70,27 @@
 		}
 
 		hotspots.forEach(function (spot) {
+			var tooltip = tooltipFor(spot);
+			if (!tooltip) return;
+
+			spot.addEventListener('pointerenter', function (event) {
+				if (event.pointerType === 'mouse' && (active !== spot || !focusManaged)) open(spot, tooltip, false);
+			});
+			spot.addEventListener('pointerleave', function (event) {
+				if (event.pointerType === 'mouse' && active === spot) {
+					closeTimer = setTimeout(function () { closeAll(focusManaged); }, 240);
+				}
+			});
+			tooltip.addEventListener('pointerenter', function (event) {
+				if (event.pointerType === 'mouse' && active === spot) clearTimeout(closeTimer);
+			});
+			tooltip.addEventListener('pointerleave', function (event) {
+				if (event.pointerType === 'mouse' && active === spot) closeAll(focusManaged);
+			});
 			spot.addEventListener('click', function (event) {
 				event.stopPropagation();
-				var tooltip = tooltipFor(spot);
-				if (!tooltip) return;
-				if (active === spot && focusManaged) closeAll(true); else open(spot, tooltip, true);
+				var moveFocus = event.detail === 0 || event.pointerType === 'touch' || event.pointerType === 'pen';
+				if (active === spot && focusManaged) closeAll(true); else open(spot, tooltip, moveFocus);
 			});
 		});
 
