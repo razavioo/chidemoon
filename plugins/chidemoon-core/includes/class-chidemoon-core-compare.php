@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class Chidemoon_Core_Compare {
-	public const ICON_PATH = 'M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4';
+	public const ICON_PATH = 'M4.5 5h4A1.5 1.5 0 0 1 10 6.5v11A1.5 1.5 0 0 1 8.5 19h-4A1.5 1.5 0 0 1 3 17.5v-11A1.5 1.5 0 0 1 4.5 5zM15.5 5h4A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 15.5 5zM5.5 9.5h2m-2 4h2m9-4h2m-2 4h2';
 	public const MAX_PRODUCTS = 4;
 	private const QUERY_VAR = 'products';
 	private const SEARCH_LIMIT = 12;
@@ -369,7 +369,7 @@ final class Chidemoon_Core_Compare {
 		return sprintf(
 			'<button type="button" class="chidemoon-compare-control" data-compare-product="%1$d" data-compare-name="%2$s" data-compare-image="%4$s" data-compare-label="%5$s" data-compare-selected-label="%6$s" aria-pressed="false">'
 			. '<svg viewBox="0 0 24 24" aria-hidden="true">'
-			. '<g class="ch-compare-idle"><rect x="3" y="5" width="7" height="14" rx="1.5"/><rect x="14" y="5" width="7" height="14" rx="1.5"/><path d="M5.5 9.5h2m-2 4h2m9-4h2m-2 4h2"/></g>'
+			. '<path class="ch-compare-idle" d="%7$s"/>'
 			. '<path class="ch-compare-check" d="m5 12 4 4L19 6" hidden="hidden"/>'
 			. '</svg><span>%3$s</span></button>',
 			$product->get_id(),
