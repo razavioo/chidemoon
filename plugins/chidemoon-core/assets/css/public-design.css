@@ -3014,6 +3014,7 @@ body .ch-horizontal-controls button[hidden] { display: none; }
  body .ch-mobile-bottom-nav [aria-current] { background: #edf4ee; color: #123f34; font-weight: 700; }
  body.ch-mobile-menu-open .ch-mobile-bottom-nav { visibility: hidden; }
  body.ch-has-bottom-nav.ch-mobile-menu-open .ch-header.ch-header .ch-mega-nav .e-n-menu-wrapper:has(.ch-bottom-menu-selected) {
+  display: flex !important;
   inset: 0 0 0 auto !important; width: min(68vw, 320px) !important;
   height: 100dvh !important; border-radius: 16px 0 0 16px;
   padding-block-end: env(safe-area-inset-bottom) !important;
