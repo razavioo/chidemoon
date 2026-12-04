@@ -3013,11 +3013,12 @@ body .ch-horizontal-controls button[hidden] { display: none; }
  .ch-mobile-bottom-nav svg { display: block; inline-size: 19px; block-size: 19px; stroke-width: 1.4; }
  body .ch-mobile-bottom-nav [aria-current] { background: #edf4ee; color: #123f34; font-weight: 700; }
  body.ch-mobile-menu-open .ch-mobile-bottom-nav { visibility: hidden; }
- body.ch-has-bottom-nav.ch-mobile-menu-open .ch-header .ch-mega-nav .e-n-menu-wrapper {
-  inset: auto 0 0 !important; width: 100% !important;
-  height: min(72dvh, 560px) !important; border-radius: 18px 18px 0 0;
+ body.ch-has-bottom-nav.ch-mobile-menu-open .ch-header.ch-header .ch-mega-nav .e-n-menu-wrapper:has(.ch-bottom-menu-selected) {
+  inset: 0 0 0 auto !important; width: min(68vw, 320px) !important;
+  height: 100dvh !important; border-radius: 16px 0 0 16px;
   padding-block-end: env(safe-area-inset-bottom) !important;
  }
+ body.ch-has-bottom-nav .ch-header.ch-header .ch-mega-nav .ch-bottom-menu-selected > .e-n-menu-title { display: none !important; }
  body.ch-has-bottom-nav .e-n-menu-heading:has(.ch-bottom-menu-selected) > .e-n-menu-item:not(.ch-bottom-menu-selected) { display: none; }
  body.ch-has-bottom-nav .ch-header.ch-header .ch-mega-nav .ch-bottom-menu-selected .e-n-menu-dropdown-icon { display: none !important; }
  body.ch-has-bottom-nav .chidemoon-compare-bar { bottom: calc(var(--ch-bottom-nav-height) + 8px); }

@@ -442,9 +442,7 @@
 						drawerTrigger = control;
 						originalItems.forEach(entry => entry.classList.toggle('ch-bottom-menu-selected', entry === item));
 						menuToggle.click();
-						requestAnimationFrame(() => {
-							if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
-						});
+						item.dispatchEvent(new Event('ch-menu-open'));
 					});
 				} else control.href = path;
 				if (location.pathname === path) control.setAttribute('aria-current', 'page');
@@ -554,7 +552,7 @@
 				if (mobile && menuHeading.firstElementChild !== homeItem) menuHeading.prepend(homeItem);
 				else if (!mobile && menuHeading.firstElementChild !== originalItems[0]) originalItems.forEach(item => menuHeading.append(item));
 			}
-			const collapsedMenu = !!menuToggle && getComputedStyle(menuToggle).display !== 'none';
+			const collapsedMenu = !!menuToggle && (mobile || getComputedStyle(menuToggle).display !== 'none');
 			const menuOpen = collapsedMenu && (menuToggle.classList.contains('elementor-active') || menuToggle.getAttribute('aria-expanded') === 'true');
 			const wasOpen = document.body.classList.contains('ch-mobile-menu-open');
 			document.body.classList.toggle('ch-mobile-menu-open', mobile && menuOpen);
