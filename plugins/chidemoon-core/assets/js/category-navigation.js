@@ -114,6 +114,7 @@
     item.closest('.e-n-menu-wrapper').classList.toggle('ch-category-view-open',open);
    };
    setOpen(false);
+   item.addEventListener('ch-menu-open', () => setOpen(true));
    item.addEventListener('ch-menu-close',() => setOpen(false));
    item.addEventListener('pointerenter',() => { if (desktopHover.matches) setOpen(true); });
    item.addEventListener('pointerleave',() => { if (desktopHover.matches) closeTimer = setTimeout(() => setOpen(false),180); });
@@ -127,7 +128,10 @@
    ['mouseover','mouseenter','mouseout','mouseleave','pointerover','pointerenter','pointerout','pointerleave'].forEach(type => {
     item.addEventListener(type,event => event.stopImmediatePropagation());
    });
-   document.addEventListener('click',event => { if (!event.composedPath().includes(item)) setOpen(false); });
+   document.addEventListener('click',event => {
+    if (item.classList.contains('ch-bottom-menu-selected') && event.target.closest('.ch-mobile-bottom-nav button')) return;
+    if (!event.composedPath().includes(item)) setOpen(false);
+   });
    item.addEventListener('keydown',event => {
     if (event.key === 'Escape' && item.classList.contains('ch-category-menu-open')) {
      event.preventDefault(); event.stopImmediatePropagation(); setOpen(false); title.querySelector('a').focus();

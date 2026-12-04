@@ -419,6 +419,7 @@
 		});
 
 		let drawerHeading;
+		let bottomDrawerOpen = false;
 		if (menuPanel && menuToggle) {
 			const bottomNav = document.createElement('nav');
 			bottomNav.className = 'ch-mobile-bottom-nav';
@@ -441,10 +442,9 @@
 					control.addEventListener('click', () => {
 						drawerTrigger = control;
 						originalItems.forEach(entry => entry.classList.toggle('ch-bottom-menu-selected', entry === item));
-						menuToggle.click();
-						requestAnimationFrame(() => {
-							if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
-						});
+						bottomDrawerOpen = true;
+						item.dispatchEvent(new Event('ch-menu-open'));
+						syncHeader();
 					});
 				} else control.href = path;
 				if (location.pathname === path) control.setAttribute('aria-current', 'page');
@@ -485,7 +485,10 @@
 			backdrop.setAttribute('aria-label', 'بستن منو');
 			header.appendChild(backdrop);
 			const closeMenu = () => {
+				bottomDrawerOpen = false;
+				menuPanel.querySelector('.ch-bottom-menu-selected')?.dispatchEvent(new Event('ch-menu-close'));
 				if (menuToggle.getAttribute('aria-expanded') === 'true') menuToggle.click();
+				syncHeader();
 				(drawerTrigger || menuToggle).focus({ preventScroll: true });
 			};
 			const drawerClose = document.createElement('button');
@@ -554,8 +557,9 @@
 				if (mobile && menuHeading.firstElementChild !== homeItem) menuHeading.prepend(homeItem);
 				else if (!mobile && menuHeading.firstElementChild !== originalItems[0]) originalItems.forEach(item => menuHeading.append(item));
 			}
-			const collapsedMenu = !!menuToggle && getComputedStyle(menuToggle).display !== 'none';
-			const menuOpen = collapsedMenu && (menuToggle.classList.contains('elementor-active') || menuToggle.getAttribute('aria-expanded') === 'true');
+			const collapsedMenu = !!menuToggle && (mobile || getComputedStyle(menuToggle).display !== 'none');
+			if (!mobile) bottomDrawerOpen = false;
+			const menuOpen = bottomDrawerOpen || (collapsedMenu && (menuToggle.classList.contains('elementor-active') || menuToggle.getAttribute('aria-expanded') === 'true'));
 			const wasOpen = document.body.classList.contains('ch-mobile-menu-open');
 			document.body.classList.toggle('ch-mobile-menu-open', mobile && menuOpen);
 			if (mobile && menuOpen && !wasOpen) drawerHeading?.focus({ preventScroll: true });
@@ -846,23 +850,40 @@
 				status.textContent = label;
 			}
 			pagination.after(status);
+			const retry = document.createElement('button');
+			retry.type = 'button';
+			retry.className = 'ch-scroll-status';
+			retry.textContent = 'بارگذاری بیشتر';
+			retry.hidden = true;
+			if (catalog) status.after(retry);
 			const load = async () => {
 				if (!widget.isConnected) { observer.disconnect(); return; }
 				if (busy || !next || seen.has(next)) return;
 				if (catalog) observer.unobserve(status);
 				busy = true;
+				retry.hidden = true;
 				if (!catalog) status.disabled = true;
 				status.textContent = 'در حال بارگذاری…';
 				grid.setAttribute('aria-busy', 'true');
 				const clearSkeleton = catalog ? showProductSkeleton(widget, true) : () => {};
 				try {
 					const url = next;
-					const doc = await fetchPage(url);
 					const id = widget.dataset.id;
-					const remote = id ? doc.querySelector(`[data-id="${id}"]`) :
-						doc.querySelector(widget.matches('.ch-chooser-results') ? '.ch-chooser-results' : '.ch-editorial-feed');
-					const source = remote?.querySelector('.elementor-loop-container, ul.products, .elementor-posts-container, .ch-chooser-list');
-					if (!source?.children.length) throw new Error('listing');
+					let remote, source;
+					for (let attempt = 0; ; attempt++) {
+						try {
+							const doc = await fetchPage(url);
+							remote = id ? doc.querySelector(`[data-id="${id}"]`) :
+								doc.querySelector(widget.matches('.ch-chooser-results') ? '.ch-chooser-results' : '.ch-editorial-feed');
+							source = remote?.querySelector('.elementor-loop-container, ul.products, .elementor-posts-container, .ch-chooser-list');
+							if (!source?.children.length) throw new Error('listing');
+							break;
+						} catch (error) {
+							if (!catalog || attempt >= 2 || !widget.isConnected) throw error;
+							await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)));
+						}
+					}
+					if (catalog) pagination.hidden = true;
 					[...source.children].forEach(child => grid.append(document.importNode(child, true)));
 					const remotePagination = remote.querySelector('.elementor-pagination, .woocommerce-pagination, .ch-chooser-pagination');
 					seen.add(url); next = nextPage(remotePagination);
@@ -873,14 +894,15 @@
 						status.textContent = catalog ? '' : label;
 						if (catalog) observer.observe(status);
 					} else {
-						observer.disconnect(); status.remove();
+						observer.disconnect(); status.remove(); retry.remove();
 					}
 					window.elementorFrontend?.elementsHandler?.runReadyTrigger?.(window.jQuery?.(grid));
 				} catch {
 					observer.disconnect();
 					pagination.hidden = false;
 					grid.querySelectorAll('.ch-pending-product-row').forEach(card => card.classList.remove('ch-pending-product-row'));
-					status.textContent = catalog ? 'بارگذاری خودکار انجام نشد. از صفحه‌بندی استفاده کنید.' : 'بارگذاری انجام نشد؛ تلاش دوباره';
+					status.textContent = catalog ? 'بارگذاری خودکار انجام نشد.' : 'بارگذاری انجام نشد؛ تلاش دوباره';
+					if (catalog) retry.hidden = false;
 				} finally {
 					clearSkeleton(); busy = false;
 					if (!catalog) status.disabled = false;
@@ -888,6 +910,7 @@
 				}
 			};
 			if (!catalog) status.addEventListener('click', load);
+			else retry.addEventListener('click', load);
 			const observer = new IntersectionObserver(entries => {
 				if (!entries.some(entry => entry.isIntersecting)) return;
 				load();
@@ -997,21 +1020,6 @@
 				window.addEventListener('scroll', sync, { passive: true }); sync();
 			}
 		}
-		document.querySelectorAll(':is(.ch-header-search, .ch-page-search) .e-search-input-wrapper').forEach(wrapper => {
-			const input = wrapper.querySelector('.e-search-input');
-			if (!input || wrapper.querySelector('.ch-search-clear')) return;
-			const clear = document.createElement('button');
-			clear.type = 'button';
-			clear.className = 'ch-search-clear';
-			clear.textContent = 'حذف';
-			clear.setAttribute('aria-label', 'حذف عبارت جستجو');
-			clear.addEventListener('click', () => {
-				input.value = '';
-				input.dispatchEvent(new Event('input', { bubbles: true }));
-				input.focus();
-			});
-			wrapper.append(clear);
-		});
 		const searchIcon = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>';
 		document.querySelectorAll('.ch-header-search .e-search-submit').forEach(button => { button.innerHTML = searchIcon; button.setAttribute('aria-label', 'جستجو در چیدمون'); });
 		const product = document.querySelector('.ch-product-single');

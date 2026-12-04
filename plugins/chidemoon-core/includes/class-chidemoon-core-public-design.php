@@ -59,6 +59,8 @@ final class Chidemoon_Core_Public_Design {
 		add_action( 'elementor/dynamic_tags/register', array( __CLASS__, 'data_tags' ) );
 		add_action( 'elementor/query/chidemoon_related_products', array( __CLASS__, 'related_products_query' ) );
 		add_filter( 'elementor/query/get_query_args/current_query', array( __CLASS__, 'catalog_query_args' ) );
+		add_action( 'woocommerce_product_query', array( __CLASS__, 'shuffle_shop_query' ) );
+		add_filter( 'loop_shop_per_page', static fn() => 24, 100 );
 		add_filter( 'posts_clauses', array( __CLASS__, 'catalog_ordering_clauses' ), 100, 2 );
 		add_action( 'pre_get_posts', static function ( WP_Query $query ): void {
 			if ( ! is_admin() && $query->is_main_query() && $query->is_search() ) {
@@ -105,8 +107,23 @@ final class Chidemoon_Core_Public_Design {
 		return $args;
 	}
 
+	public static function shuffle_shop_query( WP_Query $query ): void {
+		if ( is_admin() || ! $query->is_main_query() || ! $query->is_post_type_archive( 'product' ) || $query->is_search() || $query->is_tax() ) { return; }
+		$order = $_GET['orderby'] ?? ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( '' === $order || 'menu_order' === $order ) {
+			$query->set( '_chidemoon_catalog_orderby', 'shuffle' );
+		}
+	}
+
 	public static function catalog_ordering_clauses( array $clauses, WP_Query $query ): array {
 		if ( is_admin() || 'product_query' !== $query->get( 'wc_query' ) || ! function_exists( 'WC' ) ) { return $clauses; }
+		if ( 'shuffle' === $query->get( '_chidemoon_catalog_orderby' ) ) {
+			global $wpdb;
+			// A fixed hash mixes consecutive product IDs and keeps pagination consistent.
+			// Newly published products participate in the same order automatically.
+			$clauses['orderby'] = "MD5(CONCAT('chidemoon-shop:', {$wpdb->posts}.ID)), {$wpdb->posts}.ID";
+			return $clauses;
+		}
 		$methods = array( 'price' => 'order_by_price_asc_post_clauses', 'price-desc' => 'order_by_price_desc_post_clauses', 'popularity' => 'order_by_popularity_post_clauses', 'rating' => 'order_by_rating_post_clauses' );
 		$method = $methods[ $query->get( '_chidemoon_catalog_orderby' ) ] ?? '';
 		return $method && is_callable( array( WC()->query, $method ) ) ? WC()->query->$method( $clauses ) : $clauses;
