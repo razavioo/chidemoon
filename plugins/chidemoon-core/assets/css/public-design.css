@@ -3886,7 +3886,13 @@ body :is(.ch-native-card--product .ch-product-card-actions, .ch-result-card, .ch
  grid-column: 1 / -1;
 }
 
-/* Separate the main homepage sections using the storefront's green palette. */
-body.home .elementor .ch-main > :is(.ch-section, .ch-home-action).e-con ~ :is(.ch-section, .ch-home-action).e-con {
- border-block-start: 2px solid #aebfb4;
+/* Separate homepage sections with spacing and alternating surfaces. */
+body.home .elementor .ch-main > .ch-section.e-con ~ .ch-section.e-con {
+ background-color: var(--chidemoon-surface);
+}
+body.home .elementor .ch-main > .ch-section.e-con:nth-child(even of .ch-section.e-con) {
+ background-color: color-mix(in srgb, var(--chidemoon-forest) 6%, var(--chidemoon-surface));
+}
+body.home .elementor .ch-main > .ch-section.e-con ~ .ch-section.e-con > .e-con-inner {
+ padding-block: clamp(32px, 5vw, 64px);
 }
