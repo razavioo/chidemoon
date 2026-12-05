@@ -620,11 +620,25 @@
 				}
 				panel.style.left = `${Math.max(12, Math.min(x - panel.offsetWidth / 2, c.width - panel.offsetWidth - 12))}px`;
 				panel.style.top = `${Math.max(8, y)}px`;
+				panel.style.setProperty('--ch-hotspot-left', panel.style.left);
+				panel.style.setProperty('--ch-hotspot-top', panel.style.top);
 			};
 			const open = (button) => {
 				const panel = panelFor(button);
 				if (!panel) return;
 				close(); active = button;
+				if (canvas.closest('.ch-home-look-mosaic')) {
+					const image = panel.querySelector('img');
+					if (image && !image.dataset.hotspotImageReady) {
+						image.dataset.hotspotImageReady = 'true';
+						const hideBrokenImage = () => {
+							panel.classList.add('ch-hotspot-image-unavailable');
+							position();
+						};
+						image.addEventListener('error', hideBrokenImage, { once: true });
+						if (image.complete && !image.naturalWidth) hideBrokenImage();
+					}
+				}
 				// Opening a product must not scroll the image strip.
 				panel.hidden = false;
 				button.setAttribute('aria-expanded', 'true'); position();

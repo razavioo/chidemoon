@@ -3843,3 +3843,44 @@ body :is(.ch-native-card--product .ch-product-card-actions, .ch-result-card, .ch
   z-index: 40;
  }
 }
+
+/* Keep the homepage hotspot card anchored to its scene. */
+.ch-home-look-mosaic .ch-scene-canvas .ch-scene-popover:not([hidden]) {
+ position: absolute;
+ inset: auto !important;
+ inset-inline: auto !important;
+ inset-block: auto !important;
+ left: var(--ch-hotspot-left, 12px) !important;
+ top: var(--ch-hotspot-top, 12px) !important;
+ width: min(244px, calc(100% - 24px));
+ max-width: calc(100% - 24px);
+ grid-template-columns: 52px minmax(0, 1fr);
+ align-items: start;
+ padding: 10px;
+ gap: 10px;
+}
+
+.ch-home-look-mosaic .ch-scene-popover > :is(img, picture) {
+ grid-area: 1 / 1;
+ inline-size: 52px;
+ block-size: 52px;
+ overflow: hidden;
+}
+
+.ch-home-look-mosaic .ch-scene-popover > picture > img {
+ inline-size: 100%;
+ block-size: 100%;
+ object-fit: contain;
+}
+
+.ch-home-look-mosaic .ch-scene-popover > div {
+ grid-area: 1 / 2;
+}
+
+.ch-home-look-mosaic .ch-scene-popover.ch-hotspot-image-unavailable > :is(img, picture) {
+ display: none;
+}
+
+.ch-home-look-mosaic .ch-scene-popover.ch-hotspot-image-unavailable > div {
+ grid-column: 1 / -1;
+}
