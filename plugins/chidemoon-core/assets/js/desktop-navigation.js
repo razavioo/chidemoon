@@ -47,12 +47,14 @@
   control.replaceChildren(category.icon.cloneNode(true), label);
  }
 
- function subcategories(categories) {
+ function subcategories(categories, withIcons = false) {
   const list = element('ul', 'ch-discovery-links');
   for (const category of categories) {
    const item = element('li');
-   item.append(link(category.name, category.url));
-   if (category.children.length) item.append(subcategories(category.children));
+   const anchor = link(category.name, category.url);
+   if (withIcons) addCategoryIcon(anchor, category);
+   item.append(anchor);
+   if (category.children.length) item.append(subcategories(category.children, withIcons));
    list.append(item);
   }
   return list;
@@ -129,7 +131,7 @@
   view.append(rail, panel);
   return view;
 
-  function show(category, previous = null) {
+  function show(category) {
    const groups = element('ul', 'ch-discovery-groups');
    const footer = element('div', 'ch-discovery-menu-footer');
    for (const group of category.children.length ? category.children : [category]) {
@@ -139,43 +141,12 @@
     addCategoryIcon(title, group);
     heading.append(title);
     item.append(heading);
-    const preview = group.children.slice(0, 3);
-    if (preview.length) {
-     const links = element('ul', 'ch-discovery-links');
-     for (const child of preview) {
-      const row = element('li');
-      const anchor = link(child.name, child.url);
-      addCategoryIcon(anchor, child);
-      row.append(anchor);
-      links.append(row);
-     }
-     item.append(links);
-    }
-    if (group.children.length > preview.length || preview.some(child => child.children.length)) {
-     const more = element('button', 'ch-discovery-more', 'همه زیر‌دسته‌ها');
-     more.setAttribute('aria-label', 'همه زیر‌دسته‌های ' + group.name);
-     more.addEventListener('click', () => {
-      const scroll = groups.scrollTop;
-      show(group, () => {
-       panel.focus({ preventScroll: true });
-       panel.replaceChildren(groups, footer);
-       groups.scrollTop = scroll;
-       more.focus();
-      });
-     });
-     item.append(more);
-    }
+    if (group.children.length) item.append(subcategories(group.children, true));
     groups.append(item);
-   }
-   if (previous) {
-    const back = element('button', 'ch-discovery-back', 'بازگشت');
-    back.addEventListener('click', previous);
-    footer.append(back);
    }
    footer.append(link('همه محصولات ' + category.name, category.url, 'ch-discovery-index'));
    if (panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
    panel.replaceChildren(groups, footer);
-   if (previous) groups.querySelector('a').focus();
   }
  }
 
