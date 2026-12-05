@@ -3797,11 +3797,12 @@ body :is(.ch-native-card--product .ch-product-card-actions, .ch-result-card, .ch
 .chidemoon-shop-the-look__tooltip .chidemoon-shop-the-look__tooltip-body h3,
 :is(.ch-scene-popover, .chidemoon-shop-the-look__tooltip) .ch-hotspot-product-title {
  display: block;
+ min-inline-size: 0;
  block-size: auto;
  max-block-size: none;
- white-space: normal;
- overflow-wrap: anywhere;
- overflow: visible;
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
  -webkit-line-clamp: unset;
 }
 
