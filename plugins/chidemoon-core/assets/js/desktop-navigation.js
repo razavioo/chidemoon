@@ -10,9 +10,7 @@
   'shop-the-look': 'ایده‌ی چیدمون',
  };
  const indexLabels = {
-  comparisons: 'همه مقایسه‌های تحریریه',
   'shop-the-look': 'همه ایده‌های چیدمون',
-  guides: 'همه راهنماهای خرید',
  };
 
  function element(tag, className = '', label = '') {
@@ -297,6 +295,12 @@
   for (const [i, { anchor, item, key }] of ordered.entries()) {
    const row = element('li');
    const label = labels[key] || anchor.textContent.trim();
+   const directOnly = ['comparisons', 'product-comparison', 'guides'].includes(key);
+   if (directOnly) {
+    item.querySelector('.e-n-menu-dropdown-icon')?.remove();
+    item.querySelector('.e-n-menu-content')?.remove();
+    for (const attribute of ['aria-expanded', 'aria-controls', 'aria-haspopup']) anchor.removeAttribute(attribute);
+   }
    const id = 'ch-desktop-menu-' + sequence + '-' + i;
    const tree = item.querySelector('.ch-category-tree > ul');
    let categories = categoryData(tree);
@@ -307,7 +311,7 @@
    const routes = config.panels[key];
    const nativeMenu = item.querySelector('.e-n-menu-content');
    const existing = nativeMenu?.querySelector('a[href]');
-   if (!categories.length && !routes && !existing) {
+   if (directOnly || (!categories.length && !routes && !existing)) {
     const direct = link(label, anchor.href, 'ch-desktop-trigger');
     if (anchor.target) direct.target = anchor.target;
     if (anchor.rel) direct.rel = anchor.rel;
