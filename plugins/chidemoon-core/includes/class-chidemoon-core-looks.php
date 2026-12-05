@@ -22,6 +22,7 @@ final class Chidemoon_Core_Looks {
   add_action( 'init', array( __CLASS__, 'register_model' ), 6 );
   add_filter( 'use_block_editor_for_post_type', static fn( $use, $type ) => self::POST_TYPE === $type ? false : $use, 10, 2 );
   add_action( 'add_meta_boxes_' . self::POST_TYPE, array( __CLASS__, 'add_editor' ) );
+  add_action( 'add_meta_boxes_' . self::POST_TYPE, array( __CLASS__, 'add_classification_boxes' ), 20 );
   add_action( 'save_post_' . self::POST_TYPE, array( __CLASS__, 'save_editor' ), 20, 2 );
   add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
   add_filter( 'rest_pre_insert_' . self::POST_TYPE, static function( $prepared, $request ) {
@@ -137,6 +138,42 @@ final class Chidemoon_Core_Looks {
   } finally { $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', 'ch_look_' . $look_id ) ); }
  }
  /** A shared registry keeps future sidebar facets and result queries in sync. */
+ public static function add_classification_boxes(): void {
+  foreach ( array( 'chidemoon_look_color', 'chidemoon_style' ) as $taxonomy ) {
+   $model = get_taxonomy( $taxonomy );
+   if ( ! $model || ! current_user_can( $model->cap->assign_terms ) ) { continue; }
+   remove_meta_box( 'tagsdiv-' . $taxonomy, self::POST_TYPE, 'side' );
+   add_meta_box( 'ch-look-' . $taxonomy, $model->labels->name, array( __CLASS__, 'classification_box' ), self::POST_TYPE, 'side', 'default', array( 'taxonomy' => $taxonomy ) );
+  }
+ }
+
+ public static function classification_box( WP_Post $post, array $box ): void {
+  $taxonomy = $box['args']['taxonomy'];
+  $colors = 'chidemoon_look_color' === $taxonomy;
+  $slugs = $colors ? array_keys( self::COLORS ) : self::PRIMARY_STYLES;
+  $terms = get_terms( array( 'taxonomy' => $taxonomy, 'hide_empty' => false, 'slug' => $slugs, 'orderby' => 'slug__in' ) );
+  $selected = wp_get_object_terms( $post->ID, $taxonomy, array( 'fields' => 'all' ) );
+  if ( is_wp_error( $terms ) || is_wp_error( $selected ) ) { return; }
+  $name = 'tax_input[' . $taxonomy . '][]';
+  printf( '<input type="hidden" name="%s" value="">', esc_attr( $name ) );
+  $visible = array_fill_keys( wp_list_pluck( $terms, 'term_id' ), true );
+  foreach ( $selected as $term ) {
+   if ( ! isset( $visible[ $term->term_id ] ) ) {
+    printf( '<input type="hidden" name="%s" value="%s">', esc_attr( $name ), esc_attr( $term->name ) );
+   }
+  }
+  $selected_ids = wp_list_pluck( $selected, 'term_id' );
+  echo '<div class="categorydiv"><ul class="categorychecklist form-no-clear">';
+  foreach ( $terms as $term ) {
+   printf( '<li><label class="selectit"><input type="checkbox" name="%s" value="%s"%s> ', esc_attr( $name ), esc_attr( $term->name ), checked( in_array( $term->term_id, $selected_ids, true ), true, false ) );
+   if ( $colors ) {
+    printf( '<span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border:1px solid #8c8f94;border-radius:50%%;vertical-align:middle;background:%s"></span> ', esc_attr( self::COLORS[ $term->slug ][1] ) );
+   }
+   echo esc_html( $term->name ) . '</label></li>';
+  }
+  echo '</ul></div>';
+ }
+
  public static function filter_taxonomies(): array {
   return apply_filters('chidemoon_look_filter_taxonomies', ['room'=>'chidemoon_room','style'=>'chidemoon_style','color'=>'chidemoon_look_color']);
  }
