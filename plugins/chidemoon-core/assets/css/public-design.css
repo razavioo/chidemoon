@@ -3885,3 +3885,8 @@ body :is(.ch-native-card--product .ch-product-card-actions, .ch-result-card, .ch
 .ch-home-look-mosaic .ch-scene-popover.ch-hotspot-image-unavailable > div {
  grid-column: 1 / -1;
 }
+
+/* Separate the main homepage sections using the storefront's green palette. */
+body.home .elementor .ch-main > :is(.ch-section, .ch-home-action).e-con ~ :is(.ch-section, .ch-home-action).e-con {
+ border-block-start: 2px solid #aebfb4;
+}
