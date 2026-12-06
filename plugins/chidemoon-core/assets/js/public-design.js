@@ -652,6 +652,10 @@
 				button.setAttribute('aria-expanded', 'true'); position();
 			};
 			canvas.querySelectorAll('.ch-scene-point').forEach(button => {
+				let touchWasOpen = false;
+				button.addEventListener('pointerdown', event => {
+					touchWasOpen = event.pointerType !== 'mouse' && active === button;
+				});
 				button.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') open(button); });
 				button.addEventListener('pointerleave', event => {
 					if (event.pointerType === 'mouse' && active === button) closeTimer = setTimeout(close, 240);
@@ -664,7 +668,11 @@
 					if (event.pointerType === 'mouse' && active === button) close();
 				});
 				button.addEventListener('focus', () => open(button));
-				button.addEventListener('click', () => open(button));
+				button.addEventListener('click', event => {
+					if (event.detail && touchWasOpen) close();
+					else open(button);
+					touchWasOpen = false;
+				});
 			});
 			canvas.addEventListener('focusout', e => { if (!canvas.contains(e.relatedTarget)) close(); });
 			canvas.addEventListener('keydown', e => {

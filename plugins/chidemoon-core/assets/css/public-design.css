@@ -3833,6 +3833,13 @@ body :is(.ch-native-card--product .ch-product-card-actions, .ch-result-card, .ch
 }
 
 /* Keep the homepage hotspot card anchored to its scene. */
+@media (hover: none) and (pointer: coarse) {
+ .ch-scene-canvas:has(.ch-scene-popover:not([hidden])) .ch-scene-point,
+ .chidemoon-shop-the-look__canvas:has(.chidemoon-shop-the-look__tooltip:not([hidden])) button.chidemoon-shop-the-look__hotspot {
+  z-index: 32;
+ }
+}
+
 .ch-home-look-mosaic .ch-scene-canvas .ch-scene-popover:not([hidden]) {
  position: absolute;
  inset: auto !important;
