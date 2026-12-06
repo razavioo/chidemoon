@@ -602,7 +602,7 @@
 			}
 			const close = () => {
 				clearTimeout(closeTimer);
-				canvas.querySelectorAll('.ch-scene-popover').forEach(p => { p.hidden = true; });
+				canvas.querySelectorAll('.ch-scene-popover').forEach(p => { if (p.hidePopover && p.matches(':popover-open')) p.hidePopover(); p.hidden = true; });
 				canvas.querySelectorAll('.ch-scene-point').forEach(b => b.setAttribute('aria-expanded', 'false'));
 				active = null;
 			};
@@ -611,6 +611,26 @@
 				const panel = panelFor(active);
 				if (!panel) return;
 				const c = canvas.getBoundingClientRect(), b = active.getBoundingClientRect();
+				if (matchMedia('(max-width: 640px)').matches && panel.showPopover) {
+					panel.setAttribute('popover', 'manual');
+					if (!panel.matches(':popover-open')) panel.showPopover();
+					const width = document.documentElement.clientWidth;
+					const height = document.documentElement.clientHeight;
+					const left = (b.left + b.right - panel.offsetWidth) / 2;
+					const cardLeft = Math.max(12, Math.min(left, width - panel.offsetWidth - 12));
+					const cardHeight = panel.offsetHeight;
+					const clampTop = top => Math.max(12, Math.min(top, height - cardHeight - 12));
+					const below = clampTop(b.bottom + 8);
+					const above = clampTop(b.top - cardHeight - 8);
+					const points = [...canvas.querySelectorAll('.ch-scene-point:not([hidden])')].map(point => point.getBoundingClientRect());
+					const covered = top => points.filter(point => point.right > cardLeft &&
+						point.left < cardLeft + panel.offsetWidth && point.bottom > top && point.top < top + cardHeight).length;
+					panel.style.setProperty('--ch-mobile-card-x', cardLeft + 'px');
+					panel.style.setProperty('--ch-mobile-card-y', (covered(above) < covered(below) ? above : below) + 'px');
+					return;
+				}
+				if (panel.hidePopover && panel.matches(':popover-open')) panel.hidePopover();
+				panel.removeAttribute('popover');
 				const x = b.left - c.left + b.width / 2;
 				let y = b.bottom - c.top + 10;
 				const above = b.top - c.top - panel.offsetHeight - 10;
@@ -635,7 +655,7 @@
 				const panel = panelFor(button);
 				if (!panel) return;
 				close(); active = button;
-				if (canvas.closest('.ch-home-look-mosaic')) {
+				{
 					const image = panel.querySelector('img');
 					if (image && !image.dataset.hotspotImageReady) {
 						image.dataset.hotspotImageReady = 'true';
@@ -644,7 +664,9 @@
 							position();
 						};
 						image.addEventListener('error', hideBrokenImage, { once: true });
-						if (image.complete && !image.naturalWidth) hideBrokenImage();
+						image.addEventListener('load', position);
+						image.loading = 'eager';
+						if (image.complete && image.currentSrc && !image.naturalWidth) hideBrokenImage();
 					}
 				}
 				// Opening a product must not scroll the image strip.
@@ -680,6 +702,7 @@
 			});
 			document.addEventListener('click', e => { if (!canvas.contains(e.target)) close(); });
 			window.addEventListener('resize', position, { passive: true });
+			window.addEventListener('scroll', position, { passive: true, capture: true });
 		});
 	}
 

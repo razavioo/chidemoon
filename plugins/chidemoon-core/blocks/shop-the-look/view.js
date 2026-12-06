@@ -22,6 +22,20 @@
 			if (!canvas) return;
 			var canvasRect = canvas.getBoundingClientRect();
 			var spotRect = spot.getBoundingClientRect();
+			if (window.matchMedia('(max-width: 640px)').matches && tooltip.showPopover) {
+				tooltip.setAttribute('popover', 'manual');
+				if (!tooltip.matches(':popover-open')) tooltip.showPopover();
+				var viewportWidth = document.documentElement.clientWidth;
+				var viewportHeight = document.documentElement.clientHeight;
+				var x = (spotRect.left + spotRect.right - tooltip.offsetWidth) / 2;
+				var y = spotRect.bottom + tooltip.offsetHeight + 20 <= viewportHeight ?
+					spotRect.bottom + 8 : spotRect.top - tooltip.offsetHeight - 8;
+				tooltip.style.setProperty('--ch-mobile-card-x', Math.max(12, Math.min(x, viewportWidth - tooltip.offsetWidth - 12)) + 'px');
+				tooltip.style.setProperty('--ch-mobile-card-y', Math.max(12, Math.min(y, viewportHeight - tooltip.offsetHeight - 12)) + 'px');
+				return;
+			}
+			if (tooltip.hidePopover && tooltip.matches(':popover-open')) tooltip.hidePopover();
+			tooltip.removeAttribute('popover');
 			var width = tooltip.offsetWidth || 288;
 			var height = tooltip.offsetHeight || 240;
 			var centerX = spotRect.left - canvasRect.left + spotRect.width / 2;
@@ -41,6 +55,7 @@
 			var previous = active;
 			hotspots.forEach(function (spot) { spot.setAttribute('aria-expanded', 'false'); });
 			tooltips.forEach(function (tooltip) {
+				if (tooltip.hidePopover && tooltip.matches(':popover-open')) tooltip.hidePopover();
 				tooltip.hidden = true;
 				tooltip.style.left = '';
 				tooltip.style.top = '';
@@ -54,12 +69,14 @@
 			closeAll(false);
 			spot.setAttribute('aria-expanded', 'true');
 			tooltip.hidden = false;
+			var image = tooltip.querySelector('img');
+			if (image) image.loading = 'eager';
 			active = spot;
 			place(spot, tooltip);
 			focusManaged = Boolean(moveFocus);
 			if (moveFocus) {
 				var focusTarget = tooltip.querySelector('.chidemoon-shop-the-look__close, a');
-				if (focusTarget) focusTarget.focus();
+				if (focusTarget) focusTarget.focus({ preventScroll: true });
 			}
 		}
 
@@ -89,6 +106,14 @@
 		});
 
 		tooltips.forEach(function (tooltip) {
+			var image = tooltip.querySelector('img');
+			if (image) {
+				image.addEventListener('load', function () { if (!tooltip.hidden && active) place(active, tooltip); });
+				image.addEventListener('error', function () {
+					image.hidden = true;
+					if (!tooltip.hidden && active) place(active, tooltip);
+				});
+			}
 			var close = tooltip.querySelector('.chidemoon-shop-the-look__close');
 			if (close) close.addEventListener('click', function () { closeAll(true); });
 		});
@@ -102,12 +127,14 @@
 		document.addEventListener('click', function (event) {
 			if (!root.contains(event.target)) closeAll(false);
 		});
-		window.addEventListener('resize', function () {
+		function reposition() {
 			if (active) {
 				var tooltip = tooltipFor(active);
 				if (tooltip) place(active, tooltip);
 			}
-		});
+		}
+		window.addEventListener('resize', reposition);
+		window.addEventListener('scroll', reposition, { passive: true, capture: true });
 	}
 
 	function boot() {

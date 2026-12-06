@@ -3908,3 +3908,22 @@ body.home .elementor .ch-main > .ch-section.e-con:nth-child(even of .ch-section.
 body.home .elementor .ch-main > .ch-section.e-con ~ .ch-section.e-con > .e-con-inner {
  padding-block: clamp(32px, 5vw, 64px);
 }
+
+@media (max-width: 640px) {
+ body :is(.ch-scene-canvas, .chidemoon-shop-the-look__canvas) :is(.ch-scene-popover, .chidemoon-shop-the-look__tooltip)[popover]:popover-open:not([hidden]) {
+  position: fixed !important;
+  inset: auto !important;
+  left: var(--ch-mobile-card-x, 12px) !important;
+  top: var(--ch-mobile-card-y, 12px) !important;
+  margin: 0;
+  width: min(244px, calc(100vw - 24px));
+  max-width: none;
+  max-height: min(55dvh, 280px);
+  overflow: auto;
+ }
+}
+
+.ch-scene-popover.ch-hotspot-image-unavailable > :is(img, picture) { display: none; }
+.ch-scene-popover.ch-hotspot-image-unavailable > div { grid-column: 1 / -1; }
+
+.chidemoon-shop-the-look__tooltip img[hidden] { display: none; }
