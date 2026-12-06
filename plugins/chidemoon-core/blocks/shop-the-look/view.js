@@ -83,6 +83,10 @@
 		hotspots.forEach(function (spot) {
 			var tooltip = tooltipFor(spot);
 			if (!tooltip) return;
+			var touchActivation = false;
+			spot.addEventListener('pointerdown', function (event) {
+				touchActivation = event.pointerType === 'touch' || event.pointerType === 'pen';
+			});
 
 			spot.addEventListener('pointerenter', function (event) {
 				if (event.pointerType === 'mouse' && (active !== spot || !focusManaged)) open(spot, tooltip, false);
@@ -100,8 +104,17 @@
 			});
 			spot.addEventListener('click', function (event) {
 				event.stopPropagation();
-				var moveFocus = event.detail === 0 || event.pointerType === 'touch' || event.pointerType === 'pen';
-				if (active === spot && focusManaged) closeAll(true); else open(spot, tooltip, moveFocus);
+				var timed = event.detail !== 0 && touchActivation;
+				touchActivation = false;
+				var moveFocus = event.detail === 0 || timed;
+				if (active === spot && focusManaged) {
+					closeAll(true);
+				} else {
+					open(spot, tooltip, moveFocus);
+					if (timed) {
+						closeTimer = setTimeout(function () { closeAll(true); }, 2000);
+					}
+				}
 			});
 		});
 

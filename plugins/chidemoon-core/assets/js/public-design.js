@@ -675,8 +675,10 @@
 			};
 			canvas.querySelectorAll('.ch-scene-point').forEach(button => {
 				let touchWasOpen = false;
+				let touchActivation = false;
 				button.addEventListener('pointerdown', event => {
-					touchWasOpen = event.pointerType !== 'mouse' && active === button;
+					touchActivation = event.pointerType === 'touch' || event.pointerType === 'pen';
+					touchWasOpen = touchActivation && active === button;
 				});
 				button.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') open(button); });
 				button.addEventListener('pointerleave', event => {
@@ -692,8 +694,12 @@
 				button.addEventListener('focus', () => open(button));
 				button.addEventListener('click', event => {
 					if (event.detail && touchWasOpen) close();
-					else open(button);
+					else {
+						open(button);
+						if (event.detail && touchActivation) closeTimer = setTimeout(close, 2000);
+					}
 					touchWasOpen = false;
+					touchActivation = false;
 				});
 			});
 			canvas.addEventListener('focusout', e => { if (!canvas.contains(e.relatedTarget)) close(); });
