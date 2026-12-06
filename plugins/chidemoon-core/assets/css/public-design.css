@@ -3886,6 +3886,16 @@ body :is(.ch-native-card--product .ch-product-card-actions, .ch-result-card, .ch
  grid-column: 1 / -1;
 }
 
+@media (max-width: 640px) {
+ .ch-home-look-mosaic :is(.ch-home-look-card, .ch-scene-canvas) {
+  overflow: visible;
+ }
+ .ch-home-look-mosaic .ch-scene-canvas .ch-scene-popover:not([hidden]) {
+  width: min(244px, calc(100vw - 24px));
+  max-width: none;
+ }
+}
+
 /* Separate homepage sections with spacing and alternating surfaces. */
 body.home .elementor .ch-main > .ch-section.e-con ~ .ch-section.e-con {
  background-color: var(--chidemoon-surface);

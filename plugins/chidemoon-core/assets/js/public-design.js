@@ -618,7 +618,10 @@
 				if (canvas.closest('.ch-home-look-strip')) {
 					y = Math.max(8, Math.min(y, c.height - panel.offsetHeight - 8));
 				}
-				panel.style.left = `${Math.max(12, Math.min(x - panel.offsetWidth / 2, c.width - panel.offsetWidth - 12))}px`;
+				const mobileHero = canvas.closest('.ch-home-look-mosaic') && matchMedia('(max-width: 640px)').matches;
+				const leftEdge = mobileHero ? 12 - c.left : 12;
+				const rightEdge = mobileHero ? document.documentElement.clientWidth - c.left : c.width;
+				panel.style.left = `${Math.max(leftEdge, Math.min(x - panel.offsetWidth / 2, rightEdge - panel.offsetWidth - 12))}px`;
 				panel.style.top = `${Math.max(8, y)}px`;
 				panel.style.setProperty('--ch-hotspot-left', panel.style.left);
 				panel.style.setProperty('--ch-hotspot-top', panel.style.top);
