@@ -16,6 +16,8 @@ final class Chidemoon_Core_Look_Pages {
   } );
   add_action( 'init', array( __CLASS__, 'sync' ), 40 );
   add_action( 'template_redirect', array( __CLASS__, 'redirect_filter' ), 1 );
+  add_action( 'parse_request', array( __CLASS__, 'resolve_term_route' ) );
+  add_filter( 'page_link', array( __CLASS__, 'term_page_link' ), 10, 2 );
   add_action( 'wp_head', array( __CLASS__, 'head' ), 5 );
   add_filter( 'wp_robots', array( __CLASS__, 'robots' ) );
   add_filter( 'rank_math/frontend/description', static function( $description ) { $term = self::current_term(); return $term ? self::description( $term ) : $description; } );
@@ -70,9 +72,29 @@ final class Chidemoon_Core_Look_Pages {
   } finally { $wpdb->get_var( "SELECT RELEASE_LOCK('chidemoon_look_pages')" ); }
  }
  public static function url( WP_Term $term ): string {
-  $id = (int) get_term_meta( $term->term_id, '_chidemoon_look_page', true );
   $kind = 'chidemoon_style' === $term->taxonomy ? 'style' : 'room';
-  return home_url( '/shopthelook/' . $kind . '/' . $term->slug . '/' );
+  $slug = 'room' === $kind && 'terrace' === $term->slug ? 'trrace' : $term->slug;
+  return home_url( '/shopthelook/' . $kind . '/' . $slug . '/' );
+ }
+ public static function term_page_link( string $url, int $id ): string {
+  $term_id = (int) get_post_meta( $id, self::META, true );
+  $term = $term_id ? get_term( $term_id ) : null;
+  if ( $term instanceof WP_Term && in_array( $term->taxonomy, array( 'chidemoon_room', 'chidemoon_style' ), true )
+    && $id === (int) get_term_meta( $term_id, '_chidemoon_look_page', true ) && 'publish' === get_post_status( $id ) ) {
+   return self::url( $term );
+  }
+  return $url;
+ }
+ public static function resolve_term_route( WP $wp ): void {
+  if ( ! preg_match( '~^shopthelook/(room|style)/([^/]+)$~D', trim( $wp->request, '/' ), $parts ) ) { return; }
+  $slug = sanitize_title( rawurldecode( $parts[2] ) );
+  if ( 'room' === $parts[1] && 'trrace' === $slug ) { $slug = 'terrace'; }
+  if ( 'style' === $parts[1] && 'neoclassic' === $slug ) { $slug = 'neoclassical'; }
+  $term = get_term_by( 'slug', $slug, 'chidemoon_' . $parts[1] );
+  $id = $term ? (int) get_term_meta( $term->term_id, '_chidemoon_look_page', true ) : 0;
+  if ( ! $id || 'publish' !== get_post_status( $id ) || 'page' !== get_post_type( $id ) ) { return; }
+  unset( $wp->query_vars['error'], $wp->query_vars['pagename'], $wp->query_vars['name'] );
+  $wp->query_vars['page_id'] = $id;
  }
  public static function title( WP_Term $term ): string {
   return 'chidemoon_room' === $term->taxonomy ? 'ایده‌های چیدمون برای ' . $term->name : 'ایده‌های چیدمون به سبک ' . $term->name;
@@ -179,6 +201,17 @@ final class Chidemoon_Core_Look_Pages {
  public static function redirect_filter(): void {
   $path = wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH );
   $aliases = get_option( 'chidemoon_look_page_redirects', array() );
+  $term = self::current_term();
+  if ( $term && is_string( $path ) && ! is_preview() ) {
+   $canonical = get_permalink( get_queried_object_id() );
+   $canonical_path = wp_parse_url( $canonical, PHP_URL_PATH );
+   if ( str_starts_with( $path, '/shopthelook/' ) || str_starts_with( $path, '/shop-the-look/' ) ) {
+    if ( strtolower( $path ) !== strtolower( $canonical_path ) ) { wp_safe_redirect( $canonical, 301 ); exit; }
+    remove_action( 'template_redirect', 'redirect_canonical' );
+    remove_action( 'wp_head', 'hello_elementor_add_description_meta_tag' );
+    return;
+   }
+  }
   if ( is_string( $path ) && isset( $aliases[$path] ) && 'publish' === get_post_status( (int) $aliases[$path] ) ) { wp_safe_redirect( get_permalink( (int) $aliases[$path] ), 301 ); exit; }
   if ( self::current_term() ) { remove_action( 'wp_head', 'hello_elementor_add_description_meta_tag' ); }
   if ( ! is_page( 'shop-the-look' ) || is_preview() ) { return; }
