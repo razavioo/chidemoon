@@ -618,10 +618,15 @@
 				if (canvas.closest('.ch-home-look-strip')) {
 					y = Math.max(8, Math.min(y, c.height - panel.offsetHeight - 8));
 				}
-				const mobileHero = canvas.closest('.ch-home-look-mosaic') && matchMedia('(max-width: 640px)').matches;
-				const leftEdge = mobileHero ? 12 - c.left : 12;
-				const rightEdge = mobileHero ? document.documentElement.clientWidth - c.left : c.width;
-				panel.style.left = `${Math.max(leftEdge, Math.min(x - panel.offsetWidth / 2, rightEdge - panel.offsetWidth - 12))}px`;
+				const mobile = matchMedia('(max-width: 640px)').matches;
+				const homeStrip = mobile && canvas.closest('body.home .ch-home-look-strip');
+				const mobileHero = mobile && canvas.closest('.ch-home-look-mosaic');
+				const stripBounds = homeStrip && homeStrip.getBoundingClientRect();
+				const leftEdge = stripBounds ? Math.max(0, stripBounds.left) - c.left : mobileHero ? -c.left : 0;
+				const rightEdge = stripBounds ? Math.min(document.documentElement.clientWidth, stripBounds.right) - c.left :
+					mobileHero ? document.documentElement.clientWidth - c.left : c.width;
+				const gutter = homeStrip ? 6 : 12;
+				panel.style.left = `${Math.max(leftEdge + gutter, Math.min(x - panel.offsetWidth / 2, rightEdge - panel.offsetWidth - gutter))}px`;
 				panel.style.top = `${Math.max(8, y)}px`;
 				panel.style.setProperty('--ch-hotspot-left', panel.style.left);
 				panel.style.setProperty('--ch-hotspot-top', panel.style.top);

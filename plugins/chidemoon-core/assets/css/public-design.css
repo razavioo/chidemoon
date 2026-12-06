@@ -3894,6 +3894,14 @@ body :is(.ch-native-card--product .ch-product-card-actions, .ch-result-card, .ch
   width: min(244px, calc(100vw - 24px));
   max-width: none;
  }
+ body.home .ch-home-look-strip .ch-scene-canvas .ch-scene-popover:not([hidden]) {
+  position: absolute;
+  inset: auto !important;
+  left: var(--ch-hotspot-left, 8px) !important;
+  top: var(--ch-hotspot-top, 8px) !important;
+  width: min(244px, calc(100vw - 32px));
+  max-width: none;
+ }
 }
 
 /* Separate homepage sections with spacing and alternating surfaces. */
