@@ -3832,19 +3832,6 @@ body :is(.ch-native-card--product .ch-product-card-actions, .ch-result-card, .ch
  }
 }
 
-@media (max-width: 640px) {
- .ch-scene-canvas .ch-scene-popover:not([hidden]),
- .chidemoon-shop-the-look__canvas .chidemoon-shop-the-look__tooltip:not([hidden]) {
-  --look-thumbnail-width: 76px;
-  position: fixed;
-  inset: auto 12px calc(var(--chidemoon-compare-bar-height, 0px) + 12px + env(safe-area-inset-bottom)) !important;
-  width: auto;
-  max-width: none;
-  padding: 14px;
-  z-index: 40;
- }
-}
-
 /* Keep the homepage hotspot card anchored to its scene. */
 .ch-home-look-mosaic .ch-scene-canvas .ch-scene-popover:not([hidden]) {
  position: absolute;

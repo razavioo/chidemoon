@@ -17,7 +17,6 @@
 .chidemoon-shop-the-look__fallback li { align-items: center; background: var(--chidemoon-surface, #fff); border: 1px solid var(--chidemoon-line, rgba(23,63,53,.17)); display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; padding: .75rem 1rem; }
 .chidemoon-shop-the-look__fallback li a { color: var(--chidemoon-forest); font-weight: 700; }
 @keyframes chidemoon-look-pulse { 0%, 100% { opacity: .7; transform: scale(1); } 50% { opacity: 0; transform: scale(1.35); } }
-@media (max-width: 640px) { .chidemoon-shop-the-look__tooltip--mobile { bottom: calc(var(--chidemoon-compare-bar-height, 0px) + 1.75rem + env(safe-area-inset-bottom)); inset-inline: .75rem !important; max-height: min(65dvh, 28rem); max-width: none; position: fixed; top: auto !important; width: auto; } }
 @media (prefers-reduced-motion: reduce) { .chidemoon-shop-the-look__hotspot::after { animation: none; } .chidemoon-shop-the-look__hotspot { transition: none; } }
 /* Compact hotspot product card */
 .chidemoon-shop-the-look__tooltip{box-sizing:border-box;width:min(280px,calc(100% - 16px));max-width:min(280px,calc(100% - 16px));max-height:none;border-radius:8px;overflow:hidden}

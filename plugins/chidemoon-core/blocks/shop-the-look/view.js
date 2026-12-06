@@ -16,13 +16,8 @@
 		}
 
 		function place(spot, tooltip) {
-			tooltip.classList.remove('chidemoon-shop-the-look__tooltip--mobile');
 			tooltip.style.left = '';
 			tooltip.style.top = '';
-			if (window.matchMedia('(max-width: 640px)').matches) {
-				tooltip.classList.add('chidemoon-shop-the-look__tooltip--mobile');
-				return;
-			}
 			var canvas = root.querySelector('.chidemoon-shop-the-look__canvas');
 			if (!canvas) return;
 			var canvasRect = canvas.getBoundingClientRect();
@@ -47,7 +42,6 @@
 			hotspots.forEach(function (spot) { spot.setAttribute('aria-expanded', 'false'); });
 			tooltips.forEach(function (tooltip) {
 				tooltip.hidden = true;
-				tooltip.classList.remove('chidemoon-shop-the-look__tooltip--mobile');
 				tooltip.style.left = '';
 				tooltip.style.top = '';
 			});
