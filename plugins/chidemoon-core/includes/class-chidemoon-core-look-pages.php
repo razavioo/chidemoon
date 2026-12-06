@@ -73,8 +73,7 @@ final class Chidemoon_Core_Look_Pages {
  }
  public static function url( WP_Term $term ): string {
   $kind = 'chidemoon_style' === $term->taxonomy ? 'style' : 'room';
-  $slug = 'room' === $kind && 'terrace' === $term->slug ? 'trrace' : $term->slug;
-  return home_url( '/shopthelook/' . $kind . '/' . $slug . '/' );
+  return home_url( '/shopthelook/' . $kind . '/' . $term->slug . '/' );
  }
  public static function term_page_link( string $url, int $id ): string {
   $term_id = (int) get_post_meta( $id, self::META, true );
