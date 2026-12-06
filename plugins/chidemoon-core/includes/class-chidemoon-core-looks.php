@@ -40,6 +40,13 @@ final class Chidemoon_Core_Looks {
   add_action( 'admin_notices', static function(): void {
    $key = 'chidemoon_look_error_' . get_current_user_id(); $error = get_transient( $key );
    if ( $error ) { delete_transient( $key ); echo '<div class="notice notice-error"><p>' . esc_html( $error ) . '</p></div>'; }
+   $post = get_post();
+   if ( 'post' !== ( get_current_screen()->base ?? '' ) || ! $post || self::POST_TYPE !== $post->post_type ) { return; }
+   foreach ( self::relationships( $post->ID ) as $row ) {
+    if ( null !== $row['hotspot_x'] && null !== $row['hotspot_y'] && $row['hotspot_approved'] ) { continue; }
+    echo '<div class="notice notice-warning"><p>' . esc_html( 'برای نمایش نقاط روی عکس، جای هات‌اسپات محصولات را مشخص کنید، گزینهٔ تأیید را بزنید و چیدمان را ذخیره کنید.' ) . '</p></div>';
+    break;
+   }
   } );
   add_filter( 'the_content', array( __CLASS__, 'render_content' ), 25 );
   add_filter( 'hello_elementor_page_title', static function ( bool $show ): bool {
@@ -288,7 +295,7 @@ final class Chidemoon_Core_Looks {
   }
   return '<div class="'.($hero?'ch-home-look-mosaic':'ch-home-look-strip').'" aria-label="'.($hero?'چیدمان‌های پیشنهادی':'چیدمان‌های قابل خرید').'">'.implode('',$cards).'</div>';
  }
- /** Fetch the newest eligible scenes within the selected room, not a global subset. */
+ /** Fetch the newest published scenes with an image within the selected room. */
  public static function home_tab_cards( string $room = '', int $limit = 12 ): string {
   $cards = array();
   for ( $page = 1; count( $cards ) < $limit; ++$page ) {
@@ -298,7 +305,7 @@ final class Chidemoon_Core_Looks {
    foreach ( $scenes as $scene ) {
     if ( self::POST_TYPE === $scene->post_type && get_post_meta( $scene->ID, '_chidemoon_reycob_scene', true ) ) { continue; }
     $content = self::render( $scene->ID, '', false );
-    if ( ! str_contains( $content, 'class="ch-scene-point"' ) && ! str_contains( $content, 'class="chidemoon-shop-the-look__hotspot"' ) ) { continue; }
+    if ( '' === $content ) { continue; }
     $content = str_replace( 'ch-scene-' . $scene->ID . '-', 'ch-home-tabs-' . $scene->ID . '-', $content );
     $cards[] = self::strip_card( $scene, $content );
     if ( count( $cards ) >= $limit ) { break; }
@@ -398,12 +405,13 @@ final class Chidemoon_Core_Looks {
   $spots = array();
   // Publishing a Look Studio draft also publishes its saved hotspot positions.
   $published_studio_look = 'publish' === get_post_status( $id ) && (int) get_post_meta( $id, '_chidemoon_ai_last_job_id', true ) > 0;
+  $editor_preview = is_preview() && current_user_can( 'edit_post', $id );
   foreach ( self::relationships( $id ) as $row ) {
    $product = ! empty( $row['product_id'] ) ? wc_get_product( (int) $row['product_id'] ) : false;
    if ( ! $product instanceof WC_Product || ! Chidemoon_Core_Affiliate::is_publicly_eligible( $product ) ) {
     continue;
    }
-   if ( null !== $row['hotspot_x'] && null !== $row['hotspot_y'] && ( $row['hotspot_approved'] || $published_studio_look ) ) { $spots[] = array( 'product_id' => $product->get_id(), 'x' => (float) $row['hotspot_x'], 'y' => (float) $row['hotspot_y'] ); }
+   if ( null !== $row['hotspot_x'] && null !== $row['hotspot_y'] && ( $row['hotspot_approved'] || $published_studio_look || $editor_preview ) ) { $spots[] = array( 'product_id' => $product->get_id(), 'x' => (float) $row['hotspot_x'], 'y' => (float) $row['hotspot_y'] ); }
   }
   $image = get_post_thumbnail_id( $id );
   $canvas = self::scene_canvas( (int) $image, $spots, $include_details && get_queried_object_id() === $id );

@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) exit;
 final class Chidemoon_Core_Primary_Facets {
  public const VALUES = [
 'chidemoon_style'=>['classic'=>'کلاسیک','neoclassical'=>'نئو کلاسیک','modern'=>'مدرن','iranian'=>'ایرانی','minimal'=>'مینیمال','french'=>'فرانسوی','boho'=>'بوهو'],
-'chidemoon_room'=>['living-room'=>'پذیرایی','kitchen'=>'آشپزخانه','dining-room'=>'غذاخوری','bedroom'=>'اتاق خواب','kids-room'=>'اتاق کودک و نوجوان','entryway'=>'راهرو','home-office'=>'اتاق کار','outdoor'=>'فضای باز','bathroom'=>'حمام و سرویس بهداشتی','laundry'=>'لاندری'],
+'chidemoon_room'=>['living-room'=>'پذیرایی','kitchen'=>'آشپزخانه','dining-room'=>'غذاخوری','bedroom'=>'اتاق خواب','kids-room'=>'اتاق کودک و نوجوان','entryway'=>'راهرو','home-office'=>'اتاق کار','outdoor'=>'بالکن و تراس','bathroom'=>'حمام و سرویس بهداشتی','laundry'=>'لاندری'],
 'pa_color'=>['navy'=>'سرمه‌ای','cream'=>'کرم','white'=>'سفید','burgundy'=>'زرشکی','red'=>'قرمز','blue'=>'آبی','black'=>'مشکی','pink'=>'صورتی','yellow'=>'زرد','orange'=>'نارنجی','purple'=>'بنفش','green'=>'سبز','brown'=>'قهوه‌ای','gray'=>'طوسی'] ];
  public static function values($tax){return self::VALUES[$tax==='chidemoon_look_color'?'pa_color':$tax]??[];}
  public static function terms($tax){$values=self::values($tax);return get_terms(['taxonomy'=>$tax,'hide_empty'=>false,'slug'=>array_keys($values),'orderby'=>'include']);}

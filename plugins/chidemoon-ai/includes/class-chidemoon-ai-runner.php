@@ -316,7 +316,7 @@ class Chidemoon_AI_Runner {
 			$assessment = array(
 				'title' => 'چیدمان نیازمند بررسی تطابق',
 				'excerpt' => 'پیش از انتشار، تطابق تصویر با محصولات را بررسی کنید و نقاط خرید را دستی قرار دهید.',
-				'hotspots' => array(),
+				'hotspots' => Chidemoon_AI_Look::review_hotspots( $vision, $product_ids ),
 			);
 		}
 		$hotspots = $assessment['hotspots'];

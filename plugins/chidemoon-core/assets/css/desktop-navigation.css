@@ -285,12 +285,14 @@
   margin-block-start: 4px;
  }
 
- .ch-discovery-links .ch-discovery-links {
+ .ch-discovery-page .ch-discovery-links .ch-discovery-links {
   margin-inline-start: 12px;
  }
 
  .ch-discovery-menu-categories .ch-discovery-links a {
-  --ch-discovery-icon-size: 22px;
+  --ch-discovery-icon-size: 28px;
+  justify-content: flex-start;
+  text-align: start;
   padding: 4px 8px;
   gap: 8px;
   font-size: 14px;

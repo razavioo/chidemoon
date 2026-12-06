@@ -18,14 +18,21 @@ class Chidemoon_AI_Look {
 		if ( is_wp_error( $result ) || ! is_array( $result ) || true !== ( $result['products_match'] ?? null ) ) { return $error(); }
 		$title = $result['title'] ?? ''; $excerpt = $result['excerpt'] ?? '';
 		if ( ! is_string( $title ) || ! is_string( $excerpt ) || ! preg_match( '/[آ-ی]/u', $title ) || mb_strlen( $title ) > 100 || '' === trim( $excerpt ) || mb_strlen( $excerpt ) > 500 ) { return $error(); }
-		$spots = $result['hotspots'] ?? null; if ( ! is_array( $spots ) || count( $spots ) !== count( $product_ids ) ) { return $error(); }
+		$clean = self::review_hotspots( $result, $product_ids );
+		if ( count( (array) ( $result['hotspots'] ?? null ) ) !== count( $product_ids ) || count( $clean ) !== count( $product_ids ) ) { return $error(); }
+		return array( 'title' => sanitize_text_field( $title ), 'excerpt' => sanitize_textarea_field( $excerpt ), 'hotspots' => $clean );
+	}
+
+	public static function review_hotspots( array $result, array $product_ids ): array {
+		$spots = $result['hotspots'] ?? null;
+		if ( ! is_array( $spots ) ) { return array(); }
 		$seen = array(); $clean = array();
 		foreach ( $spots as $spot ) {
 			$id = $spot['product_id'] ?? 0; $x = $spot['x'] ?? null; $y = $spot['y'] ?? null;
-			if ( ! is_int( $id ) || ! in_array( $id, $product_ids, true ) || isset( $seen[$id] ) || ! is_numeric( $x ) || ! is_numeric( $y ) || ! is_finite( (float) $x ) || ! is_finite( (float) $y ) || $x < 0 || $x > 100 || $y < 0 || $y > 100 ) { return $error(); }
+			if ( ! is_int( $id ) || ! in_array( $id, $product_ids, true ) || isset( $seen[$id] ) || ! is_numeric( $x ) || ! is_numeric( $y ) || ! is_finite( (float) $x ) || ! is_finite( (float) $y ) || $x < 0 || $x > 100 || $y < 0 || $y > 100 ) { continue; }
 			$seen[$id] = true; $clean[] = array( 'productId' => $id, 'x' => (float) $x, 'y' => (float) $y );
 		}
-		return array( 'title' => sanitize_text_field( $title ), 'excerpt' => sanitize_textarea_field( $excerpt ), 'hotspots' => $clean );
+		return $clean;
 	}
 	public const MAX_PRODUCTS     = 6;
 	public const MIN_PRODUCTS     = 1;
