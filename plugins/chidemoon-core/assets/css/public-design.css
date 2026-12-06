@@ -1944,20 +1944,19 @@ body .ch-footer.e-con .ch-footer-about .ch-brand-logo {
 }
 
 @media (width < 600px) {
-	body .ch-footer.e-con { padding: 24px 20px; }
-	body .ch-footer.e-con > .e-con-inner { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+	body .ch-footer.e-con { padding: 16px; }
+	body .ch-footer.e-con > .e-con-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 	body .ch-footer.e-con .ch-footer-about {
 		align-items: center;
-		column-gap: 16px;
-		row-gap: 8px;
+		column-gap: 12px;
+		padding-block-end: 12px;
 	}
 	.ch-footer .ch-footer-about .ch-brand-logo { grid-row: auto; }
-	.ch-footer .ch-footer-about .elementor-widget-text-editor:not(.ch-footer-tagline) { grid-column: 1 / -1; }
-	.ch-footer .ch-footer-tagline p { margin: 0; font-size: 20px; white-space: nowrap; }
-	body .ch-footer.e-con .ch-footer-links + .ch-footer-links {
-		padding-block-start: 20px;
-		border-block-start: 1px solid var(--chidemoon-line);
-	}
+	.ch-footer .ch-footer-about .elementor-widget-text-editor:not(.ch-footer-tagline) { display: none; }
+	.ch-footer .ch-footer-tagline p { margin: 0; font-size: 17px; }
+	.ch-footer .ch-footer-links .elementor-heading-title { margin: 0; font-size: 14px; line-height: 22px; }
+	.ch-footer .ch-footer-nav .elementor-icon-list-text { font-size: 13px; }
+	.ch-footer .ch-footer-nav .elementor-icon-list-item a { gap: 4px; }
 }
 
 /* Product stories follow the introduction and keep their real editorial context. */
