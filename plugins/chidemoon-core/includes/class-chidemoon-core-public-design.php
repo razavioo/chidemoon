@@ -30,6 +30,10 @@ final class Chidemoon_Core_Public_Design {
 		add_filter( 'term_name', array( __CLASS__, 'normalize_persian' ), 100 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 30 );
 		add_filter( 'comment_form_logged_in', '__return_empty_string' );
+		add_filter( 'comment_form_fields', static function ( array $fields ): array {
+			unset( $fields['url'], $fields['cookies'] );
+			return $fields;
+		} );
 		add_filter( 'comment_form_defaults', static function ( array $defaults ): array {
 			$defaults['title_reply'] = 'دیدگاهت را بنویس';
 			$defaults['label_submit'] = 'ثبت دیدگاه';

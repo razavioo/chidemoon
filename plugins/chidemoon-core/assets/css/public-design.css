@@ -1191,7 +1191,6 @@ body .ch-sort-select .ch-sort-trigger { display: flex; align-items: center; just
 body .ch-sort-select .ch-sort-option { display: flex; align-items: center; justify-content: space-between; inline-size: 100%; min-block-size: 42px; padding: 9px 12px; border: 0; border-radius: 7px; background: transparent; color: var(--chidemoon-ink); text-align: start; }
 body .ch-sort-select .ch-sort-option:is(:hover, :focus-visible) { background: #f3f6f3; outline: none; box-shadow: none; }
 body .ch-sort-select .ch-sort-option[aria-checked="true"] { background: #edf4ee; color: var(--chidemoon-forest); font-weight: 600; }
-.ch-sort-option[aria-checked="true"]::after { content: 'âœ“'; font-size: 14px; }
 body .ch-sort-select .ch-sort-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) { border-color: #9cb4a3; outline: none; box-shadow: none; background: #fff; }
 @media (max-width: 600px) { .woocommerce-ordering .ch-sort-select { flex: 1; max-inline-size: 240px; } }
 @media (max-width: 600px) {
@@ -2542,6 +2541,11 @@ body .ch-archive .elementor-loop-container,
 body .ch-listing .elementor-posts-container,
 body .ch-archive .elementor-posts-container,
 body .ch-catalog-layout.e-con { gap: var(--ch-layout-gap); }
+/* Size the results to the full product grid as pagination appends cards. */
+body .ch-catalog-results.e-con {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+}
 .ch-breadcrumb-shell { padding-block-start: 24px; }
 body .elementor main.ch-main:has(.ch-category-panel) { padding-block: 24px; gap: 16px; }
 @media (min-width: 768px) and (max-width: 1050px) {
@@ -2793,8 +2797,11 @@ body #respond #commentform .form-submit #submit {
  color: #fff;
  font-size: inherit;
 }
-@media (max-width: 420px) {
- body #respond #commentform { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 767px) {
+ body .comments-area { margin-block: 12px; padding-block: 8px; }
+ body #respond #commentform { gap: 6px 8px; }
+ body #respond #commentform .comment-notes { line-height: 1.4; }
+ body #respond #commentform #comment { block-size: 64px; min-block-size: 64px; }
 }
 .ch-look-detail .chidemoon-shop-the-look__fallback{display:none}
 .ch-look-detail .ch-look-palette:empty{display:none}

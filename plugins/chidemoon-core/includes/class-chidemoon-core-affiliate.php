@@ -19,6 +19,8 @@ final class Chidemoon_Core_Affiliate {
 	private const REDIRECT_QUERY_VAR = 'chidemoon_affiliate_product';
 	private const BASALAM_PUBLIC_LINK = 'https://a.bslm.ir/api/v1/tracking/click/g/1301c85b4df57144597418b50a36765a';
 
+	private const AFFILIO_PUBLIC_LINK = 'https://aflo.ir/GXpzem4HQe?p={redirect_to}';
+
 	public static function register(): void {
 		add_filter( 'woocommerce_get_price_html', array( __CLASS__, 'price_source' ), 200, 2 );
 		add_action( 'init', array( __CLASS__, 'register_redirect_rewrite' ) );
@@ -391,9 +393,9 @@ final class Chidemoon_Core_Affiliate {
 			return '';
 		}
 
-		$basalam_link = self::basalam_tracking_url( $product, $destination );
-		if ( $basalam_link !== $destination ) {
-			return $basalam_link;
+		$marketplace_link = self::marketplace_tracking_url( $product, $destination );
+		if ( $marketplace_link !== $destination ) {
+			return $marketplace_link;
 		}
 
 		return add_query_arg(
@@ -406,10 +408,10 @@ final class Chidemoon_Core_Affiliate {
 		);
 	}
 
-	private static function basalam_tracking_url( WC_Product $product, string $destination ): string {
+	private static function marketplace_tracking_url( WC_Product $product, string $destination ): string {
 		$parts = wp_parse_url( $destination );
 		$host  = strtolower( $parts['host'] ?? '' );
-		if ( ! in_array( $host, array( 'basalam.com', 'www.basalam.com' ), true ) || isset( $parts['user'] ) ) {
+		if ( ! in_array( $host, array( 'basalam.com', 'www.basalam.com', 'digikala.com', 'www.digikala.com' ), true ) || isset( $parts['user'] ) ) {
 			return $destination;
 		}
 
@@ -417,6 +419,10 @@ final class Chidemoon_Core_Affiliate {
 		$source_keys[] = $product->get_meta( self::META_SOURCE_KEY, true );
 		foreach ( $source_keys as $source_key ) {
 			if ( is_string( $source_key ) && str_starts_with( $source_key, 'kalahamoon:' ) ) {
+				if ( in_array( $host, array( 'digikala.com', 'www.digikala.com' ), true ) ) {
+					return str_replace( '{redirect_to}', rawurlencode( $destination ), self::AFFILIO_PUBLIC_LINK );
+				}
+
 				return self::BASALAM_PUBLIC_LINK . '?b64=' . rawurlencode( base64_encode( $destination ) );
 			}
 		}
@@ -514,7 +520,7 @@ final class Chidemoon_Core_Affiliate {
 		// External merchant destination validated by is_allowed_affiliate_url()
 		// inside get_affiliate_url(). wp_safe_redirect() would reject every
 		// off-site merchant host, so wp_redirect() is intentional here.
-		wp_redirect( self::basalam_tracking_url( $product, $url ), 302, 'Chidemoon Core' );
+		wp_redirect( self::marketplace_tracking_url( $product, $url ), 302, 'Chidemoon Core' );
 		exit;
 	}
 

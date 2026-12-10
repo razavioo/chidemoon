@@ -98,9 +98,11 @@ final class Chidemoon_Core_Product_Recommendations {
  public static function markup( int $id ): string {
   $sets=self::select($id);$html='<div class="ch-product-recommendations">';
   foreach(['similar'=>'محصولات مشابه','complementary'=>'محصولات مکمل'] as $kind=>$title){
+   $row = $sets[$kind] ? self::product_row( $sets[$kind] ) : '';
+   if ( 'complementary' === $kind && '' === $row ) { continue; }
    $html.='<section class="ch-recommendation-section" aria-labelledby="ch-recommendation-'.$kind.'"><h2 id="ch-recommendation-'.$kind.'">'.$title.'</h2>';
    if(!$sets[$kind]){$html.='<p class="ch-recommendation-empty">در حال حاضر پیشنهاد موجودی برای این محصول نداریم.</p></section>';continue;}
-   $html .= self::product_row( $sets[$kind] ) . '</section>';
+   $html .= $row . '</section>';
   }return $html.'</div>';
  }
  public static function comparison( array $products ): string {

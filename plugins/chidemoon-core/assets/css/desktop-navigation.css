@@ -262,6 +262,11 @@
   gap: 16px 8px;
  }
 
+ .ch-discovery-menu-categories .ch-discovery-groups:has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 224px));
+  justify-content: start;
+ }
+
  @media (max-width: 1149px) {
   .ch-discovery-menu-categories .ch-discovery-groups:has(> :nth-child(4):last-child) {
    grid-template-columns: repeat(2, minmax(0, 1fr));

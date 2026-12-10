@@ -298,7 +298,7 @@ class Chidemoon_AI_Runner {
 			$review_images[] = (int) get_post_thumbnail_id( $pid );
 			$products_ctx[] = array( 'id' => $pid, 'name' => get_the_title( $pid ), 'reference_image_numbers' => array( count( $review_images ) ) );
 		}
-		$vision = $provider->analyze_image( $review_images, $products_ctx, 'Compare the generated room against every numbered product reference. Allow natural changes in lighting and perspective. On a match, provide a short Persian title, Persian excerpt, and one hotspot per product.' );
+		$vision = $provider->analyze_image( $review_images, $products_ctx, 'Compare the generated room against every numbered product reference. Allow natural changes in lighting and perspective. Provide hotspots for all identifiable products even when products_match is false because another product is missing or changed. Omit only products you cannot confidently locate. Provide a short Persian title and excerpt.' );
 		if ( is_wp_error( $vision ) ) {
 			$assessment = new WP_Error( 'chidemoon_ai_look_vision_unavailable', 'بررسی تطابق عکس با محصولات انجام نشد. اتصال تحلیل تصویر را در تنظیمات لوک استودیو بررسی کنید.' );
 		} elseif ( false === ( $vision['products_match'] ?? null ) ) {
@@ -313,10 +313,22 @@ class Chidemoon_AI_Runner {
 			return;
 		}
 		if ( $manual_review ) {
+			$review_hotspots = Chidemoon_AI_Look::review_hotspots( $vision, $product_ids );
+			if ( count( $review_hotspots ) < count( $product_ids ) ) {
+				$location_review = $provider->analyze_image( $review_images, $products_ctx, 'Locate each clearly identifiable reference product independently in image 1. Return its actual product ID and the center of the visible item as x/y percentages. Include every confident location even if products_match is false. Do not assign coordinates to missing or unidentifiable items.' );
+				if ( is_array( $location_review ) ) {
+					$existing_ids = array_column( $review_hotspots, 'productId' );
+					foreach ( Chidemoon_AI_Look::review_hotspots( $location_review, $product_ids ) as $spot ) {
+						if ( ! in_array( $spot['productId'], $existing_ids, true ) ) {
+							$review_hotspots[] = $spot;
+						}
+					}
+				}
+			}
 			$assessment = array(
 				'title' => 'چیدمان نیازمند بررسی تطابق',
 				'excerpt' => 'پیش از انتشار، تطابق تصویر با محصولات را بررسی کنید و نقاط خرید را دستی قرار دهید.',
-				'hotspots' => Chidemoon_AI_Look::review_hotspots( $vision, $product_ids ),
+				'hotspots' => $review_hotspots,
 			);
 		}
 		$hotspots = $assessment['hotspots'];
