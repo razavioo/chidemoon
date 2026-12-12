@@ -267,7 +267,7 @@ body .ch-look-page .ch-look-actions button.chidemoon-compare-control:is(:hover, 
  .ch-look-page .ch-look-figure + .ch-look-list { align-self: start; height: 100%; max-height: 580px; }
  .ch-look-page .ch-look-figure + .ch-look-list:has(.ch-look-item:only-child) { max-height: 300px; min-height: 280px; }
  .ch-look-page .ch-look-rail .ch-look-item { flex-grow: 0; }
- .ch-look-page .ch-look-rail { justify-content: safe space-evenly; }
+ .ch-look-page .ch-look-rail { justify-content: space-evenly; }
  .ch-look-page .ch-look-figure:only-of-type:not(:has(+ .ch-look-list)) { width: min(100%, var(--photo-width)); justify-self: center; }
 }
 @media (max-width: 1024px) {
