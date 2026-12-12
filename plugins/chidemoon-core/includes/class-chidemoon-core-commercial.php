@@ -133,6 +133,9 @@ final class Chidemoon_Core_Commercial {
   return is_array( $inventory ) && ( $inventory['observedAt'] ?? null ) === ( $availability['observedAt'] ?? null ) && 'in_stock' === self::availability( $product ) && ( $inventory['quantity'] ?? 0 ) > 0
    ? '<p class="ch-product-merchant-quantity">موجودی فروشگاه: ' . esc_html( number_format_i18n( (int) $inventory['quantity'] ) ) . ' عدد</p>' : '';
  }
- public static function review_label( array $args ): array { $args['title_reply'] = 'دیدگاهت را بنویس'; $args['label_submit'] = 'ثبت دیدگاه'; $args['comment_notes_after'] = '<p>دیدگاهت پس از بررسی منتشر می شود.</p>'; return $args; }
+ public static function review_label( array $args ): array {
+  unset( $args['title_reply'], $args['label_submit'], $args['comment_notes_before'], $args['comment_notes_after'] );
+  return $args;
+ }
  public static function moderate_review( $approved, array $comment ) { return 'product' === get_post_type( (int) ( $comment['comment_post_ID'] ?? 0 ) ) && ! is_wp_error( $approved ) && 'spam' !== $approved && 'trash' !== $approved ? 0 : $approved; }
 }

@@ -2402,7 +2402,11 @@ body.search .ch-search.e-con {
  --gap: 0px;
  padding-block-start: var(--padding-top);
 }
-body.search .ch-search > .e-con-inner { gap: 0; }
+body.search .ch-search > .e-con-inner {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+ gap: 0;
+}
 body.search .ch-search :is(.ch-eyebrow, .ch-page-search-caption) { display: none; }
 body.search .ch-search .ch-search-query {
  font-size: clamp(24px, 3vw, 36px);
@@ -2749,8 +2753,8 @@ body.single-chidemoon_look .comments-area {
  text-align: start;
 }
 .ch-product-single #product-reviews { padding-block: 0 24px; }
-.ch-product-single #reviews { padding-block-start: clamp(28px, 3vw, 36px); }
-body #reviews #comments { margin-block-end: 16px; }
+.ch-product-single #reviews { padding-block-start: 12px; }
+body #reviews #comments { margin-block-end: 8px; }
 body #reviews #comments .woocommerce-noreviews { margin: 0; line-height: 1.6; }
 body :is(.comments-area, #reviews, #respond.comment-respond) :is(.comments-title, .woocommerce-Reviews-title, .comment-reply-title) {
  display: block;
@@ -2768,11 +2772,6 @@ body #respond #commentform {
 body #respond #commentform > :is(p, div) { grid-column: 1 / -1; min-inline-size: 0; margin: 0; }
 body #respond #commentform > :is(.comment-form-author, .comment-form-email) { grid-column: auto; }
 body #respond #commentform label { display: block; margin-block-end: 3px; }
-body #respond #commentform .comment-form-cookies-consent label { display: inline; }
-/* WooCommerce adds paragraph margins on top of the form's grid gaps. */
-body #reviews #respond #commentform > :is(p, div) { margin-block: 0; }
-body #reviews #respond #commentform label { line-height: 1.5; margin-block-end: 4px; }
-body #reviews #respond #commentform .comment-form-cookies-consent label { margin-block-end: 0; }
 body #reviews #respond .comment-form-rating p.stars { margin: 0; line-height: 1; }
 body #reviews #respond .comment-form-rating p.stars > span { display: inline-flex; vertical-align: top; }
 body #respond #commentform :is(input[type="text"], input[type="email"], input[type="url"], #comment) {
@@ -2862,6 +2861,38 @@ html, body, * {
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
 *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+html {
+  direction: ltr;
+  scrollbar-width: auto;
+  scrollbar-color: #53756b #f1ede4;
+  -ms-overflow-style: auto;
+}
+html[dir="rtl"] > body { direction: rtl; }
+@media (max-width: 767px) {
+  html[dir="rtl"] { direction: rtl; }
+  html, body { overflow-x: clip; }
+  body.single-product .woocommerce-product-gallery__image { overflow: hidden; }
+}
+@media (pointer: coarse) {
+  html, body { touch-action: pan-x pan-y; }
+  body :is(input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="number"], input[type="tel"], input[type="url"], input[type="password"], select, textarea) {
+    font-size: max(16px, 1em);
+  }
+}
+html::-webkit-scrollbar {
+  display: revert;
+  width: 14px;
+  height: revert;
+}
+html::-webkit-scrollbar-track { background: #f1ede4; }
+html::-webkit-scrollbar-thumb {
+  background: #53756b;
+  border: 2px solid #f1ede4;
+  border-radius: 999px;
+}
+@supports (scrollbar-color: auto) and selector(::-webkit-scrollbar) {
+  html { scrollbar-color: auto; }
+}
 /* Some component styles re-enable a thin scrollbar; keep the indicator hidden
  * on filter and overlay scrollports while preserving wheel/touch scrolling. */
 :where(.ch-sidebar-filters .ch-filter-options,

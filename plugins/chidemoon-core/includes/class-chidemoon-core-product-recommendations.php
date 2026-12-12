@@ -56,9 +56,12 @@ final class Chidemoon_Core_Product_Recommendations {
   $targets=array_values(array_diff($targets,$leaves));$result=['similar'=>[],'complementary'=>[]];
   $origin=wc_get_product($id);$facets=[];foreach(['chidemoon_style','chidemoon_room','pa_color','pa_material'] as $tax)$facets[$tax]=wp_get_object_terms($id,$tax,['fields'=>'ids']);
   $rank=static function($p)use($facets,$origin){$score=0;foreach($facets as $tax=>$ids){if(!is_wp_error($ids)&&$ids){$other=wp_get_object_terms($p->get_id(),$tax,['fields'=>'ids']);if(!is_wp_error($other))$score+=count(array_intersect($ids,$other))*10;}}$price=(float)$p->get_price();$base=(float)$origin->get_price();if($price>0&&$base>0)$score+=max(0,5-abs(log($price/$base)));return $score;};
-  foreach(['similar'=>$leaves,'complementary'=>$targets] as $kind=>$cats){
+  // Older bedspreads were filed directly under bedding.
+  $similar_categories = in_array( 'bedspread', $leaves, true ) ? array_merge( $leaves, array( 'bedding' ) ) : $leaves;
+  foreach(['similar'=>$similar_categories,'complementary'=>$targets] as $kind=>$cats){
    $pool=[];foreach($cats as $cat){$bucket=[];foreach(wc_get_products(['status'=>'publish','visibility'=>'visible','category'=>[$cat],'exclude'=>[$id],'limit'=>48,'orderby'=>'date','order'=>'DESC']) as $p){
      if(!Chidemoon_Core_Affiliate::is_offer_available($p)||!$p->get_image_id())continue;
+     if ( 'similar' === $kind && 'bedding' === $cat && in_array( 'bedspread', $leaves, true ) && ! preg_match( '/رو[\s\x{200c}]*تختی/u', $p->get_name() ) ) { continue; }
      if($kind==='complementary'&&(in_array($p->get_id(),$result['similar'],true)||has_term($leaves,'product_cat',$p->get_id())))continue;
      if($kind==='complementary'&&in_array($cat,['tea-sets','mug-jug'],true)&&array_intersect($leaves,['coffee-maker','espresso-maker'])&&!preg_match('/فنجان|ماگ|لاته|لیوان|کاپ/u',$p->get_name()))continue;
      if($kind==='complementary'&&$cat==='floor-bedside-lamps'&&array_intersect($leaves,['bedspread','blankets','bedding'])&&!preg_match('/رومیزی|رو میزی|چراغ خواب|چراغخواب|کنار تخت/u',$p->get_name()))continue;
@@ -96,14 +99,14 @@ final class Chidemoon_Core_Product_Recommendations {
  }
 
  public static function markup( int $id ): string {
-  $sets=self::select($id);$html='<div class="ch-product-recommendations">';
+  $sets=self::select($id);$html='';
   foreach(['similar'=>'محصولات مشابه','complementary'=>'محصولات مکمل'] as $kind=>$title){
    $row = $sets[$kind] ? self::product_row( $sets[$kind] ) : '';
-   if ( 'complementary' === $kind && '' === $row ) { continue; }
+   if ( '' === $row ) { continue; }
    $html.='<section class="ch-recommendation-section" aria-labelledby="ch-recommendation-'.$kind.'"><h2 id="ch-recommendation-'.$kind.'">'.$title.'</h2>';
-   if(!$sets[$kind]){$html.='<p class="ch-recommendation-empty">در حال حاضر پیشنهاد موجودی برای این محصول نداریم.</p></section>';continue;}
    $html .= $row . '</section>';
-  }return $html.'</div>';
+  }
+  return '' === $html ? '' : '<div class="ch-product-recommendations">' . $html . '</div>';
  }
  public static function comparison( array $products ): string {
   if(!$products)return '';

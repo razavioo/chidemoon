@@ -1,6 +1,16 @@
 (function () {
 	'use strict';
 
+	// iOS WebKit can start a page pinch despite the CSS touch-action rule.
+	const cancelPagePinch = event => {
+		if (event.cancelable && (!event.touches || event.touches.length > 1)) {
+			event.preventDefault();
+		}
+	};
+	for (const type of ['touchstart', 'touchmove', 'gesturestart', 'gesturechange']) {
+		document.addEventListener(type, cancelPagePinch, { capture: true, passive: false });
+	}
+
 	const horizontalRows = [
 		'.ch-home-look-strip', '.ch-home-room-tabs', '.ch-recommendation-row',
 		'.ch-home-products-row .elementor-loop-container',

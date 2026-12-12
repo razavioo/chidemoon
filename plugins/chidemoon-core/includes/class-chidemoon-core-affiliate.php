@@ -393,7 +393,7 @@ final class Chidemoon_Core_Affiliate {
 			return '';
 		}
 
-		$marketplace_link = self::marketplace_tracking_url( $product, $destination );
+		$marketplace_link = self::marketplace_tracking_url( $destination );
 		if ( $marketplace_link !== $destination ) {
 			return $marketplace_link;
 		}
@@ -408,26 +408,18 @@ final class Chidemoon_Core_Affiliate {
 		);
 	}
 
-	private static function marketplace_tracking_url( WC_Product $product, string $destination ): string {
+	private static function marketplace_tracking_url( string $destination ): string {
 		$parts = wp_parse_url( $destination );
 		$host  = strtolower( $parts['host'] ?? '' );
 		if ( ! in_array( $host, array( 'basalam.com', 'www.basalam.com', 'digikala.com', 'www.digikala.com' ), true ) || isset( $parts['user'] ) ) {
 			return $destination;
 		}
 
-		$source_keys = (array) $product->get_meta( '_chidemoon_source_aliases', true );
-		$source_keys[] = $product->get_meta( self::META_SOURCE_KEY, true );
-		foreach ( $source_keys as $source_key ) {
-			if ( is_string( $source_key ) && str_starts_with( $source_key, 'kalahamoon:' ) ) {
-				if ( in_array( $host, array( 'digikala.com', 'www.digikala.com' ), true ) ) {
-					return str_replace( '{redirect_to}', rawurlencode( $destination ), self::AFFILIO_PUBLIC_LINK );
-				}
-
-				return self::BASALAM_PUBLIC_LINK . '?b64=' . rawurlencode( base64_encode( $destination ) );
-			}
+		if ( in_array( $host, array( 'digikala.com', 'www.digikala.com' ), true ) ) {
+			return str_replace( '{redirect_to}', rawurlencode( $destination ), self::AFFILIO_PUBLIC_LINK );
 		}
 
-		return $destination;
+		return self::BASALAM_PUBLIC_LINK . '?b64=' . rawurlencode( base64_encode( $destination ) );
 	}
 
 	/** Marketplace identity comes from exact destination hosts, never seller names. */
@@ -520,7 +512,7 @@ final class Chidemoon_Core_Affiliate {
 		// External merchant destination validated by is_allowed_affiliate_url()
 		// inside get_affiliate_url(). wp_safe_redirect() would reject every
 		// off-site merchant host, so wp_redirect() is intentional here.
-		wp_redirect( self::marketplace_tracking_url( $product, $url ), 302, 'Chidemoon Core' );
+		wp_redirect( self::marketplace_tracking_url( $url ), 302, 'Chidemoon Core' );
 		exit;
 	}
 
