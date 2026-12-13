@@ -76,6 +76,7 @@
   padding-inline: clamp(8px, 1vw, 14px);
   white-space: nowrap;
   font-size: 16px;
+  line-height: 1.5;
  }
 
  body .ch-desktop-nav .ch-desktop-trigger[aria-current="page"] {

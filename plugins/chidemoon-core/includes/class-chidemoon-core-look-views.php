@@ -1,6 +1,8 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+require_once __DIR__ . '/look-feedback.php';
+
 final class Chidemoon_Core_Look_Views {
  public static function register(): void {
   add_action( 'init', static function() {

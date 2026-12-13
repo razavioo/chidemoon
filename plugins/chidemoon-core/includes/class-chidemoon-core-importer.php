@@ -526,8 +526,7 @@ final class Chidemoon_Core_Importer {
 		$ids = array();
 		$issues = array();
 		foreach ( $urls as $url ) {
-			$existing = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'post_parent' => $product_id, 'meta_key' => '_chidemoon_import_image_url', 'meta_value' => $url, 'fields' => 'ids', 'posts_per_page' => 1 ) );
-			$id = $existing ? (int) $existing[0] : self::download_image( $url, $product_id, $alt, false );
+			$id = self::source_attachment( $product_id, $url, $alt );
 			if ( is_wp_error( $id ) ) {
 				$issues[] = 'gallery_' . $id->get_error_code();
 			} else {
@@ -540,6 +539,76 @@ final class Chidemoon_Core_Importer {
 			$product->save();
 		}
 		return array_values( array_unique( $issues ) );
+	}
+
+	private static function source_attachment( int $product_id, string $url, string $alt ) {
+		$existing = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'post_parent' => $product_id, 'meta_key' => '_chidemoon_import_image_url', 'meta_value' => $url, 'fields' => 'ids', 'posts_per_page' => 1 ) );
+		return $existing ? (int) $existing[0] : self::download_image( $url, $product_id, $alt, false );
+	}
+
+	private static function source_image_key( string $url ): string {
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+		$path = wp_parse_url( $url, PHP_URL_PATH );
+		if ( 'statics.basalam.com' === $host ) {
+			return $host . preg_replace( '/(\.(?:jpe?g|png|webp))_\d+x\d+x\d+\.(?:jpe?g|webp)$/i', '$1', $path );
+		}
+		if ( 'dkstatics-public.digikala.com' === $host && str_starts_with( $path, '/digikala-products/' ) ) {
+			return $host . $path;
+		}
+		return $url;
+	}
+
+	/** Append verified source photos without replacing a selected cover or shrinking an existing gallery. */
+	public static function merge_source_gallery( int $product_id, array $urls, string $alt ): array {
+		global $wpdb;
+		$product = wc_get_product( $product_id );
+		$attached = array_filter( array_merge( array( $product->get_image_id( 'edit' ) ), $product->get_gallery_image_ids( 'edit' ) ) );
+		$known = array();
+		foreach ( $attached as $id ) {
+			$source = get_post_meta( $id, '_chidemoon_import_image_url', true ) ?: get_post_meta( $id, '_source_url', true );
+			if ( $source ) {
+				$known[ self::source_image_key( $source ) ] = (int) $id;
+			}
+		}
+
+		$ids = array();
+		foreach ( array_unique( $urls ) as $url ) {
+			$key = self::source_image_key( $url );
+			$id = $known[ $key ] ?? self::source_attachment( $product_id, $url, $alt );
+			if ( is_wp_error( $id ) ) {
+				return array( $id->get_error_code() );
+			}
+			$known[ $key ] = $id;
+			$ids[] = $id;
+		}
+		if ( ! $ids ) {
+			return array();
+		}
+		// Coordinate the final product write with the cover editor after downloading.
+		$lock = 'chidemoon-cover-' . md5( DB_NAME . ':' . $wpdb->prefix . ':' . $product_id );
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock ) ) ) {
+			return array( 'gallery_busy' );
+		}
+		try {
+			$product = wc_get_product( $product_id );
+			$featured = (int) $product->get_image_id( 'edit' );
+			$gallery = array_map( 'intval', $product->get_gallery_image_ids( 'edit' ) );
+			$first = $featured ?: $ids[0];
+			$merged = array_values( array_unique( array_diff( array_merge( $gallery, $ids ), array( $first ) ) ) );
+			if ( $featured !== $first || $gallery !== $merged ) {
+				$product->set_image_id( $first );
+				$product->set_gallery_image_ids( $merged );
+				$cover = $product->get_meta( '_chidemoon_ivory_product_cover', true );
+				if ( $first === (int) ( $cover['attachment'] ?? 0 ) ) {
+					$cover['gallery'] = array_values( array_diff( $merged, array( $cover['featured'] ?? 0 ) ) );
+					$product->update_meta_data( '_chidemoon_ivory_product_cover', $cover );
+				}
+				$product->save();
+			}
+			return array();
+		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		}
 	}
 
 	private static function download_image( string $url, int $product_id, string $alt, bool $featured = true ) {
@@ -575,6 +644,7 @@ final class Chidemoon_Core_Importer {
 			return new WP_Error( 'unsupported_image_type' );
 		}
 
+		require_once ABSPATH . 'wp-admin/includes/file.php';
 		$tmp_file = wp_tempnam( $url );
 		if ( ! $tmp_file || false === file_put_contents( $tmp_file, $body, LOCK_EX ) ) {
 			return new WP_Error( 'image_storage_failed' );
@@ -587,7 +657,6 @@ final class Chidemoon_Core_Importer {
 		}
 		$content_type = $image_info['mime'];
 
-		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 

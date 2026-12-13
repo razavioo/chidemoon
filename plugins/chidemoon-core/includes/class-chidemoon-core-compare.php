@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class Chidemoon_Core_Compare {
-	public const ICON_PATH = 'M4.5 5h4A1.5 1.5 0 0 1 10 6.5v11A1.5 1.5 0 0 1 8.5 19h-4A1.5 1.5 0 0 1 3 17.5v-11A1.5 1.5 0 0 1 4.5 5zM15.5 5h4A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 15.5 5zM5.5 9.5h2m-2 4h2m9-4h2m-2 4h2';
+	public const ICON_PATH = 'M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4';
 	public const MAX_PRODUCTS = 4;
 	private const QUERY_VAR = 'products';
 	private const FEATURED_OPTION = 'chidemoon_featured_comparison_products';
@@ -74,6 +74,7 @@ final class Chidemoon_Core_Compare {
 		<section class="ch-compare-preview" dir="rtl" aria-label="مقایسه محصولات">
 			<h2>مقایسه محصولات</h2>
 			<div class="ch-compare-preview__pair">
+                <svg class="ch-compare-preview__arrows" viewBox="0 0 24 24" aria-hidden="true"><path d="<?php echo esc_attr( self::ICON_PATH ); ?>"/></svg>
 				<?php foreach ( $products as $product ) : ?>
 					<div class="ch-compare-preview__product">
 						<div class="ch-compare-preview__image"><?php echo $product->get_image( 'woocommerce_thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ); ?></div>
@@ -367,7 +368,7 @@ final class Chidemoon_Core_Compare {
 		return sprintf(
 			'<button type="button" class="chidemoon-compare-single" data-compare-product="%1$d" data-compare-name="%2$s" data-compare-image="%3$s" data-compare-label="%6$s" data-compare-selected-label="%7$s" data-compare-hint="%8$s" data-compare-selected-hint="%9$s" aria-pressed="false">' .
 				'<span class="chidemoon-compare-single__icon" aria-hidden="true">' .
-					'<svg class="chidemoon-compare-single__icon-add" viewBox="0 0 24 24"><path d="M4 7h11M12 4l3 3-3 3M20 17H9M12 14l-3 3 3 3"/></svg>' .
+					'<svg class="chidemoon-compare-single__icon-add" viewBox="0 0 24 24"><path d="' . self::ICON_PATH . '"/></svg>' .
 					'<svg class="chidemoon-compare-single__icon-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 7"/></svg>' .
 				'</span>' .
 				'<span class="chidemoon-compare-single__text">' .

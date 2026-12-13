@@ -481,7 +481,8 @@ body.home .elementor .ch-main > .ch-home-comparison-section.e-con > .e-con-inner
 	color: var(--compare-forest);
 }
 body .ch-compare-preview h2 { margin: 0; color: inherit; font-size: clamp(19px, 2vw, 26px); line-height: 1.4; }
-.ch-compare-preview__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ch-compare-preview__pair { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: clamp(4px,1vw,12px); }
+.ch-compare-preview__arrows { grid-area: 1 / 2; align-self: center; width: clamp(22px,3vw,30px); height: auto; fill: none; stroke: var(--chidemoon-forest,#123f34); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ch-compare-preview__product {
 	display: flex;
 	align-items: center;

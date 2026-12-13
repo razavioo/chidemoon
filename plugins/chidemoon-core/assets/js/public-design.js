@@ -1,6 +1,44 @@
 (function () {
 	'use strict';
 
+	function setupCommentToggle() {
+		const related = document.querySelector('.single-chidemoon_look .ch-look-related');
+		const comments = document.querySelector('#comments.comments-area');
+		if (related && comments) related.before(comments);
+
+		const form = document.querySelector('#respond #commentform');
+		const title = document.querySelector('#respond #reply-title');
+		if (!form || !title || !form.querySelector('#ch-phone')) return;
+
+		const toggle = document.createElement('button');
+		toggle.type = 'button';
+		toggle.className = 'ch-comment-toggle';
+		toggle.textContent = title.firstChild.textContent.trim();
+		toggle.setAttribute('aria-controls', form.id);
+		title.before(toggle);
+		const expand = open => {
+			form.hidden = !open;
+			toggle.setAttribute('aria-expanded', String(open));
+		};
+		const syncReply = () => {
+			const replying = Number(form.elements.comment_parent?.value) > 0;
+			toggle.hidden = replying;
+			title.hidden = !replying;
+			if (replying) expand(true);
+		};
+		toggle.addEventListener('click', () => expand(form.hidden));
+		document.addEventListener('click', event => {
+			if (event.target.closest('.comment-reply-link, #cancel-comment-reply-link')) {
+				expand(true);
+				requestAnimationFrame(syncReply);
+			}
+		}, true);
+		expand(['#comment', '#commentform', '#respond'].includes(location.hash) || !!form.elements.comment.value);
+		syncReply();
+	}
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupCommentToggle);
+	else setupCommentToggle();
+
 	// iOS WebKit can start a page pinch despite the CSS touch-action rule.
 	const cancelPagePinch = event => {
 		if (event.cancelable && (!event.touches || event.touches.length > 1)) {
@@ -12,7 +50,7 @@
 	}
 
 	const horizontalRows = [
-		'.ch-home-look-strip', '.ch-home-room-tabs', '.ch-recommendation-row',
+		'.ch-home-look-strip', '.ch-home-room-tabs', '.ch-recommendation-row', '.ch-look-rail',
 		'.ch-home-products-row .elementor-loop-container',
 		'.ch-home-magazine-row .elementor-loop-container',
 		'.ch-look-shopping :is(.elementor-loop-container, ul.products)',
@@ -47,7 +85,7 @@
 			const previous = makeButton(-1, 'قبلی');
 			const next = makeButton(1, 'بعدی');
 			const isTabRow = row.matches('.ch-home-room-tabs, .ch-product-section-nav, [role="tablist"]');
-			if (!isTabRow) row.before(controls);
+			if (!isTabRow && !row.matches('.ch-look-rail')) row.before(controls);
 			let drag;
 			let suppressClick = false;
 			row.addEventListener('pointerdown', event => {
@@ -435,11 +473,11 @@
 			bottomNav.className = 'ch-mobile-bottom-nav';
 			bottomNav.setAttribute('aria-label', 'منوی اصلی موبایل');
 			const entries = [
-				['خانه', '/', 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6'],
-				['دسته‌بندی', '/categories/', 'M5.5 4h3A1.5 1.5 0 0 1 10 5.5v3A1.5 1.5 0 0 1 8.5 10h-3A1.5 1.5 0 0 1 4 8.5v-3A1.5 1.5 0 0 1 5.5 4zM15.5 4h3A1.5 1.5 0 0 1 20 5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 14 8.5v-3A1.5 1.5 0 0 1 15.5 4zM5.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3A1.5 1.5 0 0 1 5.5 14zM15.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5z', '.ch-category-tree'],
-				['محصولات', '/shop/', 'M4 8h16l1 12H3L4 8zM8 9V7a4 4 0 0 1 8 0v2'],
 				['ایده‌ها', '/shop-the-look/', 'M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 16l5-5 4 4 3-3 4 4M15 8h1'],
-				['مقایسه', '/product-comparison/', window.chidemoonPublicDesign?.compareIconPath ?? '']
+				['فروشگاه', '/shop/', 'M4 8h16l1 12H3L4 8zM8 9V7a4 4 0 0 1 8 0v2'],
+				['دسته‌بندی', '/categories/', 'M5.5 4h3A1.5 1.5 0 0 1 10 5.5v3A1.5 1.5 0 0 1 8.5 10h-3A1.5 1.5 0 0 1 4 8.5v-3A1.5 1.5 0 0 1 5.5 4zM15.5 4h3A1.5 1.5 0 0 1 20 5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 14 8.5v-3A1.5 1.5 0 0 1 15.5 4zM5.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3A1.5 1.5 0 0 1 5.5 14zM15.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5z', '.ch-category-tree'],
+				['مقایسه', '/product-comparison/', window.chidemoonPublicDesign?.compareIconPath ?? ''],
+				['راهنمای خرید', '/guides/', 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14']
 			];
 			let drawerTrigger;
 			for (const [label, path, icon, selector] of entries) {
@@ -1095,6 +1133,38 @@
 		if (product) {
 			// Keep the reviewed offer reachable on phones when its original location is off screen.
 			const offer = product.querySelector('.ch-product-purchase .chidemoon-affiliate-cta');
+			const purchase = product.querySelector('.ch-product-purchase');
+			const summary = product.querySelector('.ch-product-summary');
+			const title = summary?.querySelector(':scope > .elementor-widget-woocommerce-product-title, :scope > .elementor-widget-heading');
+			if (purchase && title && !document.body.classList.contains('elementor-editor-active')) {
+				product.querySelector('.ch-product-layout').classList.add('ch-buy-layout');
+				title.after(purchase);
+				const looks = purchase.querySelector('.ch-product-looks');
+				if (looks) summary.append(looks);
+				const compare = purchase.querySelector('.chidemoon-compare-single');
+				if (compare) {
+					compare.dataset.compareLabel = 'مقایسه';
+					compare.dataset.compareSelectedLabel = 'انتخاب شد';
+					const label = compare.querySelector('.chidemoon-compare-single__label');
+					if (label) label.textContent = compare.getAttribute('aria-pressed') === 'true' ? 'انتخاب شد' : 'مقایسه';
+				}
+				if (!offer) {
+					const stock = purchase.querySelector('.ch-product-stock');
+					const amount = purchase.querySelector('.price .woocommerce-Price-amount');
+					const actions = purchase.querySelector('.ch-product-offer-actions');
+					if (stock && actions && amount) {
+						const caption = document.createElement('span');
+						caption.textContent = 'آخرین قیمت ثبت‌شده';
+						actions.append(caption, amount);
+						purchase.querySelector('.elementor-widget-woocommerce-product-price').hidden = true;
+						actions.classList.add('ch-last-price');
+					}
+				}
+				const price = offer?.querySelector('.chidemoon-affiliate-cta__price');
+				price?.childNodes.forEach(node => {
+					if (node.nodeType === Node.TEXT_NODE) node.textContent = node.textContent.replace(/[()]/g, '');
+				});
+			}
 			if (offer && !document.querySelector('.ch-mobile-purchase') && 'IntersectionObserver' in window) {
 				const panel = document.createElement('aside');
 				panel.className = 'ch-mobile-purchase';

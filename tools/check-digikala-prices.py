@@ -1,7 +1,7 @@
 import json, urllib.request
 rows=[]
 for product in ['563439','524436']:
-    url='https://api.digikala.com/v2/product/'+product+'/'
+    url='https://api.digikala.com/product/v1/products/'+product+'/'
     row={'product':product,'url':url}
     try:
         with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'}),timeout=20) as r:

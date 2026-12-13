@@ -115,7 +115,6 @@ final class Chidemoon_Core_Commercial {
  public static function tabs( array $tabs ): array {
   $product = wc_get_product( get_the_ID() );
   if ( ! $product instanceof WC_Product ) { return $tabs; }
-  if ( $product->get_meta( Chidemoon_Core_Source_Importer::META_DESCRIPTION, true ) ) { $tabs['source_description'] = array( 'title' => __( 'Merchant description', 'chidemoon-core' ), 'priority' => 8, 'callback' => static function(): void { echo self::source_description(); } ); }
   if ( isset( $tabs['reviews'] ) ) { $tabs['reviews']['title'] = __( 'Chidemoon community reviews', 'chidemoon-core' ); }
   return $tabs;
  }

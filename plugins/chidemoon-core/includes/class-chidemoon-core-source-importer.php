@@ -12,6 +12,9 @@ final class Chidemoon_Core_Source_Importer {
  public const META_IMPORTED = '_chidemoon_source_imported_at';
 
  public static function register(): void {
+  if ( defined( 'WP_CLI' ) && WP_CLI ) {
+   WP_CLI::add_command( 'chidemoon refresh-basalam-gallery', array( __CLASS__, 'refresh_basalam_gallery' ) );
+  }
   add_filter( 'woocommerce_duplicate_product_exclude_meta', array( __CLASS__, 'duplicate_excluded_meta' ), 10, 2 );
  }
 
@@ -206,7 +209,20 @@ final class Chidemoon_Core_Source_Importer {
   if ( ! $new_id ) { throw new RuntimeException( 'persistence_failed' ); }
   $mapped = $wpdb->get_var( $wpdb->prepare( "SELECT product_id FROM {$wpdb->prefix}chidemoon_source_map WHERE source_key = %s", $record['sourceKey'] ) );
   if ( ! $mapped && false === $wpdb->insert( $wpdb->prefix . 'chidemoon_source_map', array( 'source_key' => $record['sourceKey'], 'product_id' => $new_id, 'identity_json' => wp_json_encode( $record['identity'] ) ), array( '%s', '%d', '%s' ) ) ) { throw new RuntimeException( 'identity_collision' ); }
-  if ( $content_changed && ! empty( $content['images'] ) && ! in_array( 'images', $record['removals'], true ) ) {
+  $marketplace = in_array( $record['identity']['provider'], array( 'basalam', 'digikala' ), true );
+  $sync_images = $content_changed && ! in_array( 'images', $record['removals'], true );
+  if ( $sync_images && $marketplace ) {
+   $urls = $content['images'] ?? array();
+   if ( 'basalam' === $record['identity']['provider'] ) {
+    $originals = self::basalam_gallery( $record['identity'] );
+    if ( is_wp_error( $originals ) ) {
+     $issues[] = 'media_failed';
+    } else {
+     $urls = array_unique( array_merge( $originals, $urls ) );
+    }
+   }
+   if ( $urls && Chidemoon_Core_Importer::merge_source_gallery( $new_id, $urls, $content['title'] ) ) { $issues[] = 'media_failed'; }
+  } elseif ( $sync_images && ! empty( $content['images'] ) ) {
    $image = Chidemoon_Core_Importer::ensure_product_image( $new_id, array( 'url' => $content['images'][0], 'alt' => $content['title'] ) );
    $gallery_issues = Chidemoon_Core_Importer::ensure_gallery( $new_id, array_slice( $content['images'], 1 ), $content['title'] );
    if ( is_wp_error( $image ) || $gallery_issues ) { $issues[] = 'media_failed'; }
@@ -221,6 +237,54 @@ final class Chidemoon_Core_Source_Importer {
    $product->save();
   }
   return array( 'status' => $issues ? 'partial' : 'imported', 'issues' => array_values( array_unique( $issues ) ), 'localProductId' => (string) $new_id, 'action' => $id ? 'updated' : 'created' );
+ }
+
+ /**
+  * Refresh the gallery of an existing Basalam product from its original listing.
+  *
+  * ## OPTIONS
+  *
+  * <product-id>
+  * : WooCommerce product ID.
+  */
+ public static function refresh_basalam_gallery( array $args ): void {
+  if ( get_current_user_id() && ! current_user_can( 'chidemoon_manage_affiliate' ) ) { WP_CLI::error( 'Cannot manage imported products.' ); }
+  $id = absint( $args[0] ?? 0 );
+  if ( ! self::acquire_lock() ) { WP_CLI::error( 'A source import is already running.' ); }
+  try {
+   $product = wc_get_product( $id );
+   $identity = $product ? json_decode( (string) $product->get_meta( self::META_IDENTITY, true ), true ) : null;
+   if ( 'basalam' !== ( $identity['provider'] ?? '' ) || $id !== self::resolve( Chidemoon_Core_Source_Contract::source_key( $identity ) ) ) {
+    throw new RuntimeException( 'No matching Basalam product.' );
+   }
+   $urls = self::basalam_gallery( $identity );
+   if ( is_wp_error( $urls ) ) { throw new RuntimeException( $urls->get_error_code() ); }
+   $issues = Chidemoon_Core_Importer::merge_source_gallery( $id, $urls, $product->get_name() );
+   if ( $issues ) { throw new RuntimeException( implode( ', ', $issues ) ); }
+  } finally { self::release_lock(); }
+  WP_CLI::success( sprintf( 'Matched %d Basalam photos for product %d.', count( $urls ), $id ) );
+ }
+
+ /** Fetch the seller's gallery even when the incoming capture has only its thumbnail. */
+ public static function basalam_gallery( array $identity ) {
+  $id = (string) $identity['product'];
+  if ( 'basalam' !== $identity['provider'] || ! ctype_digit( $id ) ) { return new WP_Error( 'invalid_basalam_product' ); }
+  $response = wp_safe_remote_get( 'https://core.basalam.com/v3/products/' . $id, array( 'timeout' => 15, 'redirection' => 0, 'limit_response_size' => 2097152 ) );
+  if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) { return new WP_Error( 'basalam_gallery_unavailable' ); }
+  $item = json_decode( wp_remote_retrieve_body( $response ), true );
+  if ( (string) ( $item['id'] ?? '' ) !== $id || 0 !== strcasecmp( $item['vendor']['identifier'] ?? '', $identity['store'] ) ) {
+   return new WP_Error( 'basalam_gallery_identity_mismatch' );
+  }
+  $urls = array();
+  foreach ( array_merge( array( $item['photo'] ?? null ), $item['photos'] ?? array() ) as $photo ) {
+   if ( empty( $photo['original'] ) ) { continue; }
+   $url = $photo['original'];
+   if ( 'https' !== wp_parse_url( $url, PHP_URL_SCHEME ) || 'statics.basalam.com' !== wp_parse_url( $url, PHP_URL_HOST ) ) {
+    return new WP_Error( 'invalid_basalam_image' );
+   }
+   $urls[] = $url;
+  }
+  return array_values( array_unique( $urls ) );
  }
 
  public static function is_local_source( array $record, string $site_url ): bool {

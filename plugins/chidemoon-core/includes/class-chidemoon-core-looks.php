@@ -49,6 +49,14 @@ final class Chidemoon_Core_Looks {
    }
   } );
   add_filter( 'the_content', array( __CLASS__, 'render_content' ), 25 );
+  add_action( 'wp_enqueue_scripts', static function (): void {
+   if ( ! is_singular( self::POST_TYPE ) || post_password_required() ) { return; }
+   Chidemoon_Core_Compare::enqueue_assets();
+   $css = 'assets/css/look-detail.css';
+   $js = 'assets/js/look-detail.js';
+   wp_enqueue_style( 'chidemoon-look-detail', CHIDEMOON_CORE_URL . $css, array( 'chidemoon-public-design', 'chidemoon-core-compare' ), (string) filemtime( CHIDEMOON_CORE_DIR . $css ) );
+   wp_enqueue_script( 'chidemoon-look-detail', CHIDEMOON_CORE_URL . $js, array( 'chidemoon-public-design' ), (string) filemtime( CHIDEMOON_CORE_DIR . $js ), true );
+  }, 35 );
   add_filter( 'hello_elementor_page_title', static function ( bool $show ): bool {
    return $show && ( ! is_singular( self::POST_TYPE ) || post_password_required() );
   } );
@@ -354,25 +362,34 @@ final class Chidemoon_Core_Looks {
   if ( ! $srcset ) { return $image; }
   return '<picture><source type="image/webp" srcset="' . esc_attr( implode( ', ', $srcset ) ) . '" sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) calc(100vw - 48px), 1232px">' . $image . '</picture>';
  }
- private static function scene_canvas( int $image_id, array $points, bool $first ): string {
+ private static function scene_canvas( int $image_id, array $points, bool $first, ?array $cards = null ): string {
   $image = self::scene_image( $image_id, $first );
   if ( ! $image ) { return ''; }
   $meta = wp_get_attachment_metadata( $image_id );
   $width = (int) ( $meta['width'] ?? 0 ); $height = (int) ( $meta['height'] ?? 0 );
   $ratio = $width > 0 && $height > 0 ? ' style="aspect-ratio:' . $width . '/' . $height . '"' : '';
-  $html = '<div class="ch-scene-canvas"' . $ratio . '>' . $image;
+  $html = '<div class="' . ( null === $cards ? 'ch-scene-canvas' : 'ch-look-photo' ) . '"' . $ratio . '>' . $image;
   foreach ( $points as $point ) {
    $product = wc_get_product( (int) ( $point['product_id'] ?? 0 ) );
    if ( ! $product || ! Chidemoon_Core_Affiliate::is_publicly_eligible( $product ) || '1' === (string) $product->get_meta( '_chidemoon_source_withdrawn', true ) || ! isset( $point['x'], $point['y'] ) ) { continue; }
+   $style = 'left:' . max( 0, min( 100, (float) $point['x'] ) ) . '%;top:' . max( 0, min( 100, (float) $point['y'] ) ) . '%';
+   if ( null !== $cards ) {
+    $card = $cards[ $product->get_id() ] ?? null;
+    if ( ! $card ) { continue; }
+    $html .= '<button type="button" class="ch-look-pin" style="' . esc_attr( $style ) . '" aria-controls="' . $card['id'] . '" aria-pressed="' . ( $card['first'] ? 'true' : 'false' ) . '" aria-label="' . esc_attr( $card['number'] . '، ' . $product->get_name() ) . '"><span>' . $card['number'] . '</span></button>';
+    continue;
+   }
    $price = Chidemoon_Core_Affiliate::hotspot_price( $product );
    $offer = Chidemoon_Core_Affiliate::is_offer_available( $product )
     ? '<a class="ch-scene-cta" href="' . esc_url( Chidemoon_Core_Affiliate::tracking_url( $product->get_id() ) ) . '" target="_blank" rel="nofollow sponsored noopener">' . ( trim( $price ) !== '' ? $price : esc_html( 'مشاهده محصول' ) ) . '</a>'
     : '<div class="ch-scene-price">' . esc_html( 'ناموجود' ) . '</div>';
    $key = wp_unique_id( 'ch-scene-product-' );
    $title = '<a class="ch-hotspot-product-title" href="' . esc_url( Chidemoon_Core_Affiliate::tracking_url( $product->get_id() ) ) . '" target="_blank" rel="nofollow sponsored noopener">' . esc_html( $product->get_name() ) . '</a>';
-   $style = 'left:' . max( 0, min( 100, (float) $point['x'] ) ) . '%;top:' . max( 0, min( 100, (float) $point['y'] ) ) . '%';
    $html .= '<button type="button" class="ch-scene-point" style="' . esc_attr( $style ) . '" aria-expanded="false" aria-controls="' . esc_attr( $key ) . '" aria-label="' . esc_attr( 'مشاهده ' . $product->get_name() ) . '"><span aria-hidden="true"></span></button>';
    $html .= '<div class="ch-scene-popover" id="' . esc_attr( $key ) . '" hidden>' . $product->get_image( 'woocommerce_thumbnail', array( 'loading' => 'lazy', 'sizes' => '48px' ) ) . '<div><strong>' . $title . '</strong>' . $offer . '</div></div>';
+  }
+  if ( null !== $cards ) {
+   $html .= '<button type="button" class="ch-look-expand" aria-label="بزرگ‌نمایی تصویر" aria-haspopup="dialog" hidden>' . self::detail_icon( 'expand' ) . '</button>';
   }
   return $html . '</div>';
  }
@@ -396,9 +413,9 @@ final class Chidemoon_Core_Looks {
   if ( '' === trim( $description ) ) { return ''; }
 
   $copy_id = esc_attr( wp_unique_id( 'ch-look-description-copy-' ) );
-  return '<div class="ch-look-description">' .
+  return '<section class="ch-look-story"><h2>دربارهٔ این چیدمان</h2><div class="ch-look-description">' .
    '<div id="' . $copy_id . '" class="ch-look-description-copy">' . $description . '</div>' .
-   '<button type="button" class="ch-look-description-toggle" aria-controls="' . $copy_id . '" hidden>نمایش بیشتر</button></div>';
+   '<button type="button" class="ch-look-description-toggle" aria-controls="' . $copy_id . '" hidden>نمایش بیشتر</button></div></section>';
  }
  public static function render( int $id, string $extra_class = '', bool $include_details = true, ?string $description = null ): string {
   if ( self::POST_TYPE !== get_post_type( $id ) || ( 'publish' !== get_post_status( $id ) && ! current_user_can( 'edit_post', $id ) ) ) { return ''; }
@@ -414,15 +431,15 @@ final class Chidemoon_Core_Looks {
    if ( null !== $row['hotspot_x'] && null !== $row['hotspot_y'] && ( $row['hotspot_approved'] || $published_studio_look || $editor_preview ) ) { $spots[] = array( 'product_id' => $product->get_id(), 'x' => (float) $row['hotspot_x'], 'y' => (float) $row['hotspot_y'] ); }
   }
   $image = get_post_thumbnail_id( $id );
-  $canvas = self::scene_canvas( (int) $image, $spots, $include_details && get_queried_object_id() === $id );
+  $is_detail_page = $include_details && null !== $description;
+  $cards = $is_detail_page ? self::shopping_cards( $id ) : null;
+  $canvas = self::scene_canvas( (int) $image, $spots, $include_details && get_queried_object_id() === $id, $cards );
   if ( ! $include_details ) { return $canvas; }
-  $is_detail_page = null !== $description;
   $caption = self::public_excerpt( $id );
   $html = $is_detail_page ? self::page_heading( $id ) : '';
   $html .= $canvas ? '<figure class="' . esc_attr( trim( 'ch-look-figure ' . $extra_class ) ) . '">' . $canvas .
    ( $caption && ! $is_detail_page ? '<figcaption>' . esc_html( $caption ) . '</figcaption>' : '' ) . '</figure>' : '';
-  $products_heading = $is_detail_page ? 'محصولات در تصویر' : 'محصولات این چیدمان';
-  $html .= self::detail_products( $id, $products_heading );
+  $html .= $is_detail_page ? self::shopping_list( $cards ) : self::detail_products( $id );
   if ( $is_detail_page ) {
    if ( '' === trim( $description ) && $caption ) {
     $description = '<p>' . esc_html( $caption ) . '</p>';
@@ -436,7 +453,59 @@ final class Chidemoon_Core_Looks {
    $style = ! empty( $color['hex'] ) && preg_match( '/^#[a-fA-F0-9]{6}$/D', $color['hex'] ) ? ' style="background-color:' . esc_attr( $color['hex'] ) . '"' : '';
    $html .= '<li><span aria-hidden="true"' . $style . '></span>' . esc_html( $term->name ) . ( isset( $color['proportion'] ) ? ' ' . esc_html( (string) round( 100 * $color['proportion'] ) . '%' ) : '' ) . '</li>';
   }
-  return '<div class="ch-look-detail">' . $html . '</ul></div>';
+  $size = $is_detail_page && $canvas ? wp_get_attachment_metadata( $image ) : array();
+  $ratio = ! empty( $size['width'] ) && ! empty( $size['height'] ) ? absint( $size['width'] ) / absint( $size['height'] ) : 1.5;
+  $layout = $is_detail_page ? ' ch-look-page" style="--look-ratio:' . esc_attr( (string) $ratio ) : '';
+  return '<div class="ch-look-detail' . $layout . '">' . $html . '</ul></div>';
+ }
+ private static function detail_icon( string $name ): string {
+  $paths = array(
+   'left' => 'M19 12H5m7-7-7 7 7 7',
+   'next' => 'm15 6-6 6 6 6',
+   'prev' => 'm9 6 6 6-6 6',
+   'expand' => 'M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6',
+  );
+  return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . $paths[ $name ] . '"/></svg>';
+ }
+ private static function shopping_cards( int $id ): array {
+  $cards = array();
+  foreach ( Chidemoon_Core_Content_Relations::references( $id ) as $product_id ) {
+   $product = wc_get_product( $product_id );
+   if ( ! $product || ! Chidemoon_Core_Affiliate::is_publicly_eligible( $product ) ) { continue; }
+   $cards[ $product_id ] = array(
+    'product' => $product,
+    'id' => esc_attr( wp_unique_id( 'ch-look-item-' ) ),
+    'first' => ! $cards,
+    'number' => strtr( (string) ( count( $cards ) + 1 ), array( '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹' ) ),
+   );
+  }
+  return $cards;
+ }
+ private static function shopping_list( array $cards ): string {
+  if ( ! $cards ) { return ''; }
+  $rail = esc_attr( wp_unique_id( 'ch-look-rail-' ) );
+  $html = '<section class="ch-look-list" aria-labelledby="' . $rail . '-title"><div class="ch-look-list-head">'
+   . '<h2 id="' . $rail . '-title"><span>فهرست خرید این چیدمان</span><span>محصولات این چیدمان</span></h2>'
+   . '<div class="ch-look-arrows" hidden><button type="button" aria-controls="' . $rail . '" aria-label="محصول قبلی">' . self::detail_icon( 'prev' ) . '</button>'
+   . '<button type="button" aria-controls="' . $rail . '" aria-label="محصول بعدی">' . self::detail_icon( 'next' ) . '</button></div></div>'
+   . '<div class="ch-look-rail" id="' . $rail . '">';
+  foreach ( $cards as $card ) {
+   $product = $card['product'];
+   $url = esc_url( $product->get_permalink() );
+   $title = $product->get_name();
+   $short = trim( preg_split( '/[،(]|\s+[-|]\s+/u', $title, 2 )[0] );
+   $price = Chidemoon_Core_Affiliate::is_offer_available( $product ) ? Chidemoon_Core_Affiliate::hotspot_price( $product ) : 'ناموجود';
+   $market = Chidemoon_Core_Affiliate::marketplace( $product );
+   $html .= '<article id="' . $card['id'] . '" class="ch-look-item' . ( $card['first'] ? ' is-active' : '' ) . '">'
+    . '<a class="ch-look-summary" href="' . $url . '" aria-label="' . esc_attr( $title ) . '">'
+    . '<span class="ch-look-thumb">' . $product->get_image( 'woocommerce_thumbnail', array( 'sizes' => '88px', 'alt' => '' ) ) . '<b>' . $card['number'] . '</b></span>'
+    . '<span class="ch-look-info"><span class="ch-look-name" title="' . esc_attr( $title ) . '">' . esc_html( $short ?: $title ) . '</span>'
+    . '<span class="ch-look-cost">' . $price . '</span></span>' . self::detail_icon( 'left' ) . '</a>'
+    . '<button type="button" class="ch-look-choose" aria-label="' . esc_attr( 'انتخاب ' . $title ) . '" hidden>' . self::detail_icon( 'next' ) . '</button>'
+    . '<div class="ch-look-actions"><span class="ch-look-market">' . esc_html( $market ) . '</span>' . Chidemoon_Core_Compare::control( $product )
+    . '<a class="ch-look-visit" href="' . $url . '">دیدن محصول' . self::detail_icon( 'left' ) . '</a></div></article>';
+  }
+  return $html . '</div></section>';
  }
  private static function strip_card( WP_Post $look, string $content ): string {
   $url = esc_url( self::scene_url( $look ) );
@@ -561,11 +630,11 @@ final class Chidemoon_Core_Looks {
    return $content . '<section class="ch-look-related"><h2>چیدمان‌های دیگر</h2><a href="' . esc_url( home_url( '/shop-the-look/' ) ) . '">دیدن گالری چیدمان‌ها</a></section>';
   }
   $heading = isset( $query['tax_query'] ) ? 'چیدمان‌های مشابه' : 'چیدمان‌های دیگر';
-  $content .= '<section class="ch-look-related"><h2>' . $heading . '</h2><div class="ch-home-look-strip" aria-label="' . esc_attr( $heading ) . '">';
+  $content .= '<section class="ch-look-more"><div class="ch-look-more-head"><h2>' . $heading . '</h2><a href="' . esc_url( home_url( '/shop-the-look/' ) ) . '">دیدن همه' . self::detail_icon( 'left' ) . '</a></div><div class="ch-look-grid">';
   foreach ( $related as $look ) {
-   $scene = self::render( $look->ID, '', false );
-   if ( ! str_contains( $scene, '<img' ) ) { continue; }
-   $content .= self::strip_card( $look, $scene );
+   $scene = self::scene_image( (int) get_post_thumbnail_id( $look->ID ) );
+   if ( ! $scene ) { continue; }
+   $content .= '<a href="' . esc_url( self::scene_url( $look ) ) . '">' . self::scene_sizes( $scene, '(max-width: 640px) 46vw, (max-width: 1344px) 30vw, 412px' ) . '<span>' . esc_html( get_the_title( $look ) ) . '</span></a>';
   }
   return $content . '</div></section>';
  }
@@ -575,8 +644,13 @@ final class Chidemoon_Core_Looks {
   $id = absint( $attributes['product_id'] ?? get_the_ID() );
   $ids = $wpdb->get_col( $wpdb->prepare( "SELECT look_id FROM {$wpdb->prefix}chidemoon_look_products WHERE product_id = %d ORDER BY look_id", $id ) );
   $html = '';
-  foreach ( $ids as $look_id ) { if ( 'publish' === get_post_status( $look_id ) ) { $html .= '<li><a href="' . esc_url( get_permalink( $look_id ) ) . '">' . esc_html( get_the_title( $look_id ) ) . '</a></li>'; } }
-  return $html ? '<section class="ch-product-looks"><h2>' . esc_html__( 'Used in these Looks', 'chidemoon-core' ) . '</h2><ul>' . $html . '</ul></section>' : '';
+  foreach ( array_unique( $ids ) as $look_id ) {
+   if ( 'publish' !== get_post_status( $look_id ) ) { continue; }
+   $html .= '<a class="ch-used-look" href="' . esc_url( get_permalink( $look_id ) ) . '">'
+    . get_the_post_thumbnail( $look_id, 'medium', array( 'alt' => '', 'sizes' => '105px' ) )
+    . '<span>' . esc_html( get_the_title( $look_id ) ) . '<strong>دیدن چیدمان ←</strong></span></a>';
+  }
+  return $html ? '<section class="ch-product-looks" aria-label="استفاده در این چیدمان‌ها">' . $html . '</section>' : '';
  }
  public static function register_routes(): void {
   register_rest_route( 'chidemoon-core/v1', '/looks/home', array(

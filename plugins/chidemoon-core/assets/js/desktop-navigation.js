@@ -3,11 +3,12 @@
  'use strict';
  const config = window.chidemoonDesktopNavigation;
  const desktop = matchMedia('(min-width: 1024px)');
- const sections = ['categories', 'shop', 'comparisons', 'shop-the-look', 'guides'];
+ const sections = ['shop-the-look', 'shop', 'categories', 'comparisons', 'guides'];
  const labels = {
-  categories: 'دسته‌بندی',
+  shop: 'فروشگاه',
+  categories: 'دسته‌بندی محصولات',
   comparisons: 'مقایسه کنید',
-  'shop-the-look': 'ایده‌ی چیدمون',
+  'shop-the-look': 'ایده چیدمون',
  };
  const indexLabels = {
   'shop-the-look': 'همه ایده‌های چیدمون',
