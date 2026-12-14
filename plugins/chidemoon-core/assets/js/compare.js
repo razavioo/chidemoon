@@ -578,18 +578,20 @@
 		var table = section.querySelector('table');
 		if (!table) return;
 		var rows = Array.from(table.querySelectorAll('tbody tr'));
-		var comparable = rows.slice(0, -1);
+		var comparable = rows.filter(function (row) {
+			return row.querySelector('th[scope="row"]') && !row.classList.contains('ch-compare-buy');
+		});
 		var normalizeValue = function (value) {
 			return value.replace(/[\u200c\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim();
 		};
 		comparable.forEach(function (row) {
-			var values = Array.from(row.querySelectorAll('td')).map(function (cell) { return normalizeValue(cell.textContent); });
-			row.dataset.different = values.some(function (value) { return value !== values[0]; }) ? 'true' : 'false';
+			var values = Array.from(row.querySelectorAll('td')).map(function (cell) { return normalizeValue(cell.textContent); }).filter(function (value) { return value && value !== "—"; });
+			row.dataset.complete = String(values.length === row.cells.length - 1); row.dataset.different = values.some(function (value) { return value !== values[0]; }) ? 'true' : 'false';
 			row.classList.toggle('is-different', row.dataset.different === 'true');
 		});
 		var summary = section.querySelector('.chidemoon-comparison-toolbar p');
 		var differenceCount = comparable.filter(function (row) { return row.dataset.different === 'true'; }).length;
-		if (summary) summary.textContent = faDigits(differenceCount) + ' تفاوت در اطلاعات ثبت‌شده · ' + faDigits(comparable.length - differenceCount) + ' ویژگی مشترک';
+		if (summary) summary.textContent = faDigits(differenceCount) + ' تفاوت در اطلاعات ثبت‌شده · ' + faDigits(comparable.filter(function (row) { return row.dataset.complete === 'true' && row.dataset.different === 'false'; }).length) + ' ویژگی مشترک';
 		// Keep removal before the image, independent of product-title length.
 		table.querySelectorAll('.chidemoon-comparison-table__remove').forEach(function (button) {
 			button.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12M6 18 18 6"/></svg>';

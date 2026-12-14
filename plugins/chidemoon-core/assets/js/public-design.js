@@ -816,7 +816,25 @@
 	}
 
 	function enhanceLookDescriptions() {
-		document.querySelectorAll('.ch-look-description').forEach(description => {
+		document.querySelectorAll('.single-product .elementor-widget-theme-post-content, .single-product #tab-description').forEach((container, index) => {
+			if (container.querySelector('.elementor-widget-theme-post-content, .ch-product-intro') || !container.textContent.trim()) return;
+			const intro = document.createElement('div');
+			intro.className = 'ch-product-intro';
+			const copy = document.createElement('div');
+			copy.className = 'ch-look-description-copy';
+			copy.id = 'ch-product-intro-' + index;
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.hidden = true;
+			button.className = 'ch-look-description-toggle';
+			button.setAttribute('aria-controls', copy.id);
+			const content = container.querySelector(':scope > .elementor-widget-container') || container;
+			const heading = content.querySelector(':scope > h2:first-child');
+			copy.append(...Array.from(content.childNodes).filter(node => node !== heading));
+			intro.append(copy, button);
+			content.append(intro);
+		});
+		document.querySelectorAll('.ch-look-description, .ch-product-intro').forEach(description => {
 			const copy = description.querySelector('.ch-look-description-copy');
 			const button = description.querySelector('.ch-look-description-toggle');
 			if (!copy || !button) return;
@@ -1177,15 +1195,6 @@
 				new IntersectionObserver(entries => { panel.hidden = entries[0].isIntersecting; }, { threshold: 0.2 }).observe(offer);
 			}
 
-			const description = product.querySelector('.ch-product-description .elementor-widget-theme-post-content');
-			if (description && description.textContent.trim().length > 600 && description.scrollHeight > 440) {
-				description.id = 'product-description-body'; description.classList.add('ch-description-collapsible');
-				const more = document.createElement('button'); more.type = 'button'; more.className = 'ch-description-toggle'; more.setAttribute('aria-controls', description.id);
-				const expand = open => { description.classList.toggle('is-expanded', open); more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'نمایش کمتر' : 'توضیحات کامل محصول'; };
-				more.addEventListener('click', () => expand(more.getAttribute('aria-expanded') !== 'true'));
-				description.addEventListener('focusin', () => expand(true));
-				description.after(more); expand(false);
-			}
 			const sections = [['.ch-product-description', 'معرفی', 'product-intro'], ['.ch-product-context', 'ایده‌ها و راهنماها', 'product-context'], ['.ch-product-facts-widget', 'مشخصات', 'product-specs'], ['.ch-product-tabs-widget', 'دیدگاه‌ها', 'product-reviews']];
 			const nav = document.createElement('nav'); nav.className = 'ch-product-section-nav'; nav.setAttribute('aria-label', 'بخش‌های محصول');
 			sections.forEach(([selector, label, id]) => { const section = product.querySelector(selector); if (!section || !section.textContent.trim()) return; section.id = id; const link = document.createElement('a'); link.href = `#${id}`; link.textContent = label; nav.append(link); });

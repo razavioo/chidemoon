@@ -28,8 +28,6 @@ final class Chidemoon_Core_Compare {
 		add_shortcode( 'chidemoon_compare_picker', array( __CLASS__, 'render_picker_shortcode' ) );
 		add_shortcode( 'chidemoon_compare_table', array( __CLASS__, 'render_compare_table_shortcode' ) );
 		add_shortcode( 'chidemoon_home_comparison', array( __CLASS__, 'home_comparison' ) );
-		add_action( 'woocommerce_product_options_general_product_data', array( __CLASS__, 'experience_editor' ) );
-		add_action( 'woocommerce_admin_process_product_object', array( __CLASS__, 'save_experience' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'register_admin_menu' ), 20 );
 		add_action( 'admin_post_chidemoon_save_featured_comparison', array( __CLASS__, 'save_featured_comparison' ) );
 		add_action( 'init', array( __CLASS__, 'register_elementor_compare_support' ) );
@@ -92,50 +90,92 @@ final class Chidemoon_Core_Compare {
 		return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12M6 18 18 6"/></svg>';
 	}
 
-	public static function experience_fields(): array {
-		return array( 'space'=>'فضا و جای‌گیری', 'daily_use'=>'راحتی استفاده روزمره', 'mobility'=>'نصب و جابه‌جایی', 'care'=>'نگهداری و نکات کاربردی', 'verdict'=>'جمع‌بندی کاربردی چیدمون' );
-	}
-
-	/** Only explicitly sourced editorial values are public. Missing values stay empty. */
-	public static function experience_values( WC_Product $product ): array {
-		$data = $product->get_meta( '_chidemoon_usage_comparison', true );
-		$values = array();
-		foreach ( self::experience_fields() as $key=>$label ) {
-			$values[$key] = '—';
-			if ( ! is_array($data) || empty($data['source']) ) { continue; }
-			if ( 'not_applicable' === ($data['states'][$key]??'') ) { $values[$key] = 'نیاز ندارد'; continue; }
-			if ( isset( $data['values'][$key] ) && is_string( $data['values'][$key] ) ) {
-				$text = trim(sanitize_textarea_field( $data['values'][$key] ));
-				if ( '' !== $text ) { $values[$key] = $text; }
+	private static function technical( WC_Product $product, array &$facts ): array {
+		// Product attributes and saved specs take precedence over description text.
+		foreach ( $product->get_attributes() as $attribute ) {
+			if ( ! $attribute->is_taxonomy() || ! $attribute->get_visible() ) { continue; }
+			$name = $attribute->get_name();
+			if ( in_array( $name, Chidemoon_Core_Enrichment::TAXONOMIES, true ) ) { continue; }
+			$terms = wc_get_product_terms( $product->get_id(), $name, array( 'fields' => 'names' ) );
+			if ( $terms && ! is_wp_error( $terms ) ) {
+				$key = Chidemoon_Core_Detailed_Specs::canonical_label( wc_attribute_label( $name, $product ) );
+				$facts[ $key ] ??= implode( '، ', $terms );
 			}
 		}
-		return $values;
+		$html = implode( "\n", array(
+			$product->get_description(), $product->get_short_description(),
+			(string) $product->get_meta( '_chidemoon_source_description' ),
+		) );
+		$html = preg_replace( '~</(?:td|th)>\s*<td[^>]*>~i', ': ', $html );
+		$html = preg_replace( '~<(?:br\b[^>]*|/(?:p|li|div|tr))>~i', "\n", $html );
+		$text = html_entity_decode( wp_strip_all_tags( strip_shortcodes( $html ) ), ENT_QUOTES, 'UTF-8' );
+		$text = str_replace( array( 'ي', 'ك', "\u{00a0}" ), array( 'ی', 'ک', ' ' ), $text );
+		foreach ( preg_split( '/[\r\n؛•✅]+/u', $text ) as $line ) {
+			if ( ! preg_match( '/^[^\p{L}\d]*([\p{L}\p{M} ‌-]{2,36})[:：]\s*(.{1,150})$/u', trim( $line ), $match ) ) { continue; }
+			$key = Chidemoon_Core_Detailed_Specs::canonical_label( $match[1] );
+			if ( ! preg_match( '/^(?:نوع|جنس|تعداد|ابعاد|ظرفیت|توان|وزن|طول|عرض|ارتفاع|ضخامت|قطر|مدل|برند|رنگ|سبک|طرح|اندازه|سایز|ویژگی|اقلام|محتویات|قابلیت|روش|کشور|منبع|سرعت|ولتاژ|فشار|شست|مصرف|مناسب برای|کاربرد|جزییات|فناوری|سازگار|زمان شارژ|مدت شارژ|دقت|رزولوشن|فرکانس|شدت نور|دمای رنگ|دما|حجم|گنجایش)(?: |$)/u', $key ) ) { continue; }
+			if ( preg_match( '/https?:|@|تومان|ریال|تماس|سفارش|\d{10}/u', $line ) ) { continue; }
+			$facts[ $key ] ??= trim( $match[2] );
+		}
+		$tech = array_filter( $facts, static function ( $key ) {
+			return ! in_array( $key, array( 'رنگ', 'سبک', 'جنس', 'فضا', 'فضای مناسب', 'نوع محصول', 'ویژگی ها و کاربرد', 'تناسب با اندازه فضا' ), true )
+				&& ! preg_match( '/فروشگاه|فروشنده|قیمت|موجودی|خرید|ارسال|تماس|سفارش|دسته بندی|برچسب|توضیحات|merchant|price|rating|availability/iu', $key );
+		}, ARRAY_FILTER_USE_KEY );
+		if ( ! isset( $tech['ابعاد'] ) && preg_match( '/ابعاد\s*(?:محصول\s*)?(\d+(?:[.٫]\d+)?(?:\s*(?:×|در|[xX*])\s*\d+(?:[.٫]\d+)?){1,2}\s*(?:سانتی[‌ ]?متر|میلی[‌ ]?متر|متر)?)/u', $text, $match ) ) {
+			$tech['ابعاد'] = trim( $match[1] );
+		}
+		$number = '([\d]+(?:[٫.][\d]+)?)\s*';
+		foreach ( array(
+			'توان مصرفی' => 'وات', 'وزن' => 'کیلوگرم|گرم', 'ظرفیت' => 'میلی‌لیتر|میلی لیتر|لیتر',
+			'ارتفاع' => 'سانتی‌متر|سانتی متر|متر', 'قطر' => 'سانتی‌متر|سانتی متر|متر',
+			'ولتاژ' => 'ولت', 'فشار بخار' => 'بار',
+		) as $label => $units ) {
+			$prefix = 'توان مصرفی' === $label ? '(?:توان(?: مصرفی)?|قدرت موتور|موتور)' : $label;
+			if ( preg_match( '/'.$prefix.'\s*[:：]?\s*'.$number.'('.$units.')(?!\p{L})/u', $text, $match ) ) {
+				$tech[$label] ??= $match[1].' '.$match[2];
+			}
+		}
+		if ( preg_match( '/رو[\s‌]*تختی/u', $product->get_name() . ' ' . ( $facts['نوع محصول'] ?? '' ) ) ) {
+			$tech = self::bedding_specs( $text, $tech );
+		}
+		return $tech;
 	}
 
-	public static function experience_editor(): void {
-		global $product_object;
-		if ( ! $product_object instanceof WC_Product ) { return; }
-		$data = (array) $product_object->get_meta( '_chidemoon_usage_comparison', true );
-		echo '<div class="options_group"><p class="form-field"><strong>مقایسه کاربردی چیدمون</strong></p>';
-		foreach ( self::experience_fields() as $key=>$label ) {
-			woocommerce_wp_select( array('id'=>'_ch_usage_state_'.$key,'label'=>$label.' — وضعیت','value'=>$data['states'][$key]??'unknown','options'=>array('unknown'=>'نامشخص','value'=>'دارای توضیح','not_applicable'=>'نیاز ندارد')) );
-			woocommerce_wp_textarea_input( array( 'id'=>'_ch_usage_'.$key, 'label'=>$label, 'value'=>$data['values'][$key]??'', 'description'=>'تحلیل مستند را بنویسید؛ اطلاعات نامشخص با خط تیره نمایش داده می‌شود.' ) );
+	private static function bedding_specs( string $text, array $tech ): array {
+		if ( preg_match( '/(\d+)\s*تکه/u', $text, $m ) ) {
+			$tech['تعداد قطعات'] ??= $m[1] . ' تکه';
 		}
-		woocommerce_wp_text_input( array( 'id'=>'_ch_usage_source', 'label'=>'لینک منبع تحلیل', 'type'=>'url', 'value'=>$data['source']??'', 'description'=>'لینک توضیحات محصول یا منبع بررسی‌شده؛ بدون منبع، متن در جدول نمایش داده نمی‌شود.' ) );
-		echo '</div>';
-	}
-
-	public static function save_experience( WC_Product $product ): void {
-		// WooCommerce verifies the product-edit capability and nonce before this hook.
-		if ( ! isset( $_POST['_ch_usage_source'] ) ) { return; }
-		$values = array(); $states = array();
-		foreach ( self::experience_fields() as $key=>$label ) {
-			$input = $_POST['_ch_usage_'.$key]??''; $values[$key] = is_string($input)?sanitize_textarea_field(wp_unslash($input)):'';
-			$state = $_POST['_ch_usage_state_'.$key]??'unknown';
-			$states[$key] = in_array($state,array('unknown','value','not_applicable'),true)?$state:'unknown';
+		$part = 'کاور\s*لحاف|لحاف|رو\s*تختی|کاور\s*تشک|رویه تشک|ملحفه|روبالش(?:تی|ی)?|کوسنی?';
+		$size = '\d{2,3}\s*(?:×|در|[xX*])\s*\d{2,3}(?:\s*سانتی[‌ ]?متر)?';
+		$items = array();
+		$sizes = array();
+		foreach ( preg_split( '/[\r\n✅⚜💢🌸🌼⭕]+/u', $text ) as $line ) {
+			$line = trim( preg_replace( '/[\x{FE0F}‌]+/u', ' ', $line ) );
+			if ( preg_match( '/^(تک|یک و نیم|یک|دو)\s*نفره\s*[:：]\s*(.{3,180})$/u', $line, $m ) && preg_match( "/($part)/u", $m[2] ) ) {
+				$key = 'اقلام ' . ( 'یک' === $m[1] ? 'تک' : $m[1] ) . '‌نفره';
+				$tech[ $key ] ??= trim( preg_replace( '/(?:\s*[،+]\s*)+/u', '، ', $m[2] ), ' ()' );
+			}
+			if ( preg_match( '/(?:شامل|اقلام همراه)\s*[:：]?\s*([^.!؟]{4,200})(?:[.!؟]|$)/u', $line, $m ) && preg_match( "/($part)/u", $m[1] ) ) {
+				$tech['اقلام'] ??= trim( preg_replace( '/\s+است\s*$/u', '', $m[1] ) );
+			}
+			if ( preg_match( "/($part)[^،.\\d]{0,25}?($size)/u", $line, $m ) ) {
+				$part_name = strtr( $m[1], array( 'روبالش' => 'روبالشی', 'روبالشتی' => 'روبالشی', 'روبالشی' => 'روبالشی', 'کاورتشک' => 'کاور تشک', 'کوسنی' => 'کوسن' ) );
+				$sizes[ 'ابعاد ' . $part_name ][ $m[2] ] = true;
+			}
+			if ( preg_match( "/^(\d+)\s*عدد\s*($part)(.{0,30})$/u", $line, $m ) ) {
+				$items[] = $m[1] . ' عدد ' . $m[2] . preg_replace( "/\s*$size/u", '', $m[3] );
+			}
 		}
-		$source = is_string($_POST['_ch_usage_source'])?esc_url_raw(wp_unslash($_POST['_ch_usage_source'])):'';
-		$product->update_meta_data( '_chidemoon_usage_comparison', array('values'=>$values,'states'=>$states,'source'=>$source,'reviewed_by'=>get_current_user_id(),'reviewed_at'=>gmdate('c')) );
+		foreach ( $sizes as $label => $values ) {
+			$tech[ $label ] ??= implode( '، ', array_keys( $values ) );
+		}
+		if ( $items ) {
+			$tech['اقلام'] ??= implode( '، ', array_unique( $items ) );
+		}
+		if ( preg_match( '/تشک های\s*([\d ،و]+)\s*تولید/u', $text, $m ) ) {
+			$tech['سایز تشک مناسب'] ??= trim( $m[1] );
+		}
+		return $tech;
 	}
 
 	/** Keep previously shared product selections usable after the editorial split. */
@@ -741,11 +781,20 @@ final class Chidemoon_Core_Compare {
 			return '<div id="chidemoon-comparison-table" class="chidemoon-comparison-table-section">' . ( ( $settings['show_empty'] ?? true ) ? '<p class="chidemoon-compare-empty">' . esc_html( $settings['empty_text'] ?? 'دو محصول انتخاب کن تا ویژگی‌ها را کنار هم ببینی.' ) . '</p>' : '' ) . '</div>';
 		}
 		self::enqueue_assets();
-		$labels = array_values( array_filter( self::fact_labels( $products ), static fn( $label ) => $label !== Chidemoon_Core_Enrichment::field_label( 'category' ) ) );
-		$usage_rows = array_filter( self::experience_fields(), static function ( $label, $key ) use ( $products ) {
-			foreach ( $products as $product ) { $value = trim( self::experience_values( $product )[$key] ?? '' ); if ( ! in_array( $value, array( '', '—', '-' ), true ) ) { return true; } }
-			return false;
-		}, ARRAY_FILTER_USE_BOTH );
+		$visual = array( 'رنگ'=>'رنگ', 'سبک'=>'سبک', 'جنس'=>'جنس', 'فضای مناسب'=>'فضا' );
+		$technical = array();
+		foreach ( $products as $product ) {
+			$id = $product->get_id();
+			$facts = self::visible_facts( $product );
+			$specs = self::technical( $product, $facts );
+			foreach ( $visual as $label => $key ) {
+				$appearance[$label][$id] = $facts[$key] ?? '—';
+			}
+			$shopping['موجودی'][$id] = Chidemoon_Core_Commercial::availability_label( $product );
+			foreach ( $specs as $label => $value ) {
+				$technical[$label][$id] = $value;
+			}
+		}
 		ob_start();
 		?>
 		<div id="chidemoon-comparison-table" class="chidemoon-comparison-table-section">
@@ -760,13 +809,45 @@ final class Chidemoon_Core_Compare {
 					<thead><tr><th scope="col"><?php esc_html_e( 'محصول', 'chidemoon-core' ); ?></th><?php foreach ( $products as $product ) : ?><th scope="col"><a href="<?php echo esc_url( get_permalink( $product->get_id() ) ); ?>"><?php echo $product->get_image_id() ? wp_get_attachment_image( $product->get_image_id(), 'woocommerce_thumbnail', false, array( 'alt' => '' ) ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php echo esc_html( $product->get_name() ); ?></span></a><button type="button" class="chidemoon-comparison-table__remove" data-compare-product="<?php echo esc_attr( $product->get_id() ); ?>" data-compare-name="<?php echo esc_attr( $product->get_name() ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'حذف %s از مقایسه', 'chidemoon-core' ), $product->get_name() ) ); ?>"><?php echo self::remove_icon(); ?></button></th><?php endforeach; ?></tr></thead>
 					<tbody>
 						<?php $cell_label = static function ( WC_Product $product ): void { echo ' data-label="' . esc_attr( $product->get_name() ) . '"'; }; ?>
-						<tr><th scope="row"><?php esc_html_e( 'قیمت', 'chidemoon-core' ); ?></th><?php foreach ( $products as $product ) : ?><td<?php $cell_label( $product ); ?>><?php echo wp_kses_post( $product->get_price_html() ); ?></td><?php endforeach; ?></tr>
-						<?php foreach ( $labels as $label ) : ?><tr><th scope="row"><?php echo esc_html( $label ); ?></th><?php foreach ( $products as $product ) : $facts = self::visible_facts( $product ); ?><td<?php $cell_label( $product ); ?>><?php echo esc_html( $facts[ $label ] ?? '—' ); ?></td><?php endforeach; ?></tr><?php endforeach; ?>
-						<?php foreach ( $usage_rows as $key=>$label ) : ?><tr data-comparison-usage="<?php echo esc_attr($key); ?>"><th scope="row"><?php echo esc_html($label); ?></th><?php foreach($products as $product) : $usage=self::experience_values($product); $value=trim($usage[$key]??''); ?><td<?php $cell_label($product); ?>><?php echo esc_html( in_array($value,array('','—','-'),true) ? 'هنوز بررسی نشده' : $value ); ?></td><?php endforeach; ?></tr><?php endforeach; ?>
-						<tr><th scope="row"><?php esc_html_e( 'خرید', 'chidemoon-core' ); ?></th><?php foreach ( $products as $product ) : ?><td<?php $cell_label( $product ); ?>><?php if ( Chidemoon_Core_Affiliate::is_offer_available( $product ) ) : ?><a class="chidemoon-button" href="<?php echo esc_url( Chidemoon_Core_Affiliate::tracking_url( $product->get_id() ) ); ?>" target="_blank" rel="nofollow sponsored noopener"><?php echo esc_html( Chidemoon_Core_Affiliate::purchase_label( $product ) ); ?></a><?php else : ?><span aria-disabled="true"><?php esc_html_e( 'Offer unavailable', 'chidemoon-core' ); ?></span><?php endif; ?></td><?php endforeach; ?></tr>
+						<?php
+						$rows = static function ( $fields ) use ( $products, $cell_label ) {
+							foreach ( $fields as $label => $values ) {
+								echo '<tr><th scope="row">' . esc_html($label) . '</th>';
+								foreach ( $products as $product ) {
+									echo '<td'; $cell_label($product);
+									echo '>' . esc_html($values[$product->get_id()] ?? '—') . '</td>';
+								}
+								echo '</tr>';
+							}
+						};
+						?>
+						<tr><th scope="row"><?php esc_html_e( 'قیمت', 'chidemoon-core' ); ?></th><?php foreach ( $products as $product ) : ?><td<?php $cell_label( $product ); ?>><?php echo '' === $product->get_price() ? '—' : wp_kses_post( wc_price( wc_get_price_to_display( $product ) ) ); ?></td><?php endforeach; ?></tr>
+						<?php $rows( $shopping ); $rows( $appearance ); $rows( $technical ); ?>
+						<tr class="ch-compare-buy"><th scope="row"><?php esc_html_e( 'خرید', 'chidemoon-core' ); ?></th><?php foreach ( $products as $product ) : ?><td<?php $cell_label( $product ); ?>><?php if ( Chidemoon_Core_Affiliate::is_offer_available( $product ) ) : ?><a class="chidemoon-button" href="<?php echo esc_url( Chidemoon_Core_Affiliate::tracking_url( $product->get_id() ) ); ?>" target="_blank" rel="nofollow sponsored noopener"><?php echo esc_html( Chidemoon_Core_Affiliate::purchase_label( $product ) ); ?></a><?php else : ?><span aria-disabled="true"><?php esc_html_e( 'Offer unavailable', 'chidemoon-core' ); ?></span><?php endif; ?></td><?php endforeach; ?></tr>
 					</tbody>
 				</table>
 			</div>
+			<?php
+			$ideas = array();
+			if ( class_exists( 'Chidemoon_Core_Looks' ) ) {
+				global $wpdb;
+				$ids = implode( ',', array_map( static fn( $item ) => absint( $item->get_id() ), $products ) );
+				$looks = $wpdb->get_col( "SELECT DISTINCT look_id FROM {$wpdb->prefix}chidemoon_look_products WHERE product_id IN ($ids) ORDER BY look_id DESC" );
+				foreach ( $looks as $look_id ) {
+					if ( 'publish' !== get_post_status( $look_id ) || Chidemoon_Core_Looks::POST_TYPE !== get_post_type( $look_id ) ) { continue; }
+					$key = get_post_thumbnail_id( $look_id ) ?: 'look-' . $look_id;
+					if ( isset( $ideas[ $key ] ) ) { continue; }
+					$ideas[ $key ] = '<a class="ch-used-look" href="' . esc_url( get_permalink( $look_id ) ) . '">'
+						. get_the_post_thumbnail( $look_id, 'medium', array( 'alt' => '', 'sizes' => '96px' ) )
+						. '<span>' . esc_html( get_the_title( $look_id ) ) . '<strong>دیدن چیدمان ←</strong></span></a>';
+				}
+			}
+			if ( $ideas ) : ?>
+				<section class="ch-compare-ideas">
+					<h2>استفاده در ایده‌های چیدمون</h2>
+					<div class="ch-product-looks"><?php echo implode( '', $ideas ); ?></div>
+				</section>
+			<?php endif; ?>
 			<?php if ( class_exists( 'Chidemoon_Core_Product_Recommendations' ) ) { echo Chidemoon_Core_Product_Recommendations::comparison( $products ); } ?>
 		</div>
 		<?php

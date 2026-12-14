@@ -13,7 +13,7 @@ body.single-chidemoon_look main.site-main > .page-content {
  width: 100%; max-width: none; margin: 0; padding: 0;
 }
 body.single-chidemoon_look main.site-main > .ch-breadcrumb-shell { padding: 14px 0 6px; }
-.single-chidemoon_look .ch-breadcrumb li + li::before { content: '‹'; }
+
 .ch-look-page.ch-look-detail {
  grid-template-columns: minmax(0, 1fr) clamp(350px, 33.75%, 432px);
  gap: 20px var(--look-gap);
