@@ -130,8 +130,13 @@ final class Chidemoon_Core_Content_Relations {
    $look = in_array( $type, array( 'chidemoon_look' ), true ) || (bool) get_post_meta( $item, '_chidemoon_native_look', true );
    $url = get_permalink( $item );
    $image_id = get_post_thumbnail_id( $item );
-   $label = $look ? 'ایده چیدمان' : ( has_category( 'comparisons', $item ) || 'product-comparison' === get_post_field( 'post_name', $item ) ? 'مقایسه' : ( has_category( 'guides', $item ) ? 'راهنمای خرید' : 'مجله چیدمون' ) );
-   $html .= '<a class="ch-context-card" href="' . esc_url( $url ) . '">' . ( $image_id ? wp_get_attachment_image( $image_id, 'medium_large', false, array( 'loading' => 'lazy' ) ) : '' ) . '<div><span>' . esc_html( $label ) . '</span><h3>' . esc_html( get_the_title( $item ) ) . '</h3><p>' . esc_html( $look ? 'دیدن چیدمان' : 'خواندن مطلب' ) . ' <span aria-hidden="true">←</span></p></div></a>';
+   if ( $look ) {
+    $html .= '<a class="ch-context-card ch-context-look" href="' . esc_url( $url ) . '"><h3>' . esc_html( get_the_title( $item ) ) . '</h3>'
+     . ( $image_id ? wp_get_attachment_image( $image_id, 'medium_large', false, array( 'loading' => 'lazy', 'alt' => '' ) ) : '' ) . '</a>';
+    continue;
+   }
+   $label = ( has_category( 'comparisons', $item ) || 'product-comparison' === get_post_field( 'post_name', $item ) ? 'مقایسه' : ( has_category( 'guides', $item ) ? 'راهنمای خرید' : 'مجله چیدمون' ) );
+   $html .= '<a class="ch-context-card" href="' . esc_url( $url ) . '">' . ( $image_id ? wp_get_attachment_image( $image_id, 'medium_large', false, array( 'loading' => 'lazy' ) ) : '' ) . '<div><span>' . esc_html( $label ) . '</span><h3>' . esc_html( get_the_title( $item ) ) . '</h3><p>' . esc_html( 'خواندن مطلب' ) . ' <span aria-hidden="true">←</span></p></div></a>';
   }
   return $html . '</div></section>';
  }

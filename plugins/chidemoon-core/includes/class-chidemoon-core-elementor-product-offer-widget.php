@@ -32,7 +32,6 @@ final class Chidemoon_Core_Elementor_Product_Offer_Widget extends \Elementor\Wid
 		) as $key => $control ) {
 			$this->add_control( $key, array( 'label' => $control[0], 'type' => \Elementor\Controls_Manager::TEXT, 'default' => $control[1], 'dynamic' => array( 'active' => true ), 'condition' => array( 'show_compare' => 'yes' ) ) );
 		}
-		$this->add_control( 'show_looks', array( 'label' => __( 'Used in these Looks', 'chidemoon-core' ), 'type' => \Elementor\Controls_Manager::SWITCHER, 'default' => 'yes' ) );
 		$this->end_controls_section();
 		$this->start_controls_section( 'style', array( 'label' => 'ظاهر', 'tab' => \Elementor\Controls_Manager::TAB_STYLE ) );
 		$this->add_control( 'text_color', array( 'label' => 'رنگ متن', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .ch-product-offer, {{WRAPPER}} .ch-product-facts-section' => 'color: {{VALUE}};' ) ) );
@@ -101,9 +100,6 @@ final class Chidemoon_Core_Elementor_Product_Offer_Widget extends \Elementor\Wid
 			echo $this->facts_markup( $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		echo '</div>';
-		if ( 'yes' === ( $settings['show_looks'] ?? 'yes' ) ) {
-			echo Chidemoon_Core_Looks::product_looks_shortcode( array( 'product_id' => $product->get_id() ) );
-		}
 	}
 
 	/** @param array<string, mixed> $settings */

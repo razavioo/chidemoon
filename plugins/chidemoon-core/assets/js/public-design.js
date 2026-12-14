@@ -501,6 +501,12 @@
 				symbol.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path/></svg>';
 				symbol.querySelector('path').setAttribute('d', icon);
 				control.append(symbol, label);
+				control.addEventListener('pointerdown', event => {
+					if (event.pointerType === 'touch') control.classList.add('is-pressed');
+				});
+				for (const type of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture']) {
+					control.addEventListener(type, () => control.classList.remove('is-pressed'));
+				}
 				bottomNav.append(control);
 			}
 			document.body.append(bottomNav);

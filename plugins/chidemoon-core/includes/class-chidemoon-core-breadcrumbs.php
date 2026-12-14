@@ -4,6 +4,10 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 final class Chidemoon_Core_Breadcrumbs {
  public static function register(): void {
+  add_filter( 'woocommerce_breadcrumb_defaults', static function ( $defaults ) {
+   $defaults['delimiter'] = '<span class="ch-breadcrumb-separator" aria-hidden="true"></span>';
+   return $defaults;
+  }, 100 );
   // Run outside Elementor's shared template cache: each request needs its own trail.
   add_action( 'template_redirect', array( __CLASS__, 'start' ) );
  }
