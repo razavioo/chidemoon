@@ -499,7 +499,15 @@ body.search-no-results .ch-search-recovery { display: block; }
 .ch-home-action [hidden],
 .ch-look-description [hidden] { display: none !important; }
 .ch-idea-group-more { margin: 20px 0 0; text-align: center; }
-.ch-idea-group-more .chidemoon-button { display: inline-flex; }
+body .ch-idea-group-more a.chidemoon-button {
+ display:inline-flex; align-items:center; justify-content:center; gap:12px;
+ min-height:46px; max-width:100%; padding:10px 24px; box-sizing:border-box;
+ border-radius:10px; background:#123f34; color:white; text-decoration:none;
+ font-size:15px; font-weight:700; line-height:1.6;
+}
+body .ch-idea-group-more a.chidemoon-button:hover { background:#205c49; }
+body .ch-idea-group-more a.chidemoon-button:active { background:#092e25; }
+body .ch-idea-group-more a.chidemoon-button:focus-visible { outline:2px solid #205c49; outline-offset:3px; }
 
 .ch-article-header,
 .ch-article-section {

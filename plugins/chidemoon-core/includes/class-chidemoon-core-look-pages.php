@@ -65,7 +65,6 @@ final class Chidemoon_Core_Look_Pages {
    $title = self::title( $term );
    $intro = self::description( $term );
    $content = '[chidemoon_look_gallery]';
-   $content .= '<p><a href="' . esc_url( get_permalink( $parent ) ) . '">دیدن همه ایده‌های چیدمون و فیلترهای فضا، سبک و رنگ</a></p>';
    $created = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_parent' => $parent->ID, 'post_name' => $kind . '-' . $term->slug, 'post_title' => $title, 'post_content' => $content, 'post_excerpt' => $intro, 'meta_input' => array( self::META => $term->term_id ) ), true );
    if ( ! is_wp_error( $created ) && $created ) { update_term_meta( $term->term_id, '_chidemoon_look_page', $created ); update_post_meta( $created, '_chidemoon_look_layout', 2 ); }
   }

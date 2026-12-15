@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) || PHP_SAPI === 'cli' || getenv( 'CHIDEMOON_PAGE_CAC
 	if (
 		( $_SERVER['REQUEST_METHOD'] ?? '' ) !== 'GET'
 		|| ! in_array( $host, array( 'chidemoon.com', 'www.chidemoon.com' ), true )
-		|| ! preg_match( '~^/(?:|(?:shop|shop-the-look|guides|comparisons|categories)/|(?:product|product-category)/[^?#]+/)$~D', $path )
+		|| ! preg_match( '~^/(?:|(?:shop|shop-the-look|guides|comparisons|categories)/|shop-the-look/(?:room|styles)/|shopthelook/(?:room|style)/[a-z0-9-]+/|(?:product|product-category)/[^?#]+/)$~D', $path )
 		|| ( $_SERVER['QUERY_STRING'] ?? '' ) !== ''
 		|| ( $_SERVER['HTTP_AUTHORIZATION'] ?? '' ) !== ''
 		|| ( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '' ) !== ''
