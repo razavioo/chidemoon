@@ -2947,22 +2947,30 @@ body.single-product .woocommerce-product-gallery__trigger::before,
 body.single-product .woocommerce-product-gallery__trigger::after { content: none !important; }
 body.single-product .woocommerce-product-gallery__trigger > * { display: none !important; }
 body.single-product .woocommerce-product-gallery__trigger:focus:not(:focus-visible) { outline: none !important; }
-body.single-product .pswp__button--close {
-  position: fixed !important;
-  inset-inline-start: 12px !important;
-  inset-inline-end: auto !important;
-  inset-block-start: 12px !important;
-  inline-size: 44px !important;
-  block-size: 44px !important;
+body.single-product .pswp__top-bar {
+  --gallery-edge: clamp(16px, 2vw, 24px);
+  top: calc(6px + env(safe-area-inset-top));
+}
+body.single-product .pswp__top-bar .pswp__button--close {
+  position: absolute !important;
+  inset: 0 auto auto calc(var(--gallery-edge) - 15px + env(safe-area-inset-left)) !important;
+  width: 44px !important;
+  height: 44px !important;
   margin: 0 !important;
-  z-index: 10001 !important;
 }
-body.single-product .pswp__button--zoom { display: none !important; }
-body.single-product .pswp__button--fullscreen { display: none !important; }
-@media (max-width: 767px) {
-  body.single-product .woocommerce-product-gallery__trigger { top: 14px !important; right: 14px !important; inline-size: 44px; block-size: 44px; }
-  body.single-product .pswp__button--close { inset-inline-start: 12px !important; inset-block-start: 12px !important; }
+body.single-product .pswp__top-bar .pswp__counter {
+  position: absolute;
+  inset: 0 calc(var(--gallery-edge) + env(safe-area-inset-right)) auto auto !important;
+  padding: 0;
+  line-height: 44px;
 }
+body.single-product .pswp__top-bar .pswp__preloader {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  margin: 0 0 0 -22px;
+  pointer-events: none;
+}
+body.single-product .pswp__top-bar :is(.pswp__button--zoom, .pswp__button--fs) { display: none !important; }
 
 html::-webkit-scrollbar {
   display: revert;
