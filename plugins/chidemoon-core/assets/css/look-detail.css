@@ -111,10 +111,14 @@ body .ch-look-thumb img {
 .ch-look-list .ch-look-actions { margin-top: 8px; gap: 6px; }
 .ch-look-actions a.ch-look-visit {
  display: inline-flex; gap: 10px; align-items: center; justify-content: center;
- min-height: 46px; padding: 8px 20px; border-radius: var(--chidemoon-radius-sm);
- background: var(--chidemoon-forest); color: white; font-size: 15px; font-weight: 600;
+ min-height: 46px; padding: 8px 0;
+ color: var(--chidemoon-forest); font-size: 15px; font-weight: 600;
 }
-.ch-look-actions a.ch-look-visit:hover { background: var(--chidemoon-forest-deep); }
+.ch-look-actions a.ch-look-visit, .ch-look-more-head a[href] {
+ text-decoration: underline 1px;
+ text-underline-offset: 3px;
+}
+.ch-look-actions a.ch-look-visit svg, .ch-look-more-head a svg { display: none; }
 body .ch-look-page .ch-look-actions button.chidemoon-compare-control {
  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
  width: auto; padding: 0 4px; margin: 0; background: transparent; border: 0; box-shadow: none;
