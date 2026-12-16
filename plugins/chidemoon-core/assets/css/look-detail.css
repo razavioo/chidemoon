@@ -286,7 +286,7 @@ body .ch-look-page .ch-look-actions button.chidemoon-compare-control:is(:hover, 
   justify-content: center;
  }
  .ch-look-page .ch-look-figure + .ch-look-list {
-  align-self: start; container-type: inline-size; min-height: 0; max-height: min(72svh, 580px);
+  align-self: stretch; container-type: size; min-height: 0;
  }
  .ch-look-page .ch-look-rail { gap: 10px; }
  .ch-look-page .ch-look-rail .ch-look-item {
