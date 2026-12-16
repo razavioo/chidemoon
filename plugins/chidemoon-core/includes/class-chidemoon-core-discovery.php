@@ -31,6 +31,13 @@ final class Chidemoon_Core_Discovery {
   }, 40 );
   add_action( 'woocommerce_product_query', array( __CLASS__, 'filter_archive' ), 25 );
   add_action( 'elementor/query/chidemoon_catalog', array( __CLASS__, 'filter_archive' ), 25 );
+  // Rebuild the persisted descendant map once after the catalog hierarchy migration.
+  add_action( 'init', static function (): void {
+   if ( taxonomy_exists( 'product_cat' ) && ! get_option( 'chidemoon_category_tree_rebuilt_v1' ) ) {
+    clean_taxonomy_cache( 'product_cat' );
+    update_option( 'chidemoon_category_tree_rebuilt_v1', 1 );
+   }
+  }, 99 );
   add_action( 'pre_get_posts', static function ( WP_Query $query ): void {
    if ( ! is_admin() && $query->is_main_query() && $query->is_search() && array( 'product' ) === (array) $query->get( 'post_type' ) ) { self::filter_archive( $query ); }
   }, 30 );

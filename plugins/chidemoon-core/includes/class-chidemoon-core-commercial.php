@@ -4,6 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 final class Chidemoon_Core_Commercial {
  public const FRESHNESS_SECONDS = 86400;
  public static function register(): void {
+  require_once __DIR__ . '/class-chidemoon-core-product-schema.php';
+  add_action( 'wp', array( Chidemoon_Core_Product_Schema::class, 'register' ) );
   // External offers keep checkout stock disabled; report the verified merchant inventory.
   add_filter( 'woocommerce_product_get_stock_quantity', static function( $quantity, WC_Product $product ) {
    $inventory = $product->get_meta( '_chidemoon_merchant_inventory', true );

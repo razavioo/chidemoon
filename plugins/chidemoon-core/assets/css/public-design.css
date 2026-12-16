@@ -2366,8 +2366,15 @@ body .ch-header.ch-header .ch-category-menu:has(.ch-look-menu--simple) > .e-n-me
 .ch-home-room-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px; margin: 0; scrollbar-width: thin; }
 .ch-home-room-tabs > a { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; box-sizing: border-box; min-height: 44px; padding: 10px 16px; border: 1px solid var(--chidemoon-line); border-radius: 24px; background: #f0f3ed; color: #50624e; font-family: inherit; font-size: 14px; font-weight: 500; line-height: 22px; white-space: nowrap; text-decoration: none; }
 .ch-home-looks-tabs > .ch-home-look-strip { margin: 0; padding-block: 4px 16px; }
-body.home .ch-home-shoppable { padding-block: 48px; }
-body.home .ch-home-shoppable > .e-con-inner { row-gap: 16px; padding-block: 0; }
+body.home .ch-home-shoppable.e-con-boxed { padding-block: 0; }
+body.home .ch-home-shoppable.e-con-boxed > .e-con-inner {
+  row-gap: 16px;
+  padding-block: clamp(18px, calc(3vw - 2px), 30px) clamp(4px, calc(3vw - 16px), 16px) !important;
+}
+body.search .ch-section.ch-search.e-con-boxed,
+body.search .ch-section.ch-search.e-con-boxed > .e-con-inner {
+  padding-block-start: 0 !important;
+}
 body.home .ch-home-shoppable .elementor-element-chlookdesc p { margin: 0; }
 body.home .ch-home-shoppable .elementor-element-chlookrow { margin-block-start: 8px; }
 body.home .ch-home-shoppable .ch-home-section-header .ch-link-button .elementor-button { min-height: 44px; padding: 10px 16px; font-size: 14px; line-height: 22px; }

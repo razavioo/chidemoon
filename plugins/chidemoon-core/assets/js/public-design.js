@@ -508,6 +508,7 @@
 				for (const type of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture']) {
 					control.addEventListener(type, () => control.classList.remove('is-pressed'));
 				}
+				if (path === '/categories/') control.dataset.categoryTrigger = 'true';
 				bottomNav.append(control);
 			}
 			document.body.append(bottomNav);

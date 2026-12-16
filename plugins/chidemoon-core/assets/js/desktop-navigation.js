@@ -191,11 +191,56 @@
   return view;
  }
 
+ function mobileCategories(categories) {
+  const view = element('nav', 'ch-category-list');
+  view.setAttribute('aria-label', 'دسته‌بندی محصولات');
+  const search = element('input');
+  search.type = 'search';
+  search.placeholder = 'جست‌وجو در دسته‌ها';
+  search.setAttribute('aria-label', search.placeholder);
+  const list = element('div');
+  view.append(search, list);
+  const key = text => text.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s‌،]+/g,'');
+  const flatten = items => items.flatMap(item => [item, ...flatten(item.children)]);
+  function render(items, parent, back) {
+   list.replaceChildren();
+   if (parent) {
+    const button = element('button', 'ch-category-back', 'بازگشت');
+    button.onclick = back;
+    list.append(button, link('همه محصولات ' + parent.name, parent.url, 'ch-category-all'));
+   }
+   items.forEach((item, index) => {
+    if (!item.children.length) {
+     list.append(link(item.name, item.url, 'ch-category-row'));
+     return;
+    }
+    const button = element('button', 'ch-category-row', item.name);
+    button.onclick = () => {
+     render(item.children, item, () => {
+      render(items, parent, back);
+      list.querySelectorAll('.ch-category-row')[index].focus();
+     });
+     list.firstChild.focus();
+     view.scrollIntoView({block:'nearest'});
+    };
+    list.append(button);
+   });
+  }
+  render(categories);
+  search.addEventListener('input', () => {
+   const term = key(search.value);
+   const matches = term ? flatten(categories).filter(item => key(item.name).includes(term)) : categories;
+   render(matches);
+   if (!matches.length) list.append(element('p', '', 'دسته‌ای پیدا نشد.'));
+  });
+  return view;
+ }
+
  function enhancePage(tree) {
   if (!tree || menuKey(location.href) !== 'categories') return;
   const categories = categoryData(tree.querySelector(':scope > ul'));
   if (!categories.some(category => category.children.length)) return;
-  tree.after(categoryPage(categories, 'ch-page-categories', tree));
+  tree.after(mobileCategories(categories), categoryPage(categories, 'ch-page-categories', tree));
   tree.classList.add('ch-discovery-source');
 
   const page = tree.closest('main.ch-main');
@@ -378,10 +423,53 @@
   header.classList.add('ch-desktop-nav-ready');
  }
 
+ function drawerMenu(categories) {
+  const menu = element('nav', 'ch-drawer-menu');
+  menu.setAttribute('aria-label', 'دسته‌بندی محصولات');
+  function branch(item) {
+   if (!item.children.length) return link(item.name, item.url);
+   const group = element('details');
+   group.append(element('summary', '', item.name), link('همه محصولات ' + item.name, item.url));
+   group.append(...item.children.map(branch));
+   return group;
+  }
+  menu.append(...categories.map(branch));
+  return menu;
+ }
+
+ function installCategorySheet() {
+  const phone = matchMedia('(max-width:767px)');
+  const sheet = element('dialog', 'ch-category-sheet');
+  sheet.setAttribute('aria-label', 'دسته‌بندی‌ها');
+  const bar = element('div', 'ch-sheet-bar');
+  const close = element('button', '', '×');
+  close.setAttribute('aria-label', 'بستن');
+  close.onclick = () => sheet.close();
+  const logo = document.querySelector('.ch-header img[src*="wordmark"]');
+  bar.append(close, logo?.cloneNode(true) || element('strong', '', 'چیدمون'));
+  sheet.onclick = e => {
+   if (e.target === sheet && e.clientX < sheet.getBoundingClientRect().left) sheet.close();
+  };
+  phone.addEventListener('change', () => sheet.close());
+  document.addEventListener('click', event => {
+   if (!phone.matches || !sheet.showModal) return;
+   const trigger = event.target.closest('.ch-mobile-bottom-nav [data-category-trigger], a[href*="/categories/"]');
+   if (!trigger || event.ctrlKey || event.metaKey || (trigger.href && menuKey(trigger.href) !== 'categories')) return;
+   const categories = categoryData(document.querySelector('.ch-category-tree > ul'));
+   if (!categories.length) return;
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   sheet.replaceChildren(bar, drawerMenu(categories));
+   document.body.append(sheet);
+   sheet.showModal();
+  }, true);
+ }
+
  function start() {
   if (!config || document.body.classList.contains('elementor-editor-active') || new URLSearchParams(location.search).has('elementor-preview')) return;
   const pageTree = document.querySelector('main .ch-category-tree');
   enhancePage(pageTree);
+  installCategorySheet();
   document.querySelectorAll('.ch-header').forEach((header, i) => enhanceHeader(header, i, pageTree));
  }
  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

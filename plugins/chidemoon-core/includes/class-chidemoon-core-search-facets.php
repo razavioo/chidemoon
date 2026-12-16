@@ -10,8 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Chidemoon_Core_Search_Facets {
 	public static function register(): void {
 		add_action( 'pre_get_posts', array( __CLASS__, 'filter_query' ), 20 );
-		add_filter( 'posts_orderby', array( __CLASS__, 'stable_search_order' ), 100, 2 );
 		add_action( 'elementor/widgets/register', array( __CLASS__, 'register_elementor_widget' ), 10 );
+		add_filter( 'posts_search', array( __CLASS__, 'product_search' ), 20, 2 );
+		add_filter( 'posts_orderby', array( __CLASS__, 'stable_search_order' ), 100, 2 );
 		add_filter( 'elementor/widget/render_content', array( __CLASS__, 'global_search_form' ), 30, 2 );
 		add_action( 'template_redirect', array( __CLASS__, 'canonical_search' ), 0 );
 		add_filter( 'elementor/widget/render_content', array( __CLASS__, 'product_grid' ), 200, 2 );
@@ -45,7 +46,7 @@ final class Chidemoon_Core_Search_Facets {
 	public static function selected_type(): string {
 		$input = $_GET['content_type'] ?? ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$type = is_string( $input ) ? sanitize_key( wp_unslash( $input ) ) : '';
-		return 'product';
+		return in_array( $type, array( 'product', 'post' ), true ) ? $type : '';
 	}
 
 	public static function filter_query( WP_Query $query ): void {
@@ -61,19 +62,127 @@ final class Chidemoon_Core_Search_Facets {
 		$query->set( 'posts_per_archive_page', 12 );
 	}
 
+	private static function words( string $text ): array {
+		$text = Chidemoon_Core_Category_Facets::normalize( $text );
+		return preg_split( '/[^\p{L}\p{N}]+/u', $text, -1, PREG_SPLIT_NO_EMPTY );
+	}
+
+	// Longest complete phrase wins, so "شال مبل" doesn't select the sofa category.
+	private static function category_match( array $words ): array {
+		$terms = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false ) );
+		if ( is_wp_error( $terms ) ) { return array( array(), $words, '' ); }
+		$names = $by_id = array();
+		foreach ( $terms as $term ) {
+			$names[ implode( '', self::words( $term->name ) ) ][] = $term->term_id;
+			$by_id[ $term->term_id ] = $term->term_taxonomy_id;
+		}
+		$aliases = array(
+			'میزتحریر'=>'میزتحریروکامپیوتر', 'میزکامپیوتر'=>'میزتحریروکامپیوتر',
+			'میزتیوی'=>'میزتلویزیون', 'میزتلوزیون'=>'میزتلویزیون',
+			'کنسول'=>'میزکنسول', 'قالی'=>'فرش', 'گلدون'=>'گلدان',
+			'مبلمان'=>'مبل', 'تختخواب'=>'تخت', 'کتابخونه'=>'کتابخانه',
+		);
+		for ( $length = count( $words ); $length > 0; --$length ) {
+			for ( $i = 0; $i + $length <= count( $words ); ++$i ) {
+				$key = implode( '', array_slice( $words, $i, $length ) );
+				if ( ! $key ) { continue; }
+				$key = isset( $names[ $key ] ) ? $key : preg_replace( '/های?$/u', '', $key );
+				if ( '' === $key ) { continue; }
+				$ids = $names[ $key ] ?? $names[ $aliases[ $key ] ?? '' ] ?? array();
+				if ( ! $ids ) { continue; }
+				$all = $ids;
+				foreach ( $ids as $id ) {
+					$children = get_term_children( $id, 'product_cat' );
+					if ( ! is_wp_error( $children ) ) { $all = array_merge( $all, $children ); }
+				}
+				array_splice( $words, $i, $length );
+				return array( array_intersect_key( $by_id, array_flip( $all ) ), $words, $key );
+			}
+		}
+		return array( array(), $words, '' );
+	}
+
+	private static function term_condition( array $ids ): string {
+		global $wpdb;
+		$list = implode( ',', array_map( 'intval', $ids ) );
+		return "EXISTS (SELECT 1 FROM {$wpdb->term_relationships} r WHERE r.object_id={$wpdb->posts}.ID AND r.term_taxonomy_id IN ($list))";
+	}
+
+	// Run before LIMIT so the count and every page share the same search criteria.
+	public static function product_search( string $sql, WP_Query $query ): string {
+		if ( is_admin() || ! $query->is_search() || array( 'product' ) !== (array) $query->get( 'post_type' )
+			|| ( ! $query->is_main_query() && ! $query->get( 'ch_search_count' ) ) ) {
+			return $sql;
+		}
+		global $wpdb;
+		$words = self::words( $query->get( 's' ) );
+		if ( ! $words || count( $words ) > 24 ) { return $sql; }
+		$title = "{$wpdb->posts}.post_title";
+		foreach ( array( 'ي'=>'ی', 'ك'=>'ک', '‌'=>'', ' '=>'', '-'=>'', '،'=>'' ) as $from => $to ) {
+			$title = "REPLACE($title,'$from','$to')";
+		}
+		if ( preg_match( '/[0-9]/', implode( '', $words ) ) ) {
+			foreach ( array( '۰۱۲۳۴۵۶۷۸۹', '٠١٢٣٤٥٦٧٨٩' ) as $digits ) {
+				foreach ( preg_split( '//u', $digits, -1, PREG_SPLIT_NO_EMPTY ) as $i => $digit ) {
+					$title = "REPLACE($title,'$digit','$i')";
+				}
+			}
+		}
+		$like = static function ( string $term ) use ( $wpdb, $title ): string {
+			return $wpdb->prepare( "$title LIKE %s", '%' . $wpdb->esc_like( $term ) . '%' );
+		};
+		$phrase = $like( implode( '', $words ) );
+		list( $categories, $remaining, $name ) = self::category_match( $words );
+		$conditions = array();
+		if ( $categories ) {
+			// A product may be filed under a parent or a different branch. Accept
+			// leading product names too, but never a mention buried in the title.
+			$prefix = $wpdb->prepare( "$title REGEXP %s", '^(ست|سرویس|مجموعه|یکعدد)?' . $name );
+			$conditions[] = '(' . self::term_condition( $categories ) . " OR $prefix)";
+		}
+
+		// Subtypes sharing a category must not expand to all of its siblings.
+		$joined = implode( ' ', $remaining );
+		if ( preg_match( '/(?:^| )((?:میز *)?(?:عسلی|کنار *مبلی))(?= |$)/u', $joined, $m ) ) {
+			$conditions[] = '((' . $like( 'عسلی' ) . ' AND (' . $like( 'میز' ) . ' OR ' . $like( 'جلومبلی' ) . ')) OR ' . $like( 'کنارمبلی' ) . ')';
+			$remaining = self::words( str_replace( $m[1], '', $joined ) );
+		}
+		$attributes = array();
+		if ( $remaining ) {
+			$terms = get_terms( array( 'taxonomy'=>array( 'pa_color','pa_material','chidemoon_style','pa_features' ), 'hide_empty'=>true ) );
+			if ( ! is_wp_error( $terms ) ) {
+				foreach ( $terms as $term ) {
+					$attributes[ implode( '', self::words( $term->name ) ) ][] = $term->term_taxonomy_id;
+				}
+			}
+		}
+		foreach ( array_unique( $remaining ) as $word ) {
+			if ( 'و' === $word ) { continue; }
+			$choices = array( $like( $word ) );
+			$ids = $attributes[ $word ] ?? $attributes[ preg_replace( '/ی$/u', '', $word ) ] ?? array();
+			if ( $ids ) { $choices[] = self::term_condition( $ids ); }
+			$conditions[] = '(' . implode( ' OR ', $choices ) . ')';
+		}
+		if ( ! $conditions ) { return $sql; }
+		$match = implode( ' AND ', $conditions );
+		$query->set( '_ch_title_priority', $phrase );
+		return " AND ($match)" . ( is_user_logged_in() ? '' : " AND {$wpdb->posts}.post_password = ''" );
+	}
+
+
 	public static function stable_search_order( string $order, WP_Query $query ): string {
 		if ( is_admin() || ! $query->is_main_query() || ! $query->is_search() ) {
 			return $order;
 		}
 		global $wpdb;
+		$priority = $query->get( '_ch_title_priority' );
+		if ( $priority && empty( $_GET['orderby'] ) ) {
+			$order = "($priority) DESC" . ( $order ? ", $order" : '' );
+		}
 		return ( $order ? $order . ', ' : '' ) . "{$wpdb->posts}.ID DESC";
 	}
 
 	public static function render( array $settings = array(), bool $preview = false ): string {
-		if ( is_search() ) {
-			global $wp_query;
-			return '<div class="ch-search-summary"><span>' . esc_html( self::persian_digits( (string) $wp_query->found_posts ) ) . ' محصول</span></div>';
-		}
 		if ( ! is_search() && ! $preview ) {
 			return '';
 		}
@@ -85,6 +194,7 @@ final class Chidemoon_Core_Search_Facets {
 					'post_type' => $type,
 					'post_status' => 'publish',
 					's' => $term,
+					'ch_search_count' => true,
 					'posts_per_page' => 1,
 					'fields' => 'ids',
 					'ignore_sticky_posts' => true,
@@ -97,7 +207,15 @@ final class Chidemoon_Core_Search_Facets {
 		$url = is_search() ? get_search_link( $term ) : '#';
 		$html = '<nav class="ch-search-facets" aria-label="نوع نتایج جست‌وجو">';
 		$defaults = array( 'all_label' => 'همه', 'product_label' => 'محصولات', 'post_label' => 'مطالب' );
-		foreach ( array( '' => 'all_label', 'product' => 'product_label', 'post' => 'post_label' ) as $type => $key ) {
+		$labels = array( '' => 'all_label', 'product' => 'product_label', 'post' => 'post_label' );
+		global $wp_query;
+		// The storefront defaults to products and has no mixed archive.
+		if ( ! $preview && $wp_query instanceof WP_Query && in_array( $wp_query->get( 'post_type' ), array( 'product', 'post' ), true ) ) {
+			unset( $labels[''] );
+			$selected = $wp_query->get( 'post_type' );
+			$counts[ $selected ] = (int) $wp_query->found_posts;
+		}
+		foreach ( $labels as $type => $key ) {
 			$label = trim( (string) ( $settings[ $key ] ?? '' ) ) ?: $defaults[ $key ];
 			$link = $type && ! $preview ? add_query_arg( 'content_type', $type, $url ) : $url;
 			$current = $selected === $type ? ' aria-current="page"' : '';
@@ -117,53 +235,19 @@ final class Chidemoon_Core_Search_Facets {
 		}
 		if(!in_array($widget->get_name(),['archive-posts','posts','loop-grid'],true)||!str_contains((string)$widget->get_settings('_css_classes'),'ch-search-results-feed'))return $html;
 		global $wp_query;
-		$posts = $wp_query->posts;
-		$suggestions = ! $posts && ! is_paged();
-		if ( $suggestions ) {
-			$phrase = strtr( get_search_query( false ), array( 'ي' => 'ی', 'ك' => 'ک', '‌' => ' ' ) );
-			$phrase = ' ' . trim( preg_replace( '/[^\p{L}\p{N}]+/u', ' ', $phrase ) ) . ' ';
-			$product_types = array(
-				'میز تلویزیون' => array( 'tv-stands' ),
-				'میز تحریر' => array( 'writing-desks' ),
-				'میز کامپیوتر' => array( 'writing-desks' ),
-				'کنسول' => array( 'console-tables' ),
-				'میز عسلی' => array( 'coffee-side-tables-poufs' ),
-				'جلو مبلی' => array( 'coffee-side-tables-poufs' ),
-				'فرش' => array( 'rugs-floor-mats', 'review-b9eabe1ceebc' ),
-				'قالی' => array( 'rugs-floor-mats', 'review-b9eabe1ceebc' ),
-				'شال مبل' => array( 'sofa-throws' ),
-				'مبل' => array( 'sofas' ),
-				'مبلمان' => array( 'sofas' ),
-				'کوسن' => array( 'cushions' ),
-				'پرده' => array( 'curtains' ),
-				'تخت' => array( 'beds' ),
-				'آینه' => array( 'mirrors' ),
-				'آباژور' => array( 'floor-bedside-lamps' ),
-				'لوستر' => array( 'chandeliers-ceiling-lights' ),
-				'گلدان' => array( 'vases' ),
-			);
-			foreach ( $product_types as $type => $categories ) {
-				if ( ! str_contains( $phrase, ' ' . $type . ' ' ) ) { continue; }
-				$query = new WP_Query( array(
-					'post_type' => 'product',
-					'post_status' => 'publish',
-					'posts_per_page' => 12,
-					'no_found_rows' => true,
-					'meta_query' => (array) $wp_query->get( 'meta_query' ),
-					'tax_query' => array(
-						'relation' => 'AND',
-						(array) $wp_query->get( 'tax_query' ),
-						array( 'taxonomy' => 'product_cat', 'field' => 'slug', 'terms' => $categories ),
-					),
-					'post__in' => (array) $wp_query->get( 'post__in' ),
-				) );
-				$posts = array_filter( $query->posts, static function ( $post ) {
-					$product = wc_get_product( $post->ID );
-					return $product && Chidemoon_Core_Affiliate::is_offer_available( $product );
-				} );
-				break;
+		if ( 'post' === $wp_query->get( 'post_type' ) ) {
+			if ( ! $wp_query->posts ) {
+				return '<div class="ch-result-empty"><h2>مطلبی پیدا نشد</h2></div>';
 			}
+			$cards = '';
+			foreach ( $wp_query->posts as $article ) {
+				$cards .= '<article class="ch-result-card"><div class="ch-result-image">' . get_the_post_thumbnail( $article, 'medium' )
+					. '</div><div class="ch-result-info"><h2><a href="' . esc_url( get_permalink( $article ) ) . '">'
+					. esc_html( get_the_title( $article ) ) . '</a></h2></div></article>';
+			}
+			return '<div class="ch-result-grid">' . $cards . '</div><nav class="ch-result-pagination">' . paginate_links() . '</nav>';
 		}
+		$posts = $wp_query->posts;
 		$cards = '';
 		foreach ( $posts as $post ) {
 			$product = wc_get_product( $post->ID );
@@ -180,10 +264,6 @@ final class Chidemoon_Core_Search_Facets {
 				. '<div class="ch-result-price">' . wp_kses_post( $product->get_price_html() ) . '</div></div>'
 				. Chidemoon_Core_Compare::control( $product, array( 'selected_label' => 'حذف مقایسه' ) )
 				. '</article>';
-		}
-		if ( $suggestions && $cards ) {
-			return '<div class="ch-search-summary" data-related-search><h2>پیشنهادهای مرتبط</h2><p>برای عبارت کامل نتیجه‌ای پیدا نشد.</p></div>'
-				. '<div class="ch-result-grid">' . $cards . '</div>';
 		}
 		if(!$cards)return '<div class="ch-result-empty"><h2>محصولی پیدا نشد</h2><p>نام کوتاه‌تر یا عبارت دیگری را جستجو کن.</p><a href="'.esc_url(home_url('/shop/')).'">دیدن همه محصولات</a></div>';
 		return '<div class="ch-result-grid">'.$cards.'</div><nav class="ch-result-pagination" aria-label="صفحه‌های نتایج">'.paginate_links(['total'=>$wp_query->max_num_pages,'current'=>max(1,get_query_var('paged')),'prev_text'=>'→','next_text'=>'←']).'</nav>';

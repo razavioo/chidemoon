@@ -166,7 +166,13 @@ final class Chidemoon_Catalog_Sync {
 			$config = self::configuration();
 			$tokens = self::request( '/api/oauth2/token', array( 'method' => 'POST', 'body' => array( 'grant_type' => 'authorization_code', 'code' => $code, 'redirect_uri' => self::callback_url(), 'client_id' => $config['clientId'], 'client_secret' => self::secret(), 'code_verifier' => $state['verifier'] ) ), 16000 );
 			self::store_tokens( $tokens );
-			$status = get_option( self::STATUS, array() ); unset( $status['error'], $status['blocked'] ); $status['attempts'] = 0; update_option( self::STATUS, $status, false );
+			$status = get_option( self::STATUS, array() );
+			unset( $status['error'], $status['blocked'], $status['nextAttemptAt'] );
+			$status['attempts'] = 0;
+			update_option( self::STATUS, $status, false );
+			if ( ! empty( $config['enabled'] ) && ! wp_next_scheduled( self::HOOK, array( 'manual' ) ) ) {
+				wp_schedule_single_event( time() + 1, self::HOOK, array( 'manual' ) );
+			}
 		} catch ( Throwable $exception ) { self::record_error( $exception ); }
 		self::back();
 	}
@@ -223,7 +229,8 @@ final class Chidemoon_Catalog_Sync {
 		try {
 			$config = self::configuration(); $status = get_option( self::STATUS, array() );
 			if ( empty( $config['enabled'] ) && 'manual' !== $reason ) { return; }
-			if ( ! empty( $status['blocked'] ) && ! in_array( $status['error'] ?? '', array( 'upstream_rejected', 'records_require_review', 'records_require_retry', 'upstream_unavailable' ), true ) ) { return; }
+			// configuration() has just revalidated the settings, including the origin.
+			if ( ! empty( $status['blocked'] ) && ! in_array( $status['error'] ?? '', array( 'configuration_invalid', 'upstream_rejected', 'records_require_review', 'records_require_retry', 'upstream_unavailable' ), true ) ) { return; }
 			if ( 'manual' !== $reason && (int) ( $status['nextAttemptAt'] ?? 0 ) > time() ) { return; }
 			if ( ! class_exists( 'Chidemoon_Core_Source_Importer' ) ) { throw new DomainException( 'source_importer_unavailable' ); }
 			$status['lastAttemptAt'] = gmdate( 'c' ); update_option( self::STATUS, $status, false );
