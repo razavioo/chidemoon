@@ -1523,6 +1523,7 @@ body.wp-theme-hello-elementor :where(.ch-article-body) {
 .ch-header-enhanced .ch-header-search-shortcut { display:inline-flex; align-items:center; justify-content:center; inline-size:44px; block-size:44px; flex:0 0 44px; padding:0; margin:0; order:2; border:1px solid var(--chidemoon-line); border-radius:50%; background:var(--chidemoon-surface-muted); color:var(--chidemoon-forest); cursor:pointer; transition:background .2s,box-shadow .2s; }
 .ch-header-search-shortcut svg { inline-size:21px; block-size:21px; fill:none; }
 body .ch-header-enhanced .ch-header-search-shortcut:is(:hover, :focus, :active) {
+  border-radius: 50% !important;
   background: #edf4ee !important;
   color: var(--chidemoon-forest, #123f34) !important;
   border-color: #9cb4a3 !important;
