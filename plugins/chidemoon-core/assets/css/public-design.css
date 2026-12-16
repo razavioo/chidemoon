@@ -195,7 +195,6 @@ body.wp-theme-hello-elementor :where(.ch-section, .ch-article-section) {
 header.elementor-location-header {
 	background: var(--chidemoon-surface);
 	border-block-end: 1px solid var(--chidemoon-line);
-	border-block-start: 3px solid var(--chidemoon-forest);
 	position: sticky;
 	top: 0;
 	z-index: 1000;
