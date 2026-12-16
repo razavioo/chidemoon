@@ -2927,6 +2927,13 @@ html[dir="rtl"] > body { direction: rtl; }
     font-size: max(16px, 1em);
   }
 }
+
+/* Product images remain clickable, while the floating WooCommerce zoom
+ * control is hidden to avoid duplicating the header search affordance. */
+body.single-product .woocommerce-product-gallery__trigger {
+  display: none !important;
+}
+
 html::-webkit-scrollbar {
   display: revert;
   width: 14px;
