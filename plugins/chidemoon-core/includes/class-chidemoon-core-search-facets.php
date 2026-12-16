@@ -185,7 +185,7 @@ final class Chidemoon_Core_Search_Facets {
 			return '<div class="ch-search-summary" data-related-search><h2>پیشنهادهای مرتبط</h2><p>برای عبارت کامل نتیجه‌ای پیدا نشد.</p></div>'
 				. '<div class="ch-result-grid">' . $cards . '</div>';
 		}
-		if(!$cards)return '<div class="ch-result-empty"><h2>محصولی پیدا نشد</h2><p>نام کوتاه‌تر یا عبارت دیگری را جستجو کن.</p><a href="'.esc_url(home_url('/shop/')).'">دیدن همه محصولات ←</a></div>';
+		if(!$cards)return '<div class="ch-result-empty"><h2>محصولی پیدا نشد</h2><p>نام کوتاه‌تر یا عبارت دیگری را جستجو کن.</p><a href="'.esc_url(home_url('/shop/')).'">دیدن همه محصولات</a></div>';
 		return '<div class="ch-result-grid">'.$cards.'</div><nav class="ch-result-pagination" aria-label="صفحه‌های نتایج">'.paginate_links(['total'=>$wp_query->max_num_pages,'current'=>max(1,get_query_var('paged')),'prev_text'=>'→','next_text'=>'←']).'</nav>';
 	}
 	private static function persian_digits( string $text ): string {

@@ -2280,7 +2280,14 @@ body .ch-header > .e-con-inner { flex-wrap: nowrap; }
 .ch-home-look-card .ch-home-look-title a,
 .ch-home-look-card .ch-home-look-link { color: var(--chidemoon-forest); text-decoration: none; }
 .ch-home-look-card .ch-home-look-title a:hover,
-.ch-home-look-card .ch-home-look-link:hover { text-decoration: underline; }
+body a.ch-home-look-link .ch-look-link-arrow,
+body :is(.ch-compare-preview__cta, .ch-recommendation-link, .ch-catalog-empty__reset, .ch-context-card p, .ch-catalog-empty__links a) > span[aria-hidden="true"] {
+ display: none !important;
+}
+body :is(a.ch-home-look-link, a.ch-compare-preview__cta, a.ch-recommendation-link, a.ch-catalog-empty__reset, .ch-context-card h3 + p, .ch-catalog-empty__links a strong, .ch-result-empty > a) {
+ text-decoration: underline 1px !important;
+ text-underline-offset: 3px;
+}
 .ch-home-look-card .ch-scene-point { width: 44px; height: 44px; min-height: 44px; border-radius: 50%; }
 .ch-home-look-card .ch-scene-point::before { width: 22px; height: 22px; }
 .ch-home-look-card .ch-scene-point span { width: 7px; height: 7px; }
