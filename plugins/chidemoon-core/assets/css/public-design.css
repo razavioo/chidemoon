@@ -3929,12 +3929,18 @@ body :is(.ch-native-card--product .ch-product-card-actions, .ch-result-card, .ch
 }
 
 .ch-scene-popover :is(.ch-scene-cta,.ch-scene-price):has(.ch-hotspot-market) {
- display: block;
+ display: flex;
+ direction: rtl;
+ justify-content: space-between;
+ align-items: center;
+ gap: 4px;
+ white-space: nowrap;
  padding-block: 2px;
  line-height: 19px;
  text-align: center;
 }
 .ch-scene-popover .ch-hotspot-market {
+ order: -1;
  display: block;
  font-size: 11px;
  font-weight: 500;
@@ -3942,6 +3948,9 @@ body :is(.ch-native-card--product .ch-product-card-actions, .ch-result-card, .ch
  white-space: nowrap;
  overflow: hidden;
  text-overflow: ellipsis;
+}
+@media(max-width:600px) {
+ .ch-scene-popover .ch-scene-cta:has(.ch-hotspot-market) { padding-inline:4px; font-size:11px; }
 }
 .ch-scene-popover .ch-scene-cta,
 .chidemoon-shop-the-look__tooltip .ch-scene-cta {

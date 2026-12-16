@@ -130,7 +130,8 @@
     visit.className = 'ch-look-open-product';
     visit.href = summary.href;
     visit.setAttribute('aria-label', 'دیدن محصول ' + summary.getAttribute('aria-label'));
-    visit.append(arrow);
+    arrow.remove();
+    visit.textContent = 'مشاهده محصول';
     summary.after(visit);
    }
    item.addEventListener('click', event => {

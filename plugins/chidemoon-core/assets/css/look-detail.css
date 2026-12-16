@@ -310,10 +310,21 @@ body .ch-look-page .ch-look-actions button.chidemoon-compare-control:is(:hover, 
 .ch-look-pin:is(:hover,:focus-visible) span { outline:2px solid #16704e; }
 @media(max-width:1024px){
  .ch-look-page .ch-look-item .ch-look-open-product {
-  position:absolute; inset-inline-end:0; top:0; width:38px; height:40px;
+  position:absolute; left:11px; bottom:0; height:38px;
+  font-size:13px; font-weight:600; color:var(--chidemoon-forest);
+  text-decoration:underline; text-underline-offset:3px;
   display:grid; place-items:center; z-index:2;
  }
- .ch-look-open-product svg { width:18px; height:18px; }
+ .ch-look-page .ch-look-list .ch-look-rail .ch-look-item { --thumb:62px; --gap:10px; height:108px; }
+ .ch-look-page .ch-look-item .ch-look-thumb { flex-basis:62px; align-self:start; }
+ .ch-look-page .ch-look-item .ch-look-name { padding:0; font-size:14px; }
+ .ch-look-page .ch-look-item .ch-look-cost { position:absolute; right:0; bottom:-4px; line-height:24px; }
+ .ch-look-page .ch-look-item .ch-look-summary:focus:not(:focus-visible) { outline:none; }
+ .ch-look-page .ch-look-item .ch-look-summary:focus-visible { outline:2px solid #16704e; outline-offset:4px; border-radius:6px; }
+ .ch-look-page .ch-look-item .ch-look-cost .amount { font-size:14px; }
+ .ch-look-page .ch-look-item .ch-look-summary { height:84px; align-items:start; }
+ .ch-look-page .ch-look-list .ch-look-rail .ch-look-item .ch-look-actions { bottom:38px; pointer-events:none; }
+ .ch-look-page .ch-look-actions button { pointer-events:auto; }
  .ch-look-item .ch-look-summary { cursor:pointer; }
  .ch-look-rail .ch-look-item.is-active { border-color:#16704e; }
 }
