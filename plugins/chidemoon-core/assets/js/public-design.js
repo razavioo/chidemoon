@@ -924,6 +924,20 @@
 		});
 		enhanceSceneHotspots();
 		enhanceGalleryCounter();
+		document.querySelectorAll('body.single-product .woocommerce-product-gallery').forEach(gallery => {
+			const positionExpand = () => {
+				const slide = gallery.querySelector('.woocommerce-product-gallery__image.flex-active-slide') || gallery.querySelector('.woocommerce-product-gallery__image');
+				const img = slide?.querySelector('img:not(.zoomImg)');
+				if (!img?.naturalWidth) return;
+				const scale = Math.min(img.clientWidth / img.naturalWidth, img.clientHeight / img.naturalHeight);
+				const top = img.getBoundingClientRect().top - gallery.getBoundingClientRect().top;
+				gallery.style.setProperty('--photo-x', (gallery.clientWidth - scale * img.naturalWidth) / 2 + 'px');
+				gallery.style.setProperty('--photo-y', top + (img.clientHeight - scale * img.naturalHeight) / 2 + 'px');
+			};
+			new ResizeObserver(positionExpand).observe(gallery);
+			new MutationObserver(positionExpand).observe(gallery, {subtree:true, attributes:true, attributeFilter:['class']});
+			gallery.addEventListener('load', positionExpand, true);
+		});
 		const adminBar = document.getElementById('wpadminbar');
 		if (adminBar) {
 			const syncAdminOffset = () => document.documentElement.style.setProperty('--ch-admin-bar-offset', `${Math.max(0, adminBar.getBoundingClientRect().bottom)}px`);
