@@ -648,7 +648,7 @@ final class Chidemoon_Core_Looks {
    if ( 'publish' !== get_post_status( $look_id ) ) { continue; }
    $html .= '<a class="ch-used-look" href="' . esc_url( get_permalink( $look_id ) ) . '">'
     . get_the_post_thumbnail( $look_id, 'medium', array( 'alt' => '', 'sizes' => '105px' ) )
-    . '<span>' . esc_html( get_the_title( $look_id ) ) . '<strong>دیدن چیدمان ←</strong></span></a>';
+    . '<span>' . esc_html( get_the_title( $look_id ) ) . '<strong>دیدن چیدمان</strong></span></a>';
   }
   return $html ? '<section class="ch-product-looks" aria-label="استفاده در این چیدمان‌ها">' . $html . '</section>' : '';
  }
