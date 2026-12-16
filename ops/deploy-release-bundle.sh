@@ -90,6 +90,7 @@ if ! docker compose --env-file "$environment_file" -f "$current_link/compose.yml
 	|| ! docker compose --env-file "$environment_file" -f "$current_link/compose.yml" run --rm --no-deps --pull never wpcli plugin is-active woocommerce --allow-root \
 	|| ! docker compose --env-file "$environment_file" -f "$current_link/compose.yml" run --rm --no-deps --pull never wpcli plugin is-active chidemoon-core --allow-root \
 	|| ! docker compose --env-file "$environment_file" -f "$current_link/compose.yml" run --rm --no-deps --pull never wpcli plugin is-active chidemoon-ai --allow-root \
+	|| ! docker compose --env-file "$environment_file" -f "$current_link/compose.yml" exec -T wordpress php < "$current_link/ops/check-mobile-affiliate.php" \
 	|| ! docker compose --env-file "$environment_file" -f "$current_link/compose.yml" exec -T wordpress php -r 'exit(@file_get_contents("http://localhost/") === false ? 1 : 0);'; then
 	rollback
 	fail 'The new release did not pass runtime checks; code was switched back when a previous release existed.'

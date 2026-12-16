@@ -395,6 +395,9 @@ final class Chidemoon_Core_Affiliate {
 
 		$marketplace_link = self::marketplace_tracking_url( $destination );
 		if ( $marketplace_link !== $destination ) {
+			if ( str_starts_with( $marketplace_link, 'https://aflo.ir/' ) ) {
+				return home_url( '/go/' . $product->get_id() . '/' );
+			}
 			return $marketplace_link;
 		}
 
@@ -416,6 +419,22 @@ final class Chidemoon_Core_Affiliate {
 		}
 
 		if ( in_array( $host, array( 'digikala.com', 'www.digikala.com' ), true ) ) {
+			// Bind dedicated Affilio links to the merchant ID, even after a reimport.
+			if ( preg_match( '~^/product/dkp-([0-9]+)/?$~D', $parts['path'] ?? '', $match ) && ! isset( $parts['query'] ) ) {
+				$links = get_option( 'chidemoon_affilio_links', array() );
+				$link = $links[ $match[1] ] ?? '';
+				if ( is_string( $link ) && preg_match( '~^https://aflo\.ir/[a-zA-Z0-9_-]+$~D', $link ) ) {
+					return $link;
+				}
+			}
+			// Keep the variant while avoiding a nested query separator in Affilio's p parameter.
+			if ( preg_match( '~^/product/dkp-([0-9]+)(?:/[^/]+)?/?$~D', $parts['path'] ?? '', $product ) ) {
+				$destination = preg_replace( '~(/product/dkp-[0-9]+)/[^/?#]+/?(?=[?#]|$)~', '$1/', $destination, 1 );
+				if ( preg_match( '~^product_id=([0-9]+)&variant_id=([0-9]+)$~D', $parts['query'] ?? '', $variant )
+					&& $variant[1] === $product[1] ) {
+					$destination = remove_query_arg( 'product_id', $destination );
+				}
+			}
 			return str_replace( '{redirect_to}', rawurlencode( $destination ), self::AFFILIO_PUBLIC_LINK );
 		}
 
@@ -512,7 +531,72 @@ final class Chidemoon_Core_Affiliate {
 		// External merchant destination validated by is_allowed_affiliate_url()
 		// inside get_affiliate_url(). wp_safe_redirect() would reject every
 		// off-site merchant host, so wp_redirect() is intentional here.
-		wp_redirect( self::marketplace_tracking_url( $url ), 302, 'Chidemoon Core' );
+		$tracking = self::marketplace_tracking_url( $url );
+		if ( wp_is_mobile() && str_starts_with( $tracking, 'https://aflo.ir/' ) ) {
+			self::mobile_affilio_link( $tracking, $url );
+		}
+		wp_redirect( $tracking, 302, 'Chidemoon Core' );
+		exit;
+	}
+
+	// Never cache a per-click destination or request one for a preview.
+	private static function mobile_affilio_link( string $short, string $product ): void {
+		if ( 'GET' !== $_SERVER['REQUEST_METHOD'] || stripos( ( $_SERVER['HTTP_SEC_PURPOSE'] ?? '' ) . ( $_SERVER['HTTP_PURPOSE'] ?? '' ), 'prefetch' ) !== false ) {
+			status_header( 204 );
+			exit;
+		}
+		$response = wp_remote_get( $short, array( 'redirection' => 0, 'timeout' => 3 ) );
+		$location = wp_remote_retrieve_header( $response, 'location' );
+		if ( in_array( wp_remote_retrieve_response_code( $response ), array( 301, 302, 307, 308 ), true )
+			&& is_string( $location ) && str_starts_with( $location, 'https://publisher.affilio.ir/click?' )
+			&& wp_sanitize_redirect( $location ) === $location ) {
+			parse_str( wp_parse_url( $location, PHP_URL_QUERY ), $query );
+			parse_str( (string) wp_parse_url( $short, PHP_URL_QUERY ), $original );
+			if ( ! empty( $query['utm_signature'] ) && ! empty( $query['utm_data'] )
+				&& ( ! isset( $original['p'] ) || $original['p'] === ( $query['p'] ?? null ) ) ) {
+				$click = wp_remote_get( $location, array( 'redirection' => 0, 'timeout' => 4 ) );
+				$target = wp_remote_retrieve_header( $click, 'location' );
+				if ( in_array( wp_remote_retrieve_response_code( $click ), array( 301, 302, 307, 308 ), true )
+					&& is_string( $target ) && self::matches_mobile_purchase( $target, $product ) ) {
+					wp_redirect( $target, 302, 'Chidemoon Core' );
+					exit;
+				}
+			}
+		}
+		self::render_affilio_transfer( $short, $product );
+	}
+
+	private static function matches_mobile_purchase( string $target, string $product ): bool {
+		if ( ! preg_match( '~^https://www\.digikala\.com/product/dkp-([0-9]+)/?\?~D', $target, $id )
+			|| ! preg_match( '~^/product/dkp-' . $id[1] . '(?:/|$)~', wp_parse_url( $product, PHP_URL_PATH ) )
+			|| wp_sanitize_redirect( $target ) !== $target ) {
+			return false;
+		}
+		parse_str( (string) wp_parse_url( $target, PHP_URL_QUERY ), $actual );
+		parse_str( (string) wp_parse_url( $product, PHP_URL_QUERY ), $expected );
+		foreach ( array( 'variant_id', 'ad_variant_id' ) as $key ) {
+			if ( isset( $expected[ $key ] ) && $expected[ $key ] !== ( $actual[ $key ] ?? null ) ) {
+				return false;
+			}
+		}
+		return ! empty( $actual['affid'] );
+	}
+
+	private static function render_affilio_transfer( string $target, string $product ): void {
+		status_header( 200 );
+		header( 'Content-Type: text/html; charset=UTF-8' );
+		header( 'X-Robots-Tag: noindex, nofollow' );
+		?>
+		<!doctype html>
+		<html lang="fa" dir="rtl">
+		<meta name="viewport" content="width=device-width,initial-scale=1">
+		<title>انتقال به دیجی‌کالا</title>
+		<body style="font:16px/2 sans-serif;padding:24px;color:#123f35">
+		<p>لینک همکاری در فروش در دسترس نیست.</p>
+		<p><a rel="nofollow sponsored" href="<?php echo esc_url( $target ); ?>">تلاش دوباره با لینک همکاری در فروش</a></p>
+		<a rel="nofollow" href="<?php echo esc_url( $product ); ?>">مشاهده مستقیم محصول بدون رهگیری</a>
+		</body></html>
+		<?php
 		exit;
 	}
 
