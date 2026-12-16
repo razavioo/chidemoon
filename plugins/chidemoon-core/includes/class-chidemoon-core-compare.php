@@ -839,7 +839,7 @@ final class Chidemoon_Core_Compare {
 					if ( isset( $ideas[ $key ] ) ) { continue; }
 					$ideas[ $key ] = '<a class="ch-used-look" href="' . esc_url( get_permalink( $look_id ) ) . '">'
 						. get_the_post_thumbnail( $look_id, 'medium', array( 'alt' => '', 'sizes' => '96px' ) )
-						. '<span>' . esc_html( get_the_title( $look_id ) ) . '<strong>دیدن چیدمان</strong></span></a>';
+						. '<span>' . esc_html( get_the_title( $look_id ) ) . '<strong>دیدن چیدمون</strong></span></a>';
 				}
 			}
 			if ( $ideas ) : ?>

@@ -229,7 +229,7 @@ final class Chidemoon_Core_Looks {
   $landing = Chidemoon_Core_Look_Pages::current_term();
   if ( isset( $attributes['term'] ) && $attributes['term'] instanceof WP_Term ) { $landing = $attributes['term']; }
   if ( $landing ) { $args['tax_query'] = array( array( 'taxonomy' => $landing->taxonomy, 'field' => 'term_id', 'terms' => $landing->term_id ) ); }
-  $html = '<div class="ch-look-browse"><div class="ch-look-tools ch-catalog-tools"></div>'.self::filters().'<div id="ch-look-results" class="ch-look-gallery" aria-label="نتایج چیدمان‌ها">';
+  $html = '<div class="ch-look-browse"><div class="ch-look-tools ch-catalog-tools"></div>'.self::filters().'<div id="ch-look-results" class="ch-look-gallery" aria-label="نتایج چیدمون‌ها">';
   if ( $landing || ! empty( $attributes['group'] ) ) { $html = '<div class="ch-look-browse ch-look-browse--landing"><div id="ch-look-results" class="ch-look-gallery" aria-label="' . esc_attr( $landing ? 'ایده‌های ' . $landing->name : 'همه ایده‌های چیدمون' ) . '">'; }
   $shown = 0;
   foreach ( get_posts( $args ) as $look ) {
@@ -294,14 +294,14 @@ final class Chidemoon_Core_Looks {
    }
    // Every placement needs independent IDs for accessible popover controls.
    $content=str_replace('ch-scene-'.$scene->ID.'-', 'ch-home-'.($hero?'hero':'row').'-'.$scene->ID.'-', $content);
-   $cards[]='<article class="ch-home-look-card" data-look-id="'.(int)$scene->ID.'">'.self::link_scene( $content, $scene ).($hero?'':'<a class="ch-home-look-link" href="'.esc_url( self::scene_url( $scene ) ).'">دیدن چیدمان <span class="ch-look-link-arrow" aria-hidden="true">&#8592;</span></a>').'</article>';
+   $cards[]='<article class="ch-home-look-card" data-look-id="'.(int)$scene->ID.'">'.self::link_scene( $content, $scene ).($hero?'':'<a class="ch-home-look-link" href="'.esc_url( self::scene_url( $scene ) ).'">دیدن چیدمون <span class="ch-look-link-arrow" aria-hidden="true">&#8592;</span></a>').'</article>';
    if($hero && count($cards)>=3)break;
   }
   if($hero) {
    // Hero must contain exactly the three fixed, hotspot-enabled Looks.
-   return '<div class="ch-home-look-mosaic" aria-label="چیدمان‌های پیشنهادی">'.implode('',$cards).'</div>';
+   return '<div class="ch-home-look-mosaic" aria-label="چیدمون‌های پیشنهادی">'.implode('',$cards).'</div>';
   }
-  return '<div class="'.($hero?'ch-home-look-mosaic':'ch-home-look-strip').'" aria-label="'.($hero?'چیدمان‌های پیشنهادی':'چیدمان‌های قابل خرید').'">'.implode('',$cards).'</div>';
+  return '<div class="'.($hero?'ch-home-look-mosaic':'ch-home-look-strip').'" aria-label="'.($hero?'چیدمون‌های پیشنهادی':'چیدمون‌های قابل خرید').'">'.implode('',$cards).'</div>';
  }
  /** Fetch the newest published scenes with an image within the selected room. */
  public static function home_tab_cards( string $room = '', int $limit = 12 ): string {
@@ -324,7 +324,7 @@ final class Chidemoon_Core_Looks {
  }
  public static function home_tabs(): string {
   $id = wp_unique_id( 'ch-home-looks-' );
-  $html = '<section class="ch-home-looks-tabs" data-endpoint="' . esc_url( rest_url( 'chidemoon-core/v1/looks/home' ) ) . '"><nav class="ch-home-room-tabs" aria-label="فضاهای چیدمان"><a id="' . $id . '-all" class="is-active" data-room="" href="' . esc_url( home_url( '/shop-the-look/' ) ) . '">همه</a>';
+  $html = '<section class="ch-home-looks-tabs" data-endpoint="' . esc_url( rest_url( 'chidemoon-core/v1/looks/home' ) ) . '"><nav class="ch-home-room-tabs" aria-label="فضاهای چیدمون"><a id="' . $id . '-all" class="is-active" data-room="" href="' . esc_url( home_url( '/shop-the-look/' ) ) . '">همه</a>';
   $terms = get_terms( array( 'taxonomy' => 'chidemoon_room', 'hide_empty' => false, 'orderby' => 'name', 'order' => 'ASC' ) );
   if ( ! is_wp_error( $terms ) ) {
    // Stable partition: actual displayable scenes first; product term counts
@@ -341,7 +341,7 @@ final class Chidemoon_Core_Looks {
     $html .= '<a id="' . $id . '-' . (int) $term->term_id . '" data-room="' . esc_attr( $term->slug ) . '" href="' . esc_url( Chidemoon_Core_Look_Pages::url( $term ) ) . '">' . esc_html( $term->name ) . '</a>';
    }
   }
-  return $html . '</nav><div id="' . $id . '-panel" class="ch-home-look-strip" aria-label="جدیدترین چیدمان‌ها">' . self::home_tab_cards() . '</div><p class="ch-home-looks-status screen-reader-text" role="status" aria-live="polite"></p>' . Chidemoon_Core_Look_Pages::category_link() . '</section>';
+  return $html . '</nav><div id="' . $id . '-panel" class="ch-home-look-strip" aria-label="جدیدترین چیدمون‌ها">' . self::home_tab_cards() . '</div><p class="ch-home-looks-status screen-reader-text" role="status" aria-live="polite"></p>' . Chidemoon_Core_Look_Pages::category_link() . '</section>';
  }
  public static function scene_image( int $id, bool $first = false ): string {
   $image = wp_get_attachment_image( $id, 'full', false, array( 'class' => 'ch-scene-image', 'loading' => $first ? 'eager' : 'lazy', 'fetchpriority' => $first ? 'high' : 'auto', 'decoding' => 'async', 'sizes' => '(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) calc(100vw - 48px), 1232px' ) );
@@ -413,7 +413,7 @@ final class Chidemoon_Core_Looks {
   if ( '' === trim( $description ) ) { return ''; }
 
   $copy_id = esc_attr( wp_unique_id( 'ch-look-description-copy-' ) );
-  return '<section class="ch-look-story"><h2>دربارهٔ این چیدمان</h2><div class="ch-look-description">' .
+  return '<section class="ch-look-story"><h2>دربارهٔ این چیدمون</h2><div class="ch-look-description">' .
    '<div id="' . $copy_id . '" class="ch-look-description-copy">' . $description . '</div>' .
    '<button type="button" class="ch-look-description-toggle" aria-controls="' . $copy_id . '" hidden>نمایش بیشتر</button></div></section>';
  }
@@ -485,7 +485,7 @@ final class Chidemoon_Core_Looks {
   if ( ! $cards ) { return ''; }
   $rail = esc_attr( wp_unique_id( 'ch-look-rail-' ) );
   $html = '<section class="ch-look-list" aria-labelledby="' . $rail . '-title"><div class="ch-look-list-head">'
-   . '<h2 id="' . $rail . '-title"><span>فهرست خرید این چیدمان</span><span>محصولات این چیدمان</span></h2>'
+   . '<h2 id="' . $rail . '-title"><span>فهرست خرید این چیدمون</span><span>محصولات این چیدمون</span></h2>'
    . '<div class="ch-look-arrows" hidden><button type="button" aria-controls="' . $rail . '" aria-label="محصول قبلی">' . self::detail_icon( 'prev' ) . '</button>'
    . '<button type="button" aria-controls="' . $rail . '" aria-label="محصول بعدی">' . self::detail_icon( 'next' ) . '</button></div></div>'
    . '<div class="ch-look-rail" id="' . $rail . '">';
@@ -515,7 +515,7 @@ final class Chidemoon_Core_Looks {
   return '<article class="ch-home-look-card" data-look-id="' . (int) $look->ID . '">' .
    '<h3 class="ch-home-look-title"><a href="' . $url . '">' . esc_html( $label ) . '</a></h3>' .
    self::link_scene( $content, $look ) . '<a class="ch-home-look-link" href="' . $url .
-   '">دیدن چیدمان <span class="ch-look-link-arrow" aria-hidden="true">&#8592;</span></a></article>';
+   '">دیدن چیدمون <span class="ch-look-link-arrow" aria-hidden="true">&#8592;</span></a></article>';
  }
 
  private static function scene_sizes( string $content, string $sizes, bool $hero = false ): string {
@@ -533,7 +533,7 @@ final class Chidemoon_Core_Looks {
   return $tags->get_updated_html();
  }
 
- private static function detail_products( int $id, string $heading = 'محصولات این چیدمان' ): string {
+ private static function detail_products( int $id, string $heading = 'محصولات این چیدمون' ): string {
   if ( ! function_exists( 'wc_get_product' ) ) { return ''; }
   $ids = array_filter( Chidemoon_Core_Content_Relations::references( $id ), static function ( int $product_id ): bool {
    $product = wc_get_product( $product_id );
@@ -582,7 +582,7 @@ final class Chidemoon_Core_Looks {
  }
  private static function link_scene( string $content, WP_Post $look ): string {
   $link = '<a class="ch-look-image-link" href="' . esc_url( self::scene_url( $look ) ) .
-   '" aria-label="' . esc_attr( 'مشاهده چیدمان ' . get_the_title( $look ) ) . '"></a>';
+   '" aria-label="' . esc_attr( 'مشاهده چیدمون ' . get_the_title( $look ) ) . '"></a>';
   return preg_replace_callback(
    '~<div class="(?:chidemoon-shop-the-look__canvas|ch-scene-canvas)"[^>]*>~',
    static fn( array $match ): string => $match[0] . $link,
@@ -627,9 +627,9 @@ final class Chidemoon_Core_Looks {
    $related = get_posts( $query );
   }
   if ( ! $related ) {
-   return $content . '<section class="ch-look-related"><h2>چیدمان‌های دیگر</h2><a href="' . esc_url( home_url( '/shop-the-look/' ) ) . '">دیدن گالری چیدمان‌ها</a></section>';
+   return $content . '<section class="ch-look-related"><h2>چیدمون‌های دیگر</h2><a href="' . esc_url( home_url( '/shop-the-look/' ) ) . '">دیدن گالری چیدمون‌ها</a></section>';
   }
-  $heading = isset( $query['tax_query'] ) ? 'چیدمان‌های مشابه' : 'چیدمان‌های دیگر';
+  $heading = isset( $query['tax_query'] ) ? 'چیدمون‌های مشابه' : 'چیدمون‌های دیگر';
   $content .= '<section class="ch-look-more"><div class="ch-look-more-head"><h2>' . $heading . '</h2><a href="' . esc_url( home_url( '/shop-the-look/' ) ) . '">دیدن همه' . self::detail_icon( 'left' ) . '</a></div><div class="ch-look-grid">';
   foreach ( $related as $look ) {
    $scene = self::scene_image( (int) get_post_thumbnail_id( $look->ID ) );
@@ -648,9 +648,9 @@ final class Chidemoon_Core_Looks {
    if ( 'publish' !== get_post_status( $look_id ) ) { continue; }
    $html .= '<a class="ch-used-look" href="' . esc_url( get_permalink( $look_id ) ) . '">'
     . get_the_post_thumbnail( $look_id, 'medium', array( 'alt' => '', 'sizes' => '105px' ) )
-    . '<span>' . esc_html( get_the_title( $look_id ) ) . '<strong>دیدن چیدمان</strong></span></a>';
+    . '<span>' . esc_html( get_the_title( $look_id ) ) . '<strong>دیدن چیدمون</strong></span></a>';
   }
-  return $html ? '<section class="ch-product-looks" aria-label="استفاده در این چیدمان‌ها">' . $html . '</section>' : '';
+  return $html ? '<section class="ch-product-looks" aria-label="استفاده در این چیدمون‌ها">' . $html . '</section>' : '';
  }
  public static function register_routes(): void {
   register_rest_route( 'chidemoon-core/v1', '/looks/home', array(
