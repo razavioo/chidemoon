@@ -380,9 +380,11 @@ final class Chidemoon_Core_Looks {
     continue;
    }
    $price = Chidemoon_Core_Affiliate::hotspot_price( $product );
+   $market = trim( Chidemoon_Core_Affiliate::marketplace( $product ) );
+   $seller = $market === '' ? '' : '<span class="ch-hotspot-market">' . esc_html( $market ) . '</span>';
    $offer = Chidemoon_Core_Affiliate::is_offer_available( $product )
-    ? '<a class="ch-scene-cta" href="' . esc_url( Chidemoon_Core_Affiliate::tracking_url( $product->get_id() ) ) . '" target="_blank" rel="nofollow sponsored noopener">' . ( trim( $price ) !== '' ? $price : esc_html( 'مشاهده محصول' ) ) . '</a>'
-    : '<div class="ch-scene-price">' . esc_html( 'ناموجود' ) . '</div>';
+    ? '<a class="ch-scene-cta" href="' . esc_url( Chidemoon_Core_Affiliate::tracking_url( $product->get_id() ) ) . '" target="_blank" rel="nofollow sponsored noopener">' . ( trim( $price ) !== '' ? $price : esc_html( 'مشاهده محصول' ) ) . $seller . '</a>'
+    : '<div class="ch-scene-price">' . esc_html( 'ناموجود' ) . $seller . '</div>';
    $key = wp_unique_id( 'ch-scene-product-' );
    $title = '<a class="ch-hotspot-product-title" href="' . esc_url( Chidemoon_Core_Affiliate::tracking_url( $product->get_id() ) ) . '" target="_blank" rel="nofollow sponsored noopener">' . esc_html( $product->get_name() ) . '</a>';
    $html .= '<button type="button" class="ch-scene-point" style="' . esc_attr( $style ) . '" aria-expanded="false" aria-controls="' . esc_attr( $key ) . '" aria-label="' . esc_attr( 'مشاهده ' . $product->get_name() ) . '"><span aria-hidden="true"></span></button>';
