@@ -2931,7 +2931,37 @@ html[dir="rtl"] > body { direction: rtl; }
 /* Product images remain clickable, while the floating WooCommerce zoom
  * control is hidden to avoid duplicating the header search affordance. */
 body.single-product .woocommerce-product-gallery__trigger {
-  display: none !important;
+  display: grid !important;
+  place-items: center;
+  inset-inline-start: 16px;
+  inset-inline-end: auto;
+  inset-block-start: 16px;
+  inline-size: 48px;
+  block-size: 48px;
+  margin: 0 !important;
+  border: 1px solid rgba(38, 64, 56, .18) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, .94) !important;
+  box-shadow: 0 6px 18px rgba(26, 45, 39, .14);
+  font-size: 0 !important;
+  z-index: 3;
+}
+body.single-product .woocommerce-product-gallery__trigger::before {
+  content: '⌕';
+  color: var(--chidemoon-forest, #264038);
+  font-size: 30px;
+  line-height: 1;
+  transform: rotate(-20deg);
+}
+body.single-product .pswp__button--close {
+  inset-inline-start: 16px !important;
+  inset-inline-end: auto !important;
+  inset-block-start: 16px !important;
+  margin: 0 !important;
+}
+@media (max-width: 767px) {
+  body.single-product .woocommerce-product-gallery__trigger { inset-inline-start: 12px; inset-block-start: 12px; }
+  body.single-product .pswp__button--close { inset-inline-start: 16px !important; inset-block-start: 16px !important; }
 }
 
 html::-webkit-scrollbar {
