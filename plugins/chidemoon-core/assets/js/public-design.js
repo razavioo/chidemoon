@@ -50,6 +50,7 @@
 	}
 
 	const horizontalRows = [
+		'.ch-look-more .ch-look-grid',
 		'.ch-home-look-strip', '.ch-home-room-tabs', '.ch-recommendation-row', '.ch-look-rail',
 		'.ch-home-products-row .elementor-loop-container',
 		'.ch-home-magazine-row .elementor-loop-container',

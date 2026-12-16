@@ -168,13 +168,22 @@ body .ch-look-page .ch-look-actions button.chidemoon-compare-control:is(:hover, 
 .ch-look-more .ch-look-grid {
  display: grid;
  grid-auto-flow: column;
- grid-auto-columns: min(80%, max(240px, (100% - 48px) / 3));
- gap: clamp(12px, 2vw, 24px);
+ grid-auto-columns: minmax(300px, 360px);
+ gap: 24px;
  overflow-x: auto;
  scroll-snap-type: x proximity;
  padding-block: 4px;
 }
 .ch-look-more .ch-look-grid > * { min-width: 0; scroll-snap-align: start; }
+@media (min-width: 1025px) {
+ .ch-look-more .ch-look-grid:has(> :nth-child(4)) { grid-auto-columns: calc((100% - 72px) / 3.5); }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+ .ch-look-more .ch-look-grid { grid-auto-columns: calc((100% - 48px) / 2.5); }
+}
+@media (max-width: 767px) {
+ .ch-look-more .ch-look-grid { gap: 16px; grid-auto-columns: calc((100% - 16px) / 1.5); }
+}
 .ch-look-grid a { min-width: 0; color: var(--chidemoon-ink); font-size: 17px; font-weight: 600; }
 .ch-look-grid img.ch-scene-image { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: var(--chidemoon-radius-card); margin-bottom: 10px; }
 .ch-look-grid span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
