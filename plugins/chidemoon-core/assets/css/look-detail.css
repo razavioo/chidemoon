@@ -247,11 +247,6 @@ body .ch-look-page .ch-look-actions button.chidemoon-compare-control:is(:hover, 
 }
 @media (max-width: 767px) {
  body.single-chidemoon_look main.site-main { --look-edge: 16px; --look-gap: 20px; }
- body.single-chidemoon_look main.site-main > .ch-breadcrumb-shell { padding: 2px 0 0; }
- .single-chidemoon_look .ch-breadcrumb li:not(:nth-last-child(2)),
- .single-chidemoon_look .ch-breadcrumb li + li::before { display: none; }
- .single-chidemoon_look .ch-breadcrumb li a { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; font-size: 14px; }
- .single-chidemoon_look .ch-breadcrumb li a::before { content: '→'; font-size: 18px; }
  .ch-look-page.ch-look-detail { gap: 16px; }
  body .ch-look-page.ch-look-detail > h1.entry-title { font-size: clamp(22px,6.45vw,28px); line-height: 1.45; gap: 10px; }
  body .ch-look-story > h2, body .ch-look-more-head > h2, body .ch-look-list-head > h2 { font-size: 20px; gap: 9px; }

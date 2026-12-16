@@ -29,6 +29,13 @@ final class Chidemoon_Core_Home_Products {
   global $wpdb;
   $days = 'trending' === $mode ? 7 : 30;
   $since = gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
+  // Local snapshots can outlive the popularity window.
+  if ( 'popular' === $mode && 'local' === wp_get_environment_type() ) {
+   $latest = $wpdb->get_var( "SELECT MAX(clicked_at) FROM {$wpdb->prefix}chidemoon_clicks" );
+   if ( $latest && $latest < $since ) {
+    $since = gmdate( 'Y-m-d H:i:s', strtotime( $latest . ' UTC' ) - $days * DAY_IN_SECONDS );
+   }
+  }
   $ranked = $wpdb->get_col( $wpdb->prepare(
    "SELECT c.product_id FROM {$wpdb->prefix}chidemoon_clicks c INNER JOIN {$wpdb->posts} p ON p.ID=c.product_id WHERE c.clicked_at >= %s AND p.post_type='product' AND p.post_status='publish' GROUP BY c.product_id ORDER BY COUNT(DISTINCT COALESCE(c.visitor_hash, CONCAT('click-',c.id))) DESC, MAX(c.clicked_at) DESC, c.product_id DESC LIMIT 200", $since
   ) );
