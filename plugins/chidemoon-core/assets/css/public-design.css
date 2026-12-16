@@ -1522,7 +1522,12 @@ body.wp-theme-hello-elementor :where(.ch-article-body) {
 /* Accessible modal search across desktop and mobile. */
 .ch-header-enhanced .ch-header-search-shortcut { display:inline-flex; align-items:center; justify-content:center; inline-size:44px; block-size:44px; flex:0 0 44px; padding:0; margin:0; order:2; border:1px solid var(--chidemoon-line); border-radius:50%; background:var(--chidemoon-surface-muted); color:var(--chidemoon-forest); cursor:pointer; transition:background .2s,box-shadow .2s; }
 .ch-header-search-shortcut svg { inline-size:21px; block-size:21px; fill:none; }
-.ch-header-search-shortcut:hover { background:#f5f5f5; box-shadow:0 4px 14px #143d2612; }
+body .ch-header-enhanced .ch-header-search-shortcut:is(:hover, :focus, :active) {
+  background: #edf4ee !important;
+  color: var(--chidemoon-forest, #123f34) !important;
+  border-color: #9cb4a3 !important;
+  box-shadow: 0 4px 14px #143d2612;
+}
 .ch-search-close:hover { background:transparent; color:var(--chidemoon-ink); box-shadow:none; }
 .ch-header-search-shortcut:focus-visible, .ch-search-close:focus-visible { outline: 2px solid var(--chidemoon-focus, #53756b); outline-offset:4px; }
 html.ch-search-modal-open { overflow:hidden; }
