@@ -941,6 +941,25 @@
 			if (words.length > 6) title.data = words.slice(0, 6).join(' ').replace(/[،,؛]+$/u, '') + '…';
 		});
 		enhanceGalleryCounter();
+		if (!document.body.classList.contains('home')) {
+			document.querySelectorAll('.ch-breadcrumb, .woocommerce-breadcrumb').forEach(trail => {
+				const links = [...trail.querySelectorAll('a[href]')];
+				const parent = links.reverse().find(link => link.pathname !== location.pathname);
+				const back = document.createElement('a');
+				back.className = 'ch-trail-back';
+				back.href = parent?.href || '/';
+				back.setAttribute('aria-label', 'بازگشت');
+				back.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>';
+				back.addEventListener('click', event => {
+					if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+					if (history.length > 1 && document.referrer.startsWith(location.origin + '/')) {
+						event.preventDefault();
+						history.back();
+					}
+				});
+				trail.prepend(back);
+			});
+		}
 		document.querySelectorAll('body.single-product .woocommerce-product-gallery').forEach(gallery => {
 			const positionExpand = () => {
 				const slide = gallery.querySelector('.woocommerce-product-gallery__image.flex-active-slide') || gallery.querySelector('.woocommerce-product-gallery__image');

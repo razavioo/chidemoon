@@ -2162,6 +2162,22 @@ body.home .elementor .ch-home-action.ch-home-action-after-products.e-con { margi
 }
 .ch-breadcrumb a, body .woocommerce-breadcrumb a { color: var(--chidemoon-forest); text-decoration: none; }
 .ch-breadcrumb a:hover, body .woocommerce-breadcrumb a:hover { text-decoration: underline; }
+body :is(.ch-breadcrumb, .woocommerce-breadcrumb) a.ch-trail-back { display: none; }
+@media (max-width: 767px) {
+ body :is(.ch-breadcrumb, .woocommerce-breadcrumb):has(> .ch-trail-back) {
+  position: relative;
+  padding-inline-start: 44px;
+ }
+ body :is(.ch-breadcrumb, .woocommerce-breadcrumb) a.ch-trail-back {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset-inline-start: -10px;
+  top: calc(.95em - 22px);
+  width: 44px;
+  height: 44px;
+ }
+}
 .ch-breadcrumb a:focus-visible { outline: 2px solid var(--chidemoon-forest); outline-offset: 3px; }
 @media (max-width: 767px) { .ch-breadcrumb-shell { padding: 16px 16px 0; } }
 
