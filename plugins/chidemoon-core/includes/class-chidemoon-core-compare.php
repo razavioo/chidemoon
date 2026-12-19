@@ -86,7 +86,6 @@ final class Chidemoon_Core_Compare {
 		.ch-match__dots button[aria-pressed=true]:before {width:21px; background:#103f35}
 		.ch-match__short {display:none}
 		@media(max-width:767px){
-			.ch-match:not(:has(.ch-match__dots button:last-child[aria-pressed=true])) .ch-compare-preview {contain:size; min-height:0; overflow:hidden}
 			.ch-match__intro {
 				display:grid;
 				grid-template-columns:minmax(0,1fr) 44%;
@@ -103,7 +102,9 @@ final class Chidemoon_Core_Compare {
 			body .ch-match__intro p {grid-column:1/-1; margin:6px 0 12px; font-size:12px; line-height:22px; text-align:right; color:#425e55}
 			body .ch-match__intro img {grid-area:1/2; width:105%; max-width:180px; justify-self:center; max-height:80px; object-fit:contain}
 			body .ch-match__intro a {grid-column:1/-1; justify-self:stretch; min-height:46px}
-			.ch-match .ch-compare-preview {padding-bottom:32px}
+			.ch-match .ch-compare-preview {padding-bottom:30px; gap:8px}
+			.ch-match .ch-compare-preview__product {gap:4px}
+			.ch-match .ch-compare-preview__image {inline-size:52px}
 		}
 		</style>
 		<div class="ch-match" dir="rtl">
