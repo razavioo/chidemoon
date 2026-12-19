@@ -2,6 +2,16 @@
 /** Read-only WordPress integration checks for responsive image rewriting. */
 if(!defined('WP_CLI')||!WP_CLI)exit(1);
 $base=trailingslashit(wp_upload_dir()['baseurl']);
+$product = '<img src="logo" fetchpriority="high"><img src="main" class="wp-post-image" fetchpriority="high" fetchpriority="high" loading="eager"><img src="slide" loading="lazy" loading="lazy"><img src="related">';
+$output = Chidemoon_Core_Responsive_Images::rewrite( $product, array(), 'wp-post-image' );
+if ( 1 !== substr_count( $output, 'fetchpriority="high"' ) || 1 !== substr_count( $output, 'loading="eager"' ) || 2 !== substr_count( $output, 'loading="lazy"' ) ) {
+ WP_CLI::error( 'Product priority or deferred gallery loading failed.' );
+}
+$hero = '<div class="ch-home-look-mosaic">' . str_repeat( '<img src="hero" class="ch-scene-image" loading="eager">', 3 ) . '</div><img src="related">';
+$output = Chidemoon_Core_Responsive_Images::rewrite( $hero, array(), 'ch-scene-image' );
+if ( 3 !== substr_count( $output, 'loading="eager"' ) || 1 !== substr_count( $output, 'fetchpriority="high"' ) || ! str_contains( explode( '<img', $output )[3], 'fetchpriority="high"' ) || ! str_contains( $output, 'loading="lazy"' ) ) {
+ WP_CLI::error( 'Mosaic priority failed.' );
+}
 $manifest=['test/source.jpg'=>['id'=>123,'width'=>1200,'height'=>800,'variants'=>[['url'=>$base.'test/640.webp','width'=>640],['url'=>$base.'test/1200.webp','width'=>1200]]]];
 $html='<a href="'.$base.'test/source.jpg"><img src="'.$base.'test/source.jpg" alt="محصول" sizes="50vw" data-large_image="'.$base.'test/source.jpg"></a><img src="https://example.org/external.jpg">';
 $result=Chidemoon_Core_Responsive_Images::rewrite($html,$manifest);

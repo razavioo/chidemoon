@@ -4363,3 +4363,18 @@ body .ch-product-single .ch-product-description.e-con {
   font-size: 13px !important;
  }
 }
+
+
+/* Reserve the final layout during Elementor and FlexSlider startup. */
+@media (scripting: enabled) {
+ body .ch-header:not(.ch-header-enhanced) .ch-header-search { position:absolute !important; visibility:hidden; }
+ body.single-product .ch-product-media .woocommerce-product-gallery { --ch-slide-height:390px; }
+ body.single-product .ch-product-media .flex-viewport { max-height:var(--ch-slide-height); }
+ body.single-product .ch-product-media .woocommerce-product-gallery:has(.woocommerce-product-gallery__image + .woocommerce-product-gallery__image) {
+  min-height:calc(var(--ch-slide-height) + 16px + clamp(46px,6vw,68px));
+ }
+}
+@media (max-width:767px) {
+ body.single-product .ch-product-media .woocommerce-product-gallery { --ch-slide-height:320px; }
+}
+body.single-product .elementor .woocommerce-tabs ul.wc-tabs li a { font-family:Peyda,Tahoma,sans-serif !important; }

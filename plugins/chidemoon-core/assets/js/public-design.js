@@ -648,10 +648,13 @@
 				const image = canvas.querySelector('img.ch-scene-image');
 				const points = [...canvas.querySelectorAll('.ch-scene-point')].map(button => ({ button, x: parseFloat(button.style.left) / 100, y: parseFloat(button.style.top) / 100 }));
 				const mapPoints = () => {
-					if (!image?.naturalWidth || !image.naturalHeight) return;
+					// Use the original aspect ratio before decode and across rounded srcset variants.
+					const sourceWidth = Number(image?.getAttribute('width')) || image?.naturalWidth;
+					const sourceHeight = Number(image?.getAttribute('height')) || image?.naturalHeight;
+					if (!sourceWidth || !sourceHeight) return;
 					const w = canvas.clientWidth, h = canvas.clientHeight;
-					const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
-					const iw = image.naturalWidth * scale, ih = image.naturalHeight * scale;
+					const scale = Math.max(w / sourceWidth, h / sourceHeight);
+					const iw = sourceWidth * scale, ih = sourceHeight * scale;
 					const position = getComputedStyle(image).objectPosition.split(' ').map(parseFloat);
 					const offsetX = (w - iw) * (Number.isFinite(position[0]) ? position[0] / 100 : .5);
 					const offsetY = (h - ih) * (Number.isFinite(position[1]) ? position[1] / 100 : .5);
@@ -881,6 +884,7 @@
 					preview.textContent = excerpt(min);
 				}
 				preview.hidden = expanded || !hasMore;
+				if (preview.hidden) preview.textContent = '';
 				copy.hidden = !preview.hidden;
 				button.hidden = !hasMore;
 				button.setAttribute('aria-expanded', String(expanded));

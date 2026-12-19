@@ -1,0 +1,15 @@
+{
+  "css/public-design.css": "18ef487f90690e8951a1d70dffa3be774ae7c381e6e9d0e6cb1b33002252a5cd",
+  "js/public-design.js": "dd4ac66ca6b988f26d51a6f952343f1a910a38fb8c168a96f45fa8df6bafbd1a",
+  "css/compare.css": "a25bb5dbc17a50fb473d47c570b78ffb97c135f86b97e13a45bcdef7ae662607",
+  "js/compare.js": "36a037c8f62e7620c8e8ac40c2c39d34fc4d1edcee69342999f9b4f29b8697be",
+  "css/category-navigation.css": "829bae307e9b4d0539090e814906f258962faf317df26c154c7c43af961eaada",
+  "js/category-navigation.js": "41187be0badaa9d1dbd8e28983dee3bfdb02f59681ea4c210c31e646278b5a8f",
+  "css/desktop-navigation.css": "d6478aacb63d9a5469ab4a07839c0e7c028928ae2539bfc50f4626000be130a2",
+  "js/desktop-navigation.js": "21b1b4d9144d5b3f922f051ed5099f61220c5ed99d2856e1fcb0db0abe939553",
+  "css/look-detail.css": "9f3edc381986fbff507dd868e94686b4c017f01fec053802d0cd1b155aae5b25",
+  "js/look-detail.js": "0fabdbf011c847daf86b4fe4e285f1aad70fc66ed8a5575afa76e14080518101",
+  "js/look-views.js": "14b380236d8345b0fa63fefaa3a4b574ea69ec98a61d1a734e138356837a0b41",
+  "css/look-feedback.css": "3e63056bd5284d07991139a347f73bc722aab7593bc081e9528a902f659ca9a5",
+  "js/look-feedback.js": "13c79257326dde93af8df44b2048bcdb76d84444cf24daa6e2c60298985c2fb1"
+}

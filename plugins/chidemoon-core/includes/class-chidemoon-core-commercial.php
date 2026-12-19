@@ -94,6 +94,9 @@ final class Chidemoon_Core_Commercial {
   return __( $labels[ self::availability( $product ) ], 'chidemoon-core' );
  }
  public static function price_html( string $html, WC_Product $product ): string {
+  if ( ! is_admin() && $product->is_type( 'external' ) && in_array( self::availability( $product ), ['withdrawn','out_of_stock'], true ) ) {
+   return '<span class="ch-offer-unavailable">ناموجود</span>';
+  }
   if ( ! $product->get_meta( Chidemoon_Core_Source_Importer::META_IDENTITY, true ) ) { return $html; }
   $observations = self::observations( $product );
   if ( ! self::is_fresh( $observations['price']['observedAt'] ?? null ) ) {

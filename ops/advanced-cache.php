@@ -8,10 +8,12 @@ if ( ! defined( 'ABSPATH' ) || PHP_SAPI === 'cli' || getenv( 'CHIDEMOON_PAGE_CAC
 ( static function (): void {
 	$host = strtolower( $_SERVER['HTTP_HOST'] ?? '' );
 	$path = $_SERVER['REQUEST_URI'] ?? '';
+	$local_test = defined( 'WP_ENVIRONMENT_TYPE' ) && WP_ENVIRONMENT_TYPE === 'local'
+		&& $host === 'localhost:18098' && ( $_SERVER['HTTP_X_CHIDEMOON_CACHE_TEST'] ?? '' ) === '1';
 	if (
 		( $_SERVER['REQUEST_METHOD'] ?? '' ) !== 'GET'
-		|| ! in_array( $host, array( 'chidemoon.com', 'www.chidemoon.com' ), true )
-		|| ! preg_match( '~^/(?:|(?:shop|shop-the-look|guides|comparisons|categories)/|shop-the-look/(?:room|styles)/|shopthelook/(?:room|style)/[a-z0-9-]+/|(?:product|product-category)/[^?#]+/)$~D', $path )
+		|| ( ! $local_test && ! in_array( $host, array( 'chidemoon.com', 'www.chidemoon.com' ), true ) )
+		|| ! preg_match( '~^/(?:|(?:shop|shop-the-look|guides|comparisons|categories)/|shop-the-look/(?:room|styles)/|shopthelook/(?:room|style)/[a-z0-9-]+/|looks/[^/?#]+/|(?:product|product-category)/[^?#]+/)$~D', $path )
 		|| ( $_SERVER['QUERY_STRING'] ?? '' ) !== ''
 		|| ( $_SERVER['HTTP_AUTHORIZATION'] ?? '' ) !== ''
 		|| ( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '' ) !== ''
@@ -70,6 +72,7 @@ if ( ! defined( 'ABSPATH' ) || PHP_SAPI === 'cli' || getenv( 'CHIDEMOON_PAGE_CAC
 	}
 
 	header( 'X-Chidemoon-Cache: MISS' );
+	header( 'Cache-Control: no-cache, must-revalidate' );
 	ob_start( static function ( string $html, int $phase ) use ( $cache_file, $generation_file, $generation ): string {
 		if (
 			! ( $phase & PHP_OUTPUT_HANDLER_FINAL )

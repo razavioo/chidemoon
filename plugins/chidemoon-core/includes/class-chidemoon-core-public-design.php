@@ -34,7 +34,29 @@ final class Chidemoon_Core_Public_Design {
 		add_action( 'elementor/query/chidemoon_looks', array( __CLASS__, 'looks_query' ) );
 		add_action( 'elementor/query/chidemoon_related_posts', array( __CLASS__, 'related_posts_query' ) );
 		add_shortcode( 'chidemoon_room_filters', array( __CLASS__, 'room_filters' ) );
-		add_filter( 'hello_elementor_skip_link_url', static fn(): string => is_singular( Chidemoon_Core_Looks::POST_TYPE ) ? '#content' : '#chidemoon-content' );
+		add_filter( 'hello_elementor_skip_link_url', static fn(): string => is_singular( Chidemoon_Core_Looks::POST_TYPE ) || ( is_page() && is_page_template( 'default' ) ) ? '#content' : '#chidemoon-content' );
+		// The category drawer label precedes the document heading.
+		add_filter( 'elementor/frontend/the_content', static function ( string $html ): string {
+			if ( is_search() ) {
+				// Product-only search no longer needs the hidden multi-content hint.
+				$html = str_replace( '<p>نتیجه‌ها از میان محصولات، ایده‌ها، راهنماها و مقایسه‌ها هستند.</p>', '', $html );
+			}
+			// Footer link groups start their own sections regardless of the last main heading.
+			$html = preg_replace( '~<h3( class="elementor-heading-title[^"]*")>(ایده و مجله|انتخاب و خرید)</h3>~u', '<h2$1>$2</h2>', $html ) ?? $html;
+			return preg_replace( '~<h2( class="elementor-heading-title[^"]*")>دسته‌های محصولات</h2>~u', '<div$1>دسته‌های محصولات</div>', $html, 1 ) ?? $html;
+		} );
+		add_filter( 'the_content', static function ( string $html ): string {
+			if ( ! is_page() || ! str_contains( $html, 'seo-article-card' ) ) {
+				return $html;
+			}
+			// Embedded articles sit below the page title. Preserve their internal hierarchy.
+			return preg_replace_callback( '~<article\b[^>]*\bseo-article-card\b[^>]*>.*?</article>~is', static function ( $article ) {
+				if ( ! preg_match( '~<h1\b~i', $article[0] ) ) {
+					return $article[0];
+				}
+				return preg_replace_callback( '~(</?h)([1-5])\b~i', static fn( $tag ) => $tag[1] . ( (int) $tag[2] + 1 ), $article[0] );
+			}, $html ) ?? $html;
+		}, 100 );
 		add_filter( 'hello_elementor_skip_link_text', static fn(): string => 'رفتن به محتوا' );
 		add_filter( 'elementor/fonts/additional_fonts', array( __CLASS__, 'fonts' ) );
 		add_filter( 'elementor/utils/get_the_archive_title', static function ( string $title ): string {

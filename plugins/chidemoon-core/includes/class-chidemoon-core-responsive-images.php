@@ -9,6 +9,32 @@ final class Chidemoon_Core_Responsive_Images {
  private static ?array $legacy = null;
 
  public static function register(): void {
+  add_action( 'wp_enqueue_scripts', static function (): void {
+   if ( ! is_singular( 'product' ) ) { return; }
+   // Keep PhotoSwipe and the zoom button. Defer only Woo's inline zoom bitmap.
+   wp_add_inline_script( 'wc-single-product', <<<'JS'
+jQuery(document).on('wc-product-gallery-before-init', '.woocommerce-product-gallery', function () {
+ if (!window.matchMedia('(max-width: 767px)').matches) return;
+ const gallery = jQuery(this);
+ const slides = gallery.find('.woocommerce-product-gallery__image');
+ slides.each(function () {
+  const slide = jQuery(this);
+  const image = slide.find('img').first();
+  const width = image.data('large_image_width');
+  if (!width) return;
+  image.data('large_image_width', 0);
+  slide.one('pointerdown focusin mouseenter', function activate() {
+   const instance = gallery.data('product_gallery');
+   if (!instance || !instance.zoom_enabled) return;
+   slide.off('pointerdown focusin mouseenter', activate);
+   image.data('large_image_width', width);
+   instance.initZoomForTarget(slide);
+  });
+ });
+});
+JS
+   , 'before' );
+  }, 100 );
   add_filter( 'wp_generate_attachment_metadata', array( __CLASS__, 'generate' ), 25, 2 );
   add_action( 'delete_attachment', array( __CLASS__, 'delete_files' ) );
   add_filter( 'wp_get_attachment_image_attributes', array( __CLASS__, 'attachment_attributes' ), 90, 2 );
@@ -197,7 +223,7 @@ final class Chidemoon_Core_Responsive_Images {
   );
  }
 
- public static function rewrite( string $html, array $manifest ): string {
+ public static function rewrite( string $html, array $manifest, string $primary_class = '' ): string {
   $manifest = self::index( $manifest );
   // Prefer known larger copies of the same imported marketplace photograph.
   static $sources = null;
@@ -216,7 +242,55 @@ final class Chidemoon_Core_Responsive_Images {
   }
   $tags = new WP_HTML_Tag_Processor( $html );
   $resolved = array();
+  $primary_found = false;
+  $mosaic = 'ch-scene-image' === $primary_class && str_contains( $html, 'class="ch-home-look-mosaic' );
+  $hero_remaining = 0;
+  if ( $mosaic ) {
+   // The final tile spans both columns. A partial mosaic may have fewer than three.
+   $tiles = new WP_HTML_Tag_Processor( $html );
+   while ( $hero_remaining < 3 && $tiles->next_tag( array( 'tag_name' => 'IMG', 'class_name' => 'ch-scene-image' ) ) ) {
+    if ( 'eager' !== $tiles->get_attribute( 'loading' ) ) { break; }
+    ++$hero_remaining;
+   }
+  }
   while ( $tags->next_tag( 'img' ) ) {
+   if ( $tags->has_class( 'ch-scene-image' ) && $tags->get_attribute( 'sizes' ) === '(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) calc(100vw - 48px), 1232px' ) {
+    $tags->set_attribute( 'sizes', '(max-width: 767px) calc(100vw - 32px), (max-width: 1024px) 94vw, 820px' );
+   }
+   if ( $primary_class !== '' ) {
+    // Elementor may prepend loading attributes after the widget has rendered.
+    // remove_attribute also drops duplicate tokens that set_attribute leaves behind.
+    $primary = ! $primary_found && $tags->has_class( $primary_class ) && $tags->get_attribute( 'src' );
+    $tags->remove_attribute( 'fetchpriority' );
+    $tags->remove_attribute( 'loading' );
+    if ( $primary ) {
+     if ( $mosaic ) {
+      foreach ( ['src', 'srcset'] as $name ) {
+       $value = $tags->get_attribute( $name );
+       if ( ! is_string( $value ) || ! str_contains( $value, '.png' ) ) continue;
+       $tags->set_attribute( $name, preg_replace_callback( '~https?://[^\s,?]+\.png(?=[?,\s]|$)~i', static function ( $match ) {
+        $relative = self::upload_path( $match[0] );
+        if ( ! $relative || str_contains( $relative, '..' ) ) return $match[0];
+        $file = trailingslashit( wp_get_upload_dir()['basedir'] ) . $relative;
+        $webp = $file . '.lossless.webp';
+        return is_file( $webp ) && is_file( $file ) && filemtime( $webp ) >= filemtime( $file ) ? $match[0] . '.lossless.webp' : $match[0];
+       }, $value ) ?? $value );
+      }
+     }
+     $tags->set_attribute( 'loading', 'eager' );
+     if ( $hero_remaining <= 1 ) {
+      $primary_found = true;
+      $tags->set_attribute( 'fetchpriority', 'high' );
+     }
+     --$hero_remaining;
+     $sizes = (string) $tags->get_attribute( 'sizes' );
+     if ( preg_match( '/^auto\s*,\s*/i', $sizes ) ) {
+      $tags->set_attribute( 'sizes', preg_replace( '/^auto\s*,\s*/i', '', $sizes ) );
+     }
+    } elseif ( $primary_found || $tags->has_class( 'attachment-woocommerce_thumbnail' ) ) {
+     $tags->set_attribute( 'loading', 'lazy' );
+    }
+   }
    $src = (string) $tags->get_attribute( 'src' );
    $key = self::upload_path( $src );
    if ( ! $key || ( $tags->get_attribute( 'srcset' ) && str_starts_with( basename( $key ), 'ch-opt-' ) ) ) { continue; }
@@ -251,14 +325,52 @@ final class Chidemoon_Core_Responsive_Images {
 
  public static function start(): void {
   if ( is_admin() || is_feed() || wp_is_json_request() ) { return; }
-  ob_start( static fn( string $html ): string => self::rewrite( $html, self::legacy_manifest() ) );
+  $primary = '';
+  if ( is_singular( 'product' ) ) {
+   $primary = 'wp-post-image';
+  } elseif ( is_front_page() || is_singular( 'chidemoon_look' ) || is_page( 'shop-the-look' ) || Chidemoon_Core_Look_Pages::current_term() ) {
+   $primary = 'ch-scene-image';
+  }
+  ob_start( static fn( string $html ): string => self::version_images( self::rewrite( $html, self::legacy_manifest(), $primary ) ) );
+ }
+
+ // Legacy uploads can be replaced in place. Fingerprinted WebP files already
+ // change URL when their source changes. Keep watermark parameters intact.
+ public static function version_images( string $html ): string {
+  $uploads = wp_get_upload_dir();
+  $base = trailingslashit( $uploads['baseurl'] );
+  if ( ! str_contains( $html, $base ) ) return $html;
+  $versions = [];
+  $version = static function ( $match ) use ( $uploads, $base, &$versions ) {
+   $url = $match[0];
+   if ( isset( $versions[$url] ) ) return $versions[$url];
+   if ( preg_match( '~[?&]chv=|/ch-opt-\d+-\d+-v2-[0-9a-f]{16}\.webp~', $url ) ) return $url;
+   $path = rawurldecode( explode( '?', substr( $url, strlen( $base ) ) )[0] );
+   if ( str_contains( $path, '..' ) || str_contains( $path, "\0" ) || ! preg_match( '/\.(webp|avif|png|jpe?g|gif|svg)$/iD', $path ) ) return $url;
+   $file = trailingslashit( $uploads['basedir'] ) . $path;
+   if ( ! is_file( $file ) ) return $url;
+   return $versions[$url] = $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . 'chv=' . filemtime( $file ) . '-' . filesize( $file );
+  };
+  $tags = new WP_HTML_Tag_Processor( $html );
+  while ( $tags->next_tag() ) {
+   if ( ! in_array( $tags->get_tag(), ['IMG','SOURCE'], true ) && ! $tags->get_attribute('data-thumb') ) continue;
+   foreach ( ['src','srcset','data-src','data-large_image','data-thumb','data-thumb-srcset'] as $name ) {
+    $value = $tags->get_attribute( $name );
+    if ( ! is_string( $value ) || ! str_starts_with( $value, $base ) ) continue;
+    $new = preg_replace_callback( '~'.preg_quote( $base, '~' ).'[^\s,#]+~', $version, $value );
+    if ( $new !== null && $new !== $value ) $tags->set_attribute( $name, $new );
+   }
+  }
+  return $tags->get_updated_html();
  }
 
  public static function widget( string $html, $widget ): string {
   $classes = (string) $widget->get_settings( '_css_classes' );
   $sizes = '';
-  if ( str_contains( $classes, 'ch-native-card-media' ) ) { $sizes = '(max-width: 767px) 90vw, (max-width: 1024px) 45vw, 420px'; }
-  if ( str_contains( $classes, 'ch-home-products-row' ) ) { $sizes = '(max-width: 767px) 58vw, (max-width: 1024px) 30vw, 250px'; }
+  if ( str_contains( $classes, 'ch-native-card-media' ) ) {
+   $sizes = 'product' === get_post_type() ? '(max-width: 767px) calc(50vw - 24px), (max-width: 1024px) 32vw, 310px' : '(max-width: 767px) 90vw, (max-width: 1024px) 45vw, 420px';
+  }
+  if ( str_contains( $classes, 'ch-home-products-row' ) ) { $sizes = '(max-width: 767px) 40vw, (max-width: 1024px) 30vw, 250px'; }
   if ( str_contains( $classes, 'ch-home-magazine-row' ) ) { $sizes = '(max-width: 767px) 82vw, (max-width: 1024px) 45vw, 420px'; }
   $hero = str_contains( $classes, 'ch-hero-media' );
   if ( $hero || str_contains( $classes, 'ch-home-action-image' ) ) { $sizes = '(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) 48vw, 640px'; }
@@ -274,7 +386,7 @@ final class Chidemoon_Core_Responsive_Images {
    if ( $hero || ( $gallery && $tags->has_class( 'wp-post-image' ) ) ) {
     $tags->set_attribute( 'loading', 'eager' );
     $tags->set_attribute( 'fetchpriority', 'high' );
-   } elseif ( $gallery ) {
+   } elseif ( $gallery || ( is_singular( 'product' ) && str_contains( $classes, 'ch-native-card-media' ) ) ) {
     $tags->set_attribute( 'loading', 'lazy' );
     $tags->remove_attribute( 'fetchpriority' );
    }

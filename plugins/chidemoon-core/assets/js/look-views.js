@@ -56,5 +56,11 @@
   if (!document.hidden) document.querySelectorAll('[data-view-look]').forEach(el => {observer.unobserve(el);observer.observe(el);});
  });
  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init); else init();
- new MutationObserver(init).observe(document.body,{childList:true,subtree:true});
+ // Badge text, menu animation and unrelated carousel mutations need no card scan.
+ new MutationObserver(records => {
+  const selector = '[data-look-id],.ch-scene-canvas,.chidemoon-shop-the-look__canvas';
+  if (records.some(record => [...record.addedNodes].some(node =>
+   node.nodeType === 1 && (node.matches(selector) || node.querySelector(selector))
+  ))) init();
+ }).observe(document.body,{childList:true,subtree:true});
 })();

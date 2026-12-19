@@ -193,7 +193,7 @@ final class Chidemoon_Core_Shop_The_Look {
 						<span aria-hidden="true"><?php echo esc_html( (string) ( $index + 1 ) ); ?></span>
 					</button>
 					<div id="<?php echo esc_attr( $tooltip_id ); ?>" class="chidemoon-shop-the-look__tooltip" hidden>
-						<button type="button" class="chidemoon-shop-the-look__close" aria-label="<?php esc_attr_e( 'Ã˜¨Ã˜³Ã˜ªÃ™â€ ', 'chidemoon-core' ); ?>">Ãƒâ€”</button>
+						<button type="button" class="chidemoon-shop-the-look__close" aria-label="بستن">&times;</button>
 						<?php if ( $product['image_id'] > 0 ) : ?>
 							<?php echo wp_get_attachment_image( $product['image_id'], 'woocommerce_thumbnail', false, array( 'class' => 'chidemoon-shop-the-look__product-image', 'alt' => $product['title'], 'loading' => 'lazy' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						<?php endif; ?>
