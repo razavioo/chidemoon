@@ -569,7 +569,16 @@
 		}
 		function fitSearch() {
 			const trigger = searchShell.getBoundingClientRect();
-			const available = Math.min(row.getBoundingClientRect().right, document.documentElement.clientWidth) - trigger.left;
+			let right = Math.min(row.getBoundingClientRect().right, document.documentElement.clientWidth);
+			if (mobileMenu.matches) {
+				for (const image of header.querySelectorAll('.ch-brand-logo img')) {
+					const logo = image.getBoundingClientRect();
+					if (logo.width && logo.left > trigger.right && logo.top < trigger.bottom && logo.bottom > trigger.top) {
+						right = Math.min(right, logo.left - 16);
+					}
+				}
+			}
+			const available = right - trigger.left;
 			searchShell.style.setProperty('--ch-search-width', `${Math.max(trigger.width, Math.min(320, available))}px`);
 			input.placeholder = mobileMenu.matches ? 'جستجو…' : 'جستجو در چیدمون';
 		}
