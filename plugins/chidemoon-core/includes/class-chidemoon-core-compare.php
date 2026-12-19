@@ -84,21 +84,25 @@ final class Chidemoon_Core_Compare {
 		body.home .ch-match .ch-match__dots button {background:transparent!important;display:grid; place-items:center; border:0; padding:0; width:28px; height:28px; min-width:0; min-height:0; box-shadow:none}
 		.ch-match__dots button:before {content:""; width:6px; height:6px; border-radius:4px; background:#9aafa6}
 		.ch-match__dots button[aria-pressed=true]:before {width:21px; background:#103f35}
+		.ch-match__short {display:none}
 		@media(max-width:767px){
+			.ch-match:not(:has(.ch-match__dots button:last-child[aria-pressed=true])) .ch-compare-preview {contain:size; min-height:0; overflow:hidden}
 			.ch-match__intro {
 				display:grid;
 				grid-template-columns:minmax(0,1fr) 44%;
-				grid-template-rows:auto auto; align-content:center;
-				gap:18px 6px;
-				padding:20px 16px 34px;
+				grid-template-rows:auto auto auto; align-content:center;
+				min-height:200px;
+				padding:16px 16px 31px;
 				text-align:right;
 				background:#f5f2e9;
 			}
 			.ch-match__intro > div {display:contents}
-			body .ch-match__intro strong {font-size:clamp(18px,5.7vw,28px); line-height:1.55; text-wrap:balance}
-			body .ch-match__intro p {grid-column:1/-1; margin:0; font-size:15px; line-height:1.75; text-align:right; text-wrap:pretty; color:#425e55}
-			body .ch-match__intro img {grid-area:1/2; width:112%; max-width:112%; justify-self:center; max-height:140px; object-fit:contain}
-			body .ch-match__intro a {grid-column:1/-1; justify-self:start}
+			body .ch-match__intro strong {font-size:clamp(17px,5.35vw,25px); line-height:1.55; text-wrap:balance; max-width:9em}
+			.ch-match__long {display:none}
+			.ch-match__short {display:inline}
+			body .ch-match__intro p {grid-column:1/-1; margin:6px 0 12px; font-size:12px; line-height:22px; text-align:right; color:#425e55}
+			body .ch-match__intro img {grid-area:1/2; width:105%; max-width:180px; justify-self:center; max-height:80px; object-fit:contain}
+			body .ch-match__intro a {grid-column:1/-1; justify-self:stretch; min-height:46px}
 			.ch-match .ch-compare-preview {padding-bottom:32px}
 		}
 		</style>
@@ -107,7 +111,7 @@ final class Chidemoon_Core_Compare {
 				<div class="ch-match__intro">
 					<div>
 						<strong>انتخاب با تو، مقایسه با چیدمون</strong>
-						<p>۲ تا ۴ محصول رو انتخاب کن و تفاوت‌هاشون رو کنار هم ببین.</p>
+						<p><span class="ch-match__long">۲ تا ۴ محصول رو انتخاب کن و تفاوت‌هاشون رو کنار هم ببین.</span><span class="ch-match__short">۲ تا ۴ محصول رو کنار هم مقایسه کن.</span></p>
 						<a href="<?php echo esc_url( self::comparison_url() ); ?>">انتخاب محصولات</a>
 					</div>
 					<img src="<?php echo esc_url( CHIDEMOON_CORE_URL . 'assets/brand/compare-cards.png' ); ?>" width="492" height="260" alt="" loading="lazy">
