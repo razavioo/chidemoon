@@ -69,19 +69,72 @@ final class Chidemoon_Core_Compare {
 		self::enqueue_assets();
 		ob_start();
 		?>
-		<section class="ch-compare-preview" dir="rtl" aria-label="مقایسه محصولات">
-			<h2>مقایسه محصولات</h2>
-			<div class="ch-compare-preview__pair">
-                <svg class="ch-compare-preview__arrows" viewBox="0 0 24 24" aria-hidden="true"><path d="<?php echo esc_attr( self::ICON_PATH ); ?>"/></svg>
-				<?php foreach ( $products as $product ) : ?>
-					<div class="ch-compare-preview__product">
-						<div class="ch-compare-preview__image"><?php echo $product->get_image( 'woocommerce_thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ); ?></div>
-						<strong dir="auto"><?php echo esc_html( $product->get_name() ); ?></strong>
+		<style>
+		.ch-match {position:relative; width:100%; min-width:0}
+		.ch-match__track {display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; border-radius:18px}
+		.ch-match__track::-webkit-scrollbar {display:none}
+		.ch-match__track > * {flex:0 0 100%; min-width:0; box-sizing:border-box; scroll-snap-align:start}
+		.ch-match .ch-compare-preview {margin:0}
+        .ch-match__intro {display:flex; align-items:center; justify-content:space-between; padding:0 6.56% 0 4.06%; min-height:260px; background:#f5f2e9; color:#103f35}
+		body .ch-match__intro img {width:43%; max-width:492px; height:auto}
+		body .ch-match__intro strong {display:block; font-size:clamp(23px,3vw,38px); line-height:1.45}
+		body .ch-match__intro p {margin:8px 0 20px; font-size:clamp(15px,1.48vw,19px); line-height:1.7; color:inherit}
+		body .ch-match__intro a {display:inline-flex; align-items:center; justify-content:center; background:#103f35; color:white; border-radius:10px; min-height:45px; padding:0 24px; font-size:16px; font-weight:700; text-decoration:none}
+		.ch-match__dots {position:absolute; bottom:0; left:50%; transform:translateX(-50%); display:flex}
+		body.home .ch-match .ch-match__dots button {background:transparent!important;display:grid; place-items:center; border:0; padding:0; width:28px; height:28px; min-width:0; min-height:0; box-shadow:none}
+		.ch-match__dots button:before {content:""; width:6px; height:6px; border-radius:4px; background:#9aafa6}
+		.ch-match__dots button[aria-pressed=true]:before {width:21px; background:#103f35}
+		@media(max-width:767px){
+			.ch-match__intro {flex-direction:column-reverse; justify-content:center; padding:6px 12px 34px; text-align:center}
+			body .ch-match__intro img {width:210px}
+			body .ch-match__intro strong {font-size:clamp(18px,5.6vw,23px)}
+			body .ch-match__intro p {margin:4px auto 10px; font-size:14px; max-width:290px; text-wrap:balance}
+			.ch-match .ch-compare-preview {padding-bottom:32px}
+		}
+		</style>
+		<div class="ch-match" dir="rtl">
+			<div class="ch-match__track">
+				<div class="ch-match__intro">
+					<div>
+						<strong>انتخاب با تو، مقایسه با چیدمون</strong>
+						<p>۲ تا ۴ محصول رو انتخاب کن و تفاوت‌هاشون رو کنار هم ببین.</p>
+						<a href="<?php echo esc_url( self::comparison_url() ); ?>">شروع مقایسه</a>
 					</div>
-				<?php endforeach; ?>
+					<img src="<?php echo esc_url( CHIDEMOON_CORE_URL . 'assets/brand/compare-cards.png' ); ?>" width="492" height="260" alt="" loading="lazy">
+				</div>
+				<section class="ch-compare-preview" dir="rtl" aria-label="مقایسه محصولات">
+					<h2>مقایسه محصولات</h2>
+					<div class="ch-compare-preview__pair">
+		                <svg class="ch-compare-preview__arrows" viewBox="0 0 24 24" aria-hidden="true"><path d="<?php echo esc_attr( self::ICON_PATH ); ?>"/></svg>
+						<?php foreach ( $products as $product ) : ?>
+							<div class="ch-compare-preview__product">
+								<div class="ch-compare-preview__image"><?php echo $product->get_image( 'woocommerce_thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ); ?></div>
+								<strong dir="auto"><?php echo esc_html( $product->get_name() ); ?></strong>
+							</div>
+						<?php endforeach; ?>
+					</div>
+					<a class="ch-compare-preview__cta" href="<?php echo esc_url( self::comparison_url( self::featured_ids() ) . '#chidemoon-comparison-table' ); ?>">مشاهده مقایسه <span aria-hidden="true">←</span></a>
+				</section>
 			</div>
-			<a class="ch-compare-preview__cta" href="<?php echo esc_url( self::comparison_url( self::featured_ids() ) . '#chidemoon-comparison-table' ); ?>">مشاهده مقایسه <span aria-hidden="true">←</span></a>
-		</section>
+			<div class="ch-match__dots">
+				<button type="button" aria-label="شروع مقایسه" aria-pressed="true"></button>
+				<button type="button" aria-label="مقایسه پیشنهادی" aria-pressed="false"></button>
+			</div>
+		</div>
+		<script>
+		(() => {
+			const root = document.currentScript.previousElementSibling;
+			const track = root.firstElementChild;
+			const dots = root.querySelectorAll('.ch-match__dots button');
+			dots.forEach((dot, i) => dot.addEventListener('click', () => {
+				track.scrollTo({left: -i * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+			}));
+			track.addEventListener('scroll', () => {
+				const active = Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+				dots.forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === active)));
+			});
+		})();
+		</script>
 		<?php
 		return (string) ob_get_clean();
 	}
