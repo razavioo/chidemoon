@@ -934,6 +934,12 @@
 			button.hidden = false;
 		});
 		enhanceSceneHotspots();
+		document.querySelectorAll('body.single-product .woocommerce-breadcrumb').forEach(trail => {
+			const title = trail.lastChild;
+			if (title?.nodeType !== Node.TEXT_NODE) return;
+			const words = title.data.trim().split(/\s+/u);
+			if (words.length > 6) title.data = words.slice(0, 6).join(' ').replace(/[،,؛]+$/u, '') + '…';
+		});
 		enhanceGalleryCounter();
 		document.querySelectorAll('body.single-product .woocommerce-product-gallery').forEach(gallery => {
 			const positionExpand = () => {
