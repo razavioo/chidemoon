@@ -474,10 +474,10 @@
 			bottomNav.className = 'ch-mobile-bottom-nav';
 			bottomNav.setAttribute('aria-label', 'منوی اصلی موبایل');
 			const entries = [
+				['خانه', '/', 'M3 10 12 3l9 7v9a2 2 0 0 1-2 2h-4v-8H9v8H5a2 2 0 0 1-2-2Z'],
 				['ایده‌ها', '/shop-the-look/', 'M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 16l5-5 4 4 3-3 4 4M15 8h1'],
 				['فروشگاه', '/shop/', 'M4 8h16l1 12H3L4 8zM8 9V7a4 4 0 0 1 8 0v2'],
 				['دسته‌بندی', '/categories/', 'M5.5 4h3A1.5 1.5 0 0 1 10 5.5v3A1.5 1.5 0 0 1 8.5 10h-3A1.5 1.5 0 0 1 4 8.5v-3A1.5 1.5 0 0 1 5.5 4zM15.5 4h3A1.5 1.5 0 0 1 20 5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 14 8.5v-3A1.5 1.5 0 0 1 15.5 4zM5.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3A1.5 1.5 0 0 1 5.5 14zM15.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5z', '.ch-category-tree'],
-				['مقایسه', '/product-comparison/', window.chidemoonPublicDesign?.compareIconPath ?? ''],
 				['راهنمای خرید', '/guides/', 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14']
 			];
 			let drawerTrigger;
