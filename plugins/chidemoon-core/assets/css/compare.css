@@ -507,6 +507,32 @@ body .ch-compare-preview__cta {
 	font-size: 14px;
 	font-weight: 700;
 }
+/* Product comparison page */
+body .ch-main.ch-section:has(> .elementor-widget-chidemoon-compare-table) {
+ padding-block: 0 32px;
+ gap: 16px;
+}
+body .ch-main:has(> .elementor-widget-chidemoon-compare-table) > .ch-breadcrumb-shell {
+ padding-inline: 0;
+ inline-size: 100%;
+}
+.ch-main:has(> .elementor-widget-chidemoon-compare-table) > .elementor-widget-heading + .elementor-widget-text-editor,
+.elementor-widget-chidemoon-compare-table .chidemoon-comparison-toolbar h2 { display: none; }
+.elementor-widget-chidemoon-compare-table .chidemoon-comparison-search--persistent > label::after {
+ content: " (۲ تا ۴ محصول)";
+ font-size: 13px;
+ font-weight: 400;
+ color: #52675e;
+}
+body .elementor-widget-chidemoon-compare-table .chidemoon-comparison-search--persistent { margin-block: 0; }
+.elementor-widget-chidemoon-compare-table .chidemoon-comparison-table-section { margin-block: 16px 0; }
+.elementor-widget-chidemoon-compare-table .chidemoon-comparison-toolbar { align-items: center; gap: 8px; }
+.elementor-widget-chidemoon-compare-table .chidemoon-comparison-toolbar__actions {
+ display: flex;
+ width: auto;
+ margin-inline-start: auto;
+}
+
 body.home .ch-compare-preview__cta { justify-content: center; text-align: center; }
 body .ch-compare-preview__cta:hover { background: #205849; color: #fff; }
 .ch-compare-preview__cta:focus-visible { outline: 2px solid var(--compare-forest); outline-offset: 3px; }
