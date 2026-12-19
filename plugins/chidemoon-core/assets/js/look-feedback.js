@@ -12,7 +12,7 @@
   comments:'M5 18Q2 16 2 11Q2 3 12 3T22 11Q22 19 12 19H9L4 22Z',
   views:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'
  };
- const actions = [['up','پسندیدم',1],['down','نپسندیدم',-1],['comments','دیدگاه‌ها'],['views','بازدید']];
+ const actions = [['up','پسندیدم',1],['comments','دیدگاه‌ها'],['views','بازدید']];
  const counts = new Map(), pending = new Set(), format = new Intl.NumberFormat('fa-IR');
  const rows = id => document.querySelectorAll('.ch-feedback[data-id="'+id+'"]');
  function render(id) {
