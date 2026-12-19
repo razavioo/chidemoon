@@ -1857,6 +1857,24 @@ body :is(a, button, [role="button"]) :is(svg, i)[class*="caret-"] {
 }
 
 /* Footer uses the native Elementor containers in their reading order. */
+/* Comparison article index */
+body .ch-main > .ch-compare-section:has(+ .ch-listing) > .e-con-inner {
+ padding-block: 8px 0;
+ gap: 8px;
+}
+.ch-compare-section:has(+ .ch-listing) .elementor-widget-text-editor p { margin: 0; }
+.ch-compare-section:has(+ .ch-listing) .elementor-widget-text-editor:has(> p:only-child:empty) { display: none; }
+body .ch-main > .ch-compare-section + .ch-listing > .e-con-inner {
+ padding-block: clamp(8px, 1.2vw, 16px) clamp(32px, 4vw, 56px);
+ gap: 16px;
+}
+.ch-compare-section + .ch-listing .ch-native-card-body .elementor-widget-button { margin-top: auto; }
+.ch-compare-section + .ch-listing .ch-native-card-body a.elementor-button {
+ padding-inline: 0;
+ text-decoration: underline;
+ text-underline-offset: 3px;
+}
+
 .elementor-location-footer {
 	background: #eef3ef;
 	color: var(--chidemoon-ink);
