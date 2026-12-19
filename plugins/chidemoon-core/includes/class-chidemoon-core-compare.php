@@ -85,10 +85,20 @@ final class Chidemoon_Core_Compare {
 		.ch-match__dots button:before {content:""; width:6px; height:6px; border-radius:4px; background:#9aafa6}
 		.ch-match__dots button[aria-pressed=true]:before {width:21px; background:#103f35}
 		@media(max-width:767px){
-			.ch-match__intro {flex-direction:column-reverse; justify-content:center; padding:6px 12px 34px; text-align:center}
-			body .ch-match__intro img {width:210px}
-			body .ch-match__intro strong {font-size:clamp(18px,5.6vw,23px)}
-			body .ch-match__intro p {margin:4px auto 10px; font-size:14px; max-width:290px; text-wrap:balance}
+			.ch-match__intro {
+				display:grid;
+				grid-template-columns:minmax(0,1fr) 44%;
+				grid-template-rows:1fr auto auto;
+				gap:18px 6px;
+				padding:20px 16px 34px;
+				text-align:right;
+				background:#f5f2e9;
+			}
+			.ch-match__intro > div {display:contents}
+			body .ch-match__intro strong {font-size:clamp(18px,5.7vw,28px); line-height:1.55; text-wrap:balance}
+			body .ch-match__intro p {grid-column:1/-1; margin:0; font-size:15px; line-height:1.75; text-align:center; text-wrap:balance; color:#425e55}
+			body .ch-match__intro img {grid-area:1/2; width:112%; max-width:112%; justify-self:center; max-height:140px; object-fit:contain}
+			body .ch-match__intro a {grid-column:1/-1; width:100%; min-height:46px; box-sizing:border-box}
 			.ch-match .ch-compare-preview {padding-bottom:32px}
 		}
 		</style>
