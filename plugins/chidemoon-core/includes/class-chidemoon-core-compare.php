@@ -98,7 +98,7 @@ final class Chidemoon_Core_Compare {
 			body .ch-match__intro strong {font-size:clamp(18px,5.7vw,28px); line-height:1.55; text-wrap:balance}
 			body .ch-match__intro p {grid-column:1/-1; margin:0; font-size:15px; line-height:1.75; text-align:right; text-wrap:pretty; color:#425e55}
 			body .ch-match__intro img {grid-area:1/2; width:112%; max-width:112%; justify-self:center; max-height:140px; object-fit:contain}
-			body .ch-match__intro a {display:none}
+			body .ch-match__intro a {grid-column:1/-1; justify-self:start; background:transparent; color:#103f35; padding:0; text-decoration:underline; text-underline-offset:4px}
 			.ch-match .ch-compare-preview {padding-bottom:32px}
 		}
 		</style>
@@ -108,7 +108,7 @@ final class Chidemoon_Core_Compare {
 					<div>
 						<strong>انتخاب با تو، مقایسه با چیدمون</strong>
 						<p>۲ تا ۴ محصول رو انتخاب کن و تفاوت‌هاشون رو کنار هم ببین.</p>
-						<a href="<?php echo esc_url( self::comparison_url() ); ?>">شروع مقایسه</a>
+						<a href="<?php echo esc_url( self::comparison_url() ); ?>">انتخاب محصولات</a>
 					</div>
 					<img src="<?php echo esc_url( CHIDEMOON_CORE_URL . 'assets/brand/compare-cards.png' ); ?>" width="492" height="260" alt="" loading="lazy">
 				</div>
@@ -127,7 +127,7 @@ final class Chidemoon_Core_Compare {
 				</section>
 			</div>
 			<div class="ch-match__dots">
-				<button type="button" aria-label="شروع مقایسه" aria-pressed="true"></button>
+				<button type="button" aria-label="انتخاب محصولات" aria-pressed="true"></button>
 				<button type="button" aria-label="مقایسه پیشنهادی" aria-pressed="false"></button>
 			</div>
 		</div>
