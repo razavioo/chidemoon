@@ -1858,13 +1858,12 @@ body :is(a, button, [role="button"]) :is(svg, i)[class*="caret-"] {
 
 /* Footer uses the native Elementor containers in their reading order. */
 .elementor-location-footer {
-	background: var(--chidemoon-surface-muted);
-	border-block-start: 1px solid var(--chidemoon-line);
+	background: #eef3ef;
 	color: var(--chidemoon-ink);
 }
 body .ch-footer.e-con {
 	display: block;
-	padding: 40px clamp(32px, 5.5556vw, 80px);
+	padding: 28px clamp(32px, 5.5556vw, 80px);
 	background: transparent;
 }
 body .ch-footer.e-con > .e-con-inner {
@@ -1891,7 +1890,7 @@ body .ch-footer.e-con .ch-footer-about .ch-brand-logo {
 	margin: 0;
 }
 .ch-footer .ch-footer-tagline p {
-	margin: 12px 0 8px;
+	margin: 6px 0 4px;
 	font-size: 32px;
 	font-weight: 700;
 	line-height: 1.4;
@@ -1912,9 +1911,7 @@ body .ch-footer.e-con .ch-footer-about .ch-brand-logo {
 }
 .ch-footer .ch-footer-nav .elementor-icon-list-items { margin: 0; }
 .ch-footer .ch-footer-nav .elementor-icon-list-item { padding: 0; }
-.ch-footer .ch-footer-nav .elementor-icon-list-item + .elementor-icon-list-item {
-	border-block-start: 1px solid var(--chidemoon-line);
-}
+
 .ch-footer .ch-footer-nav .elementor-icon-list-item a {
 	display: flex;
 	justify-content: space-between;
@@ -1947,27 +1944,28 @@ body .ch-footer.e-con .ch-footer-about .ch-brand-logo {
 		grid-column: 1 / -1;
 		grid-template-columns: 64px minmax(0, 1fr);
 		column-gap: 20px;
-		padding-block-end: 20px;
-		border-block-end: 1px solid var(--chidemoon-line);
+		align-items: center;
 	}
 	.ch-footer .ch-footer-about .ch-brand-logo { grid-row: span 2; }
 	.ch-footer .ch-footer-tagline p { margin: 0 0 4px; font-size: 28px; }
 }
 
 @media (width < 600px) {
-	body .ch-footer.e-con { padding: 16px; }
-	body .ch-footer.e-con > .e-con-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+	body .ch-footer.e-con { padding: 18px 22px 10px; }
+	body .ch-footer.e-con > .e-con-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; }
 	body .ch-footer.e-con .ch-footer-about {
 		align-items: center;
-		column-gap: 12px;
-		padding-block-end: 12px;
+		grid-template-columns: 46px auto;
+		justify-content: center;
+		column-gap: 10px;
 	}
-	.ch-footer .ch-footer-about .ch-brand-logo { grid-row: auto; }
+	body .ch-footer.e-con .ch-footer-about .ch-brand-logo { grid-row: auto; inline-size: 46px; --container-widget-width: 46px; }
 	.ch-footer .ch-footer-about .elementor-widget-text-editor:not(.ch-footer-tagline) { display: none; }
-	.ch-footer .ch-footer-tagline p { margin: 0; font-size: 17px; }
-	.ch-footer .ch-footer-links .elementor-heading-title { margin: 0; font-size: 14px; line-height: 22px; }
-	.ch-footer .ch-footer-nav .elementor-icon-list-text { font-size: 13px; }
-	.ch-footer .ch-footer-nav .elementor-icon-list-item a { gap: 4px; }
+	.ch-footer .ch-footer-tagline p { margin: 0; font-size: 18px; }
+	.ch-footer .ch-footer-links .elementor-heading-title { margin: 0; font-size: 15px; line-height: 26px; }
+	.ch-footer .ch-footer-nav .elementor-icon-list-text { font-size: 14px; }
+	.ch-footer .ch-footer-nav .elementor-icon-list-item a { min-block-size: 38px; justify-content: center; }
+	.ch-footer .ch-footer-links { text-align: center; }
 }
 
 /* Product stories follow the introduction and keep their real editorial context. */
