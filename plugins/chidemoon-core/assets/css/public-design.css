@@ -1964,8 +1964,8 @@ body .ch-footer.e-con .ch-footer-about .ch-brand-logo {
 	.ch-footer .ch-footer-tagline p { margin: 0; font-size: 18px; }
 	.ch-footer .ch-footer-links .elementor-heading-title { margin: 0; font-size: 15px; line-height: 26px; }
 	.ch-footer .ch-footer-nav .elementor-icon-list-text { font-size: 14px; }
-	.ch-footer .ch-footer-nav .elementor-icon-list-item a { min-block-size: 38px; justify-content: center; }
-	.ch-footer .ch-footer-links { text-align: center; }
+	.ch-footer .ch-footer-nav .elementor-icon-list-item a { min-block-size: 38px; justify-content: flex-start; align-items: center; }
+	.ch-footer .ch-footer-links { text-align: right; }
 }
 
 /* Product stories follow the introduction and keep their real editorial context. */
