@@ -98,7 +98,7 @@ final class Chidemoon_Core_Compare {
 			body .ch-match__intro strong {font-size:clamp(18px,5.7vw,28px); line-height:1.55; text-wrap:balance}
 			body .ch-match__intro p {grid-column:1/-1; margin:0; font-size:15px; line-height:1.75; text-align:right; text-wrap:pretty; color:#425e55}
 			body .ch-match__intro img {grid-area:1/2; width:112%; max-width:112%; justify-self:center; max-height:140px; object-fit:contain}
-			body .ch-match__intro a {grid-column:1/-1; justify-self:start; background:transparent; color:#103f35; padding:0; text-decoration:underline; text-underline-offset:4px}
+			body .ch-match__intro a {grid-column:1/-1; justify-self:start}
 			.ch-match .ch-compare-preview {padding-bottom:32px}
 		}
 		</style>
