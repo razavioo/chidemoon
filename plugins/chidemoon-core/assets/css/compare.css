@@ -507,6 +507,7 @@ body .ch-compare-preview__cta {
 	font-size: 14px;
 	font-weight: 700;
 }
+body.home .ch-compare-preview__cta { justify-content: center; text-align: center; }
 body .ch-compare-preview__cta:hover { background: #205849; color: #fff; }
 .ch-compare-preview__cta:focus-visible { outline: 2px solid var(--compare-forest); outline-offset: 3px; }
 
