@@ -1978,7 +1978,7 @@ body .ch-footer.e-con .ch-footer-about .ch-brand-logo {
 		column-gap: 10px;
 	}
 	body .ch-footer.e-con .ch-footer-about .ch-brand-logo { grid-row: auto; inline-size: 46px; --container-widget-width: 46px; }
-	.ch-footer .ch-footer-about .elementor-widget-text-editor:not(.ch-footer-tagline) { display: none; }
+	.ch-footer .ch-footer-about .elementor-widget-text-editor:not(.ch-footer-tagline) { grid-column: 1 / -1; margin-top: 6px; text-align: right; }
 	.ch-footer .ch-footer-tagline p { margin: 0; font-size: 18px; }
 	.ch-footer .ch-footer-links .elementor-heading-title { margin: 0; font-size: 15px; line-height: 26px; }
 	.ch-footer .ch-footer-nav .elementor-icon-list-text { font-size: 14px; }
