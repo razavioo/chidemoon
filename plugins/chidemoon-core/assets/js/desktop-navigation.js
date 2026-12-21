@@ -440,6 +440,7 @@
  function installCategorySheet() {
   const phone = matchMedia('(max-width:767px)');
   const sheet = element('dialog', 'ch-category-sheet');
+  sheet.autofocus = true;
   sheet.setAttribute('aria-label', 'دسته‌بندی‌ها');
   const bar = element('div', 'ch-sheet-bar');
   const close = element('button', '', '×');

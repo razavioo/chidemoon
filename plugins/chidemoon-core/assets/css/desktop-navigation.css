@@ -486,9 +486,13 @@ dialog.ch-category-sheet {
 }
 .ch-category-sheet::backdrop { background:rgb(0 0 0 / 69%) }
 .ch-category-sheet[open] { display:flex; flex-direction:column }
-.ch-sheet-bar { display:flex; flex-direction:row-reverse; justify-content:space-between; align-items:center; gap:6px; min-height:64px; padding:env(safe-area-inset-top) 21px 0 0; border-bottom:1px solid #222 }
+.ch-sheet-bar { display:flex; flex-direction:row-reverse; justify-content:space-between; align-items:center; gap:6px; min-height:64px; padding:env(safe-area-inset-top) 21px 0 4px; border-bottom:1px solid #222 }
 .ch-sheet-bar img { width:100px; height:auto }
-body .ch-sheet-bar button { padding:0; background:none; color:inherit; border:none; font:30px Arial; width:44px; height:44px }
+body .ch-sheet-bar button { padding:0; background:none; color:inherit; border:none; font:26px/1 Arial; width:44px; height:44px }
+body .ch-category-sheet .ch-sheet-bar button:is(:hover,:focus,:active) { background:transparent!important; box-shadow:none!important; color:inherit!important }
+body .ch-category-sheet .ch-sheet-bar button:focus:not(:focus-visible) { outline:none!important }
+body .ch-category-sheet .ch-sheet-bar button:focus-visible { outline:2px solid #103f35; outline-offset:-3px }
+
 .ch-drawer-menu { overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; padding-bottom:env(safe-area-inset-bottom) }
 .ch-drawer-menu::-webkit-scrollbar, .ch-drawer-menu summary::-webkit-details-marker { display:none }
 body .ch-drawer-menu :is(a,summary) {
