@@ -1,0 +1,1 @@
+17 4 * * * root /usr/bin/timeout 25m /bin/bash /opt/chidemoon/merchant-refresh/run-held.sh >> /var/log/chidemoon-held-stock.log 2>&1

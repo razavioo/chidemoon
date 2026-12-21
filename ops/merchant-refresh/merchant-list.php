@@ -1,7 +1,12 @@
 <?php
 require 'wp-load.php';
 global $wpdb;
-foreach($wpdb->get_col("SELECT ID FROM $wpdb->posts WHERE post_type='product' AND post_status='publish'") as $id){
+$held=getenv('CHIDEMOON_HELD')==='1';
+$statuses=$held?"'draft','private'":"'publish'";
+$rows=[];
+foreach($wpdb->get_col("SELECT ID FROM $wpdb->posts WHERE post_type='product' AND post_status IN ($statuses)") as $id){
+ if(get_post_meta($id,'_chidemoon_source_withdrawn',true)==='1')continue;
+ if($held&&get_post_status($id)==='private'&&get_post_meta($id,'_ch_stock_hold',true)!=='stock')continue;
  $i=merchant_identity($id);
  if($i)$rows[$id]=$i;
 }

@@ -1,13 +1,16 @@
 <?php
 require 'wp-load.php';
 global $wpdb;
+$held=getenv('CHIDEMOON_HELD')==='1';
 $batch=json_decode(base64_decode('__DATA__'),true,512,JSON_THROW_ON_ERROR);
 $lock='chidemoon_source_'.hash('sha256',$wpdb->prefix);
 if(get_woocommerce_currency()!=='IRT'||!$wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s,30)',$lock)))exit(2);
 $stats=[];
 foreach($batch as $r){
  $id=(int)$r['id'];$i=$r['i'];$p=wc_get_product($id);
- if(!$p||!$p->is_type('external')||$p->get_status()!=='publish'||$p->get_meta('_chidemoon_source_withdrawn')==='1')continue;
+ if(!$p||!$p->is_type('external')||$p->get_meta('_chidemoon_source_withdrawn')==='1')continue;
+ $status=$p->get_status();
+ if($held ? !($status==='draft'||($status==='private'&&$p->get_meta('_ch_stock_hold')==='stock')) : $status!=='publish')continue;
  $identity=merchant_identity($id);
  if($identity!=$i||empty($r['time']))continue;
  $stamp=$r['time'];$ts=strtotime($stamp);$o=Chidemoon_Core_Commercial::observations($p);

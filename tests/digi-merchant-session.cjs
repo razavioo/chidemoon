@@ -31,3 +31,11 @@ async function collect(location, repeat) {
   assert.equal(loop.result.time, undefined);
   console.log('Digikala session checks passed');
 })();
+
+const resolve = require('../ops/merchant-refresh/resolve.cjs');
+const shelf = {provider:'digikala', product:'6702362', variant:'79716549'};
+const glossy = {id:123, color:{id:167,title:'سفید براق'}, seller:{title:'shop'}, status:'marketable', price:{selling_price:500}};
+const wrong = {...glossy, id:124, color:{id:2}};
+assert.equal(resolve(shelf, {variants:[wrong,glossy], default_variant:wrong}, {}), '123');
+assert.equal(resolve(shelf, {variants:[wrong]}, {}), shelf.variant);
+assert.equal(resolve({...shelf,product:'22008635',variant:'80383837'}, {variants:[wrong,glossy]}, {}), '80383837');
