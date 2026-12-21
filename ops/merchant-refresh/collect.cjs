@@ -1,7 +1,7 @@
 const resolveOffer=require('./resolve.cjs');
 const rows=JSON.parse(require('fs').readFileSync(0,'utf8')),jobs=Object.entries(rows).filter(([,i])=>i.provider==='basalam'),out=[];
 async function run(){while(jobs.length){
- let [id,i]=jobs.shift(), b=i.provider==='basalam',r={id,i};
+ let [id,i,attempt=0]=jobs.shift(), b=i.provider==='basalam',r={id,i};
  try{
  if(!/^\d+$/.test(i.product)||!['basalam','digikala'].includes(i.provider))throw Error('identity');
  let url=b?'https://core.basalam.com/v3/products/'+i.product:'https://api.digikala.com/product/v1/products/'+i.product+'/';
@@ -20,7 +20,14 @@ async function run(){while(jobs.length){
  if(p.status==='out_of_stock'){r.stock=false}else if(v&&['marketable','out_of_stock'].includes(v.status)){r.stock=v.status==='marketable';r.price=v.price?.selling_price}else throw Error('variant:'+p.status);
  }
  r.time=new Date().toISOString();
- }catch(e){r.error=e.message.slice(0,40)}
+ }catch(e){
+   if(attempt===0 && (e.name==='TimeoutError'||e.message==='fetch failed'||/^http5[0-9]{2}$/.test(e.message))){
+     await new Promise(ok=>setTimeout(ok,1500));
+     jobs.push([id,i,1]);
+     continue;
+   }
+   r.error=e.message.slice(0,40)
+ }
  out.push(r);await new Promise(ok=>setTimeout(ok,350))
 }}
 
