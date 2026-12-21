@@ -486,7 +486,7 @@ dialog.ch-category-sheet {
 }
 .ch-category-sheet::backdrop { background:rgb(0 0 0 / 69%) }
 .ch-category-sheet[open] { display:flex; flex-direction:column }
-.ch-sheet-bar { display:flex; align-items:center; gap:6px; min-height:64px; padding:env(safe-area-inset-top) 8px 0; border-bottom:1px solid #222 }
+.ch-sheet-bar { display:flex; flex-direction:row-reverse; justify-content:space-between; align-items:center; gap:6px; min-height:64px; padding:env(safe-area-inset-top) 21px 0 0; border-bottom:1px solid #222 }
 .ch-sheet-bar img { width:100px; height:auto }
 body .ch-sheet-bar button { padding:0; background:none; color:inherit; border:none; font:30px Arial; width:44px; height:44px }
 .ch-drawer-menu { overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; padding-bottom:env(safe-area-inset-bottom) }
