@@ -1974,7 +1974,7 @@ body .ch-footer.e-con .ch-footer-about .ch-brand-logo {
 	body .ch-footer.e-con .ch-footer-about {
 		align-items: center;
 		grid-template-columns: 46px auto;
-		justify-content: center;
+		justify-content: start;
 		column-gap: 10px;
 	}
 	body .ch-footer.e-con .ch-footer-about .ch-brand-logo { grid-row: auto; inline-size: 46px; --container-widget-width: 46px; }
