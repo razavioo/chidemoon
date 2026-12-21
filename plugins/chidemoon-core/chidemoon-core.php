@@ -25,6 +25,7 @@ define( 'CHIDEMOON_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CHIDEMOON_CORE_URL', plugin_dir_url( __FILE__ ) );
 define( 'CHIDEMOON_CORE_BASENAME', plugin_basename( __FILE__ ) );
 
+require_once CHIDEMOON_CORE_DIR . 'includes/analytics.php';
 require_once CHIDEMOON_CORE_DIR . 'includes/class-chidemoon-core-activator.php';
 require_once CHIDEMOON_CORE_DIR . 'includes/class-chidemoon-core-affiliate.php';
 require_once CHIDEMOON_CORE_DIR . 'includes/class-chidemoon-core-forms.php';

@@ -381,6 +381,7 @@ final class Chidemoon_Core_Affiliate {
 	}
 
 	public static function is_offer_available( WC_Product $product ): bool {
+  if ( get_post_meta( $product->get_id(), '_ch_variant_review', true ) ) { return false; }
 		if ( ! self::is_publicly_eligible( $product ) || '1' === (string) $product->get_meta( '_chidemoon_source_withdrawn', true ) ) { return false; }
 		$observations = json_decode( (string) $product->get_meta( '_chidemoon_source_observations', true ), true );
 		return 'out_of_stock' !== ( $observations['availability']['status'] ?? 'unknown' );

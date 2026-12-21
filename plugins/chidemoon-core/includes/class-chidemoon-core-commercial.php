@@ -27,6 +27,23 @@ final class Chidemoon_Core_Commercial {
   add_filter( 'woocommerce_rest_pre_insert_product_object', array( __CLASS__, 'protect_source_write' ), 100, 3 );
   add_action( 'woocommerce_admin_process_product_object', array( __CLASS__, 'restore_source_content' ), 120 );
   add_filter( 'woocommerce_get_price_html', array( __CLASS__, 'price_html' ), 100, 2 );
+  add_action( 'wp_head', static function() {
+   if ( ! is_product() ) { return; }
+   ?>
+   <style id="ch-offer-layout">
+   .ch-buy-layout .ch-product-summary .ch-product-purchase.e-con:has(.price .ch-offer-unavailable):not(:has(.chidemoon-affiliate-cta)){
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;
+    background:#f5f8f7;border-radius:10px;padding:12px;
+   }
+   .ch-product-purchase:has(.price .ch-offer-unavailable) .price{
+    display:flex;flex-flow:row wrap;gap:6px 12px;align-items:center;margin:0;
+   }
+   .ch-product-purchase:has(.price .ch-offer-unavailable) .price .ch-marketplace{margin:0}
+   .ch-buy-layout .ch-product-purchase:has(.price .ch-offer-unavailable) .ch-product-offer{display:flex;justify-content:flex-end}
+   .ch-product-purchase .ch-product-offer-actions:empty{display:none}
+   </style>
+   <?php
+  }, 105 );
   add_filter( 'woocommerce_product_get_product_url', array( __CLASS__, 'merchant_url' ), 100, 2 );
   add_filter( 'woocommerce_loop_add_to_cart_link', array( __CLASS__, 'loop_button' ), 100, 2 );
   add_filter( 'woocommerce_product_tabs', array( __CLASS__, 'tabs' ), 100 );
@@ -82,6 +99,7 @@ final class Chidemoon_Core_Commercial {
  public static function observations( WC_Product $product ): array { $value = json_decode( (string) $product->get_meta( Chidemoon_Core_Source_Importer::META_OBSERVATIONS, true ), true ); return is_array( $value ) ? $value : array(); }
  public static function is_fresh( ?string $observed_at ): bool { $timestamp = $observed_at ? strtotime( $observed_at ) : false; return false !== $timestamp && $timestamp <= time() + 300 && time() - $timestamp <= self::FRESHNESS_SECONDS; }
  public static function availability( WC_Product $product ): string {
+  if ( get_post_meta( $product->get_id(), '_ch_variant_review', true ) ) { return 'unknown'; }
   if ( '1' === (string) $product->get_meta( Chidemoon_Core_Source_Importer::META_WITHDRAWN, true ) ) { return 'withdrawn'; }
   $value = self::observations( $product )['availability'] ?? array();
   if ( 'out_of_stock' === ( $value['status'] ?? '' ) ) { return 'out_of_stock'; }
@@ -94,6 +112,7 @@ final class Chidemoon_Core_Commercial {
   return __( $labels[ self::availability( $product ) ], 'chidemoon-core' );
  }
  public static function price_html( string $html, WC_Product $product ): string {
+  if ( get_post_meta( $product->get_id(), '_ch_variant_review', true ) ) { return '<span class="ch-offer-unavailable">قیمت در دسترس نیست</span>'; }
   if ( ! is_admin() && $product->is_type( 'external' ) && in_array( self::availability( $product ), ['withdrawn','out_of_stock'], true ) ) {
    return '<span class="ch-offer-unavailable">ناموجود</span>';
   }
@@ -115,6 +134,11 @@ final class Chidemoon_Core_Commercial {
   $product = wc_get_product( $id );
   if ( ! $product instanceof WC_Product || ! Chidemoon_Core_Affiliate::is_publicly_eligible( $product ) ) { return ''; }
   $description = (string) $product->get_meta( Chidemoon_Core_Source_Importer::META_DESCRIPTION, true );
+  $size = trim( (string) $product->get_meta( '_ch_offer_dimensions' ) );
+  if ( $size && Chidemoon_Core_Affiliate::is_offer_available( $product ) ) {
+   $size = preg_replace_callback( '/[0-9]/', static fn( $m ) => mb_substr( '۰۱۲۳۴۵۶۷۸۹', (int) $m[0], 1 ), $size );
+   $description .= '<p>ابعاد این گزینه ' . esc_html( $size ) . ' است.</p>';
+  }
   return $description ? '<div class="ch-source-description">' . wp_kses_post( $description ) . '</div>' : '';
  }
  public static function tabs( array $tabs ): array {

@@ -505,6 +505,10 @@ final class Chidemoon_Core_Public_Design {
 
 	/** Searchable Elementor options include drafts so editors can prepare a page before review. */
 	public static function product_options(): array {
+		// Saved widget IDs render without building the editor's catalogue.
+		if ( ! is_admin() && ! is_user_logged_in() && ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return array();
+		}
 		$options = array();
 		foreach ( get_posts( array( 'post_type' => 'product', 'post_status' => array( 'publish', 'draft', 'pending', 'private' ), 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC' ) ) as $post ) {
 			$options[ $post->ID ] = $post->post_title . ' (#' . $post->ID . ')';

@@ -15,6 +15,14 @@ final class Chidemoon_Core_Product_Schema {
   }
   add_action( 'wp_head', static function() use ( $product ) {
    $url = get_permalink( $product->get_id() );
+   $description = wp_strip_all_tags( strip_shortcodes( $product->get_short_description() ) );
+   if ( '' === trim( $description ) ) {
+    $body = $product->get_description();
+    if ( '[chidemoon_source_description]' === trim( $body ) ) {
+     $body = (string) $product->get_meta( '_chidemoon_source_description' );
+    }
+    $description = wp_trim_words( wp_strip_all_tags( strip_shortcodes( $body ), true ), 60, '...' );
+   }
    $data = array_filter( array(
     '@context' => 'https://schema.org',
     '@type' => 'Product',
@@ -22,7 +30,7 @@ final class Chidemoon_Core_Product_Schema {
     'url' => $url,
     'name' => wp_strip_all_tags( $product->get_name() ),
     'image' => wp_get_attachment_image_url( $product->get_image_id(), 'full' ),
-    'description' => wp_strip_all_tags( strip_shortcodes( $product->get_short_description() ) ),
+    'description' => $description,
     'sku' => $product->get_sku(),
     'offers' => self::offer( $product ),
    ) );
@@ -40,6 +48,7 @@ final class Chidemoon_Core_Product_Schema {
  }
 
  public static function offer( WC_Product $product ): ?array {
+  if ( get_post_meta( $product->get_id(), '_ch_variant_review', true ) ) { return null; }
   $observations = Chidemoon_Core_Commercial::observations( $product );
   $price = $observations['price'] ?? array();
   $stock = Chidemoon_Core_Commercial::availability( $product );

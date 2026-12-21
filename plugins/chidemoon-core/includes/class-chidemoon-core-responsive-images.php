@@ -254,6 +254,19 @@ JS
    }
   }
   while ( $tags->next_tag( 'img' ) ) {
+   // On archives Elementor can prepend a second hint. Keep the browser's first value.
+   if ( '' === $primary_class ) {
+    foreach ( array( 'loading', 'fetchpriority' ) as $hint ) {
+     $value = $tags->get_attribute( $hint );
+     if ( is_string( $value ) ) {
+      $tags->remove_attribute( $hint );
+      if ( 'fetchpriority' === $hint && 'high' === $value && str_contains( (string) $tags->get_attribute( 'src' ), '/chidemoon-wordmark-fa.svg' ) ) {
+       continue;
+      }
+      $tags->set_attribute( $hint, $value );
+     }
+    }
+   }
    if ( $tags->has_class( 'ch-scene-image' ) && $tags->get_attribute( 'sizes' ) === '(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) calc(100vw - 48px), 1232px' ) {
     $tags->set_attribute( 'sizes', '(max-width: 767px) calc(100vw - 32px), (max-width: 1024px) 94vw, 820px' );
    }

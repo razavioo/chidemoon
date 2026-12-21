@@ -4,6 +4,14 @@ if(!defined('ABSPATH'))exit;
 final class Chidemoon_Core_Critical_Styles {
  public static function register():void {
   add_action('template_redirect',[__CLASS__,'start'],19);
+  add_action('wp_head',static function():void {
+   if (is_singular(['post','product'])) {
+    echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="'.esc_url(CHIDEMOON_CORE_URL.'assets/fonts/peyda/PeydaWebFaNum-Regular.woff2').'">';
+   }
+   if (is_singular(['post','product','chidemoon_look']) || is_page(['shop-the-look','product-comparison']) || is_search()) {
+    echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="'.esc_url(CHIDEMOON_CORE_URL.'assets/fonts/peyda/PeydaWebFaNum-Bold.woff2').'">';
+   }
+  },1);
   foreach ( ['style_loader_src','script_loader_src'] as $hook ) {
    add_filter($hook,[__CLASS__,'asset']);
   }
@@ -29,7 +37,63 @@ final class Chidemoon_Core_Critical_Styles {
   if(is_admin()||is_feed()||wp_is_json_request())return;
   ob_start([__CLASS__,'rewrite']);
  }
+ private static function initial_layout(string $html):string {
+  if (is_customize_preview() || isset($_GET['elementor-preview']) || !str_contains($html,'</head>')) return $html;
+  if (is_search() && !str_contains($html,'fetchpriority="high"')) {
+   // Use the final responsive candidates so the browser reuses the same download.
+   $tags=new WP_HTML_Tag_Processor($html);
+   if ($tags->next_tag('main') && $tags->next_tag(['tag_name'=>'IMG','class_name'=>'attachment-woocommerce_thumbnail'])) {
+    $src=esc_url((string)$tags->get_attribute('src'));
+    $set=(string)$tags->get_attribute('srcset');
+    $sizes=preg_replace('/^auto\s*,\s*/i','',(string)$tags->get_attribute('sizes'));
+    if ($src && $set && $sizes) {
+     $tags->remove_attribute('loading');
+     $tags->set_attribute('loading','eager');
+     $tags->set_attribute('fetchpriority','high');
+     $tags->set_attribute('sizes',$sizes);
+     $hint='<link rel="preload" as="image" fetchpriority="high" href="'.$src.'" imagesrcset="'.esc_attr($set).'" imagesizes="'.esc_attr($sizes).'">';
+     $html=str_replace('</head>',$hint.'</head>',$tags->get_updated_html());
+    }
+   }
+  }
+  if (is_page('room') && str_contains($html,'[لینک صفحه')) {
+   $rooms = [
+    'چیدمان و دکوراسیون پذیرایی'=>'living-room',
+    'ایده‌های دکوراسیون آشپزخانه'=>'kitchen',
+    'دکوراسیون اتاق خواب بزرگسال'=>'bedroom',
+    'چیدمان اتاق کودک و نوجوان'=>'kids-room',
+    'چیدمان اتاق کار در منزل'=>'home-office',
+   ];
+   foreach ($rooms as $label=>$slug) {
+    $html = str_replace('href="[لینک صفحه '.$label.']"', 'href="'.esc_url(home_url('/shopthelook/room/'.$slug.'/')).'"', $html);
+   }
+  }
+  // Match only the known Elementor template. Keep the existing JS fallback for other layouts.
+  if (is_singular('product') && substr_count($html,' ch-product-layout e-flex')===1 &&
+      preg_match('~<div class="[^"]*elementor-widget-woocommerce-product-title[^"]*"[^>]*>\s*<h1\b[^>]*>.*?</h1>\s*</div>~s', $html, $title, PREG_OFFSET_CAPTURE) &&
+      preg_match('~<aside class="[^"]* ch-product-purchase [^"]*"[^>]*>(?:(?!<aside\b).)*?</aside>~s', $html, $box, PREG_OFFSET_CAPTURE)) {
+   $at = $title[0][1]+strlen($title[0][0]);
+   if ($at < $box[0][1]) {
+    $html = substr_replace($html,'',$box[0][1],strlen($box[0][0]));
+    $html = substr_replace($html,$box[0][0],$at,0);
+    $html = str_replace(' ch-product-layout e-flex',' ch-product-layout ch-buy-layout e-flex',$html);
+   }
+  }
+  $css = '';
+  if (str_contains($html,'ch-look-browse')) {
+   $html = str_replace('</head>','<script>document.documentElement.classList.add("ch-pending-filters");window.addEventListener("load",()=>document.documentElement.classList.remove("ch-pending-filters"),{once:true});</script></head>',$html);
+   $css .= '@media(max-width:1024px) and (scripting:enabled){html.ch-pending-filters .ch-look-browse>.ch-look-sidebar{display:none}body .ch-look-browse>.ch-look-tools:empty{min-height:44px}}';
+  }
+  if (is_singular('chidemoon_look')) {
+   $css .= '@media(scripting:enabled){body .ch-look-detail .ch-look-figure:not(:has(>.ch-feedback)){box-sizing:border-box;border:1px solid var(--chidemoon-line,#dce5e1);border-radius:14px;padding:8px 8px 49px}}';
+  }
+  if (is_singular(['post','product'])) {
+   $css .= '@media(max-width:767px) and (scripting:enabled){body.single-post .ch-breadcrumb:not(:has(>.ch-trail-back)),body.single-product .woocommerce-breadcrumb:not(:has(>.ch-trail-back)){padding-inline-start:44px}}';
+  }
+  return $css ? str_replace('</head>','<style id="ch-initial-layout">'.$css.'</style></head>',$html) : $html;
+ }
  public static function rewrite(string $html):string {
+  $html = self::initial_layout($html);
   if (!is_user_logged_in() && !str_contains($html,'elementor-popup') && !str_contains($html,'elementor-form')) {
    if (!str_contains($html,'m-icon-')) {
     $html = preg_replace('~<link\b[^>]*\bid=["\x27]mega-theme-icon-css["\x27][^>]*>~i','',$html) ?? $html;

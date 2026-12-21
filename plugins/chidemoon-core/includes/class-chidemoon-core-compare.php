@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Chidemoon_Core_Compare {
 	public const ICON_PATH = 'M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4';
 	public const MAX_PRODUCTS = 4;
+	private const MAX_TECHNICAL_ROWS = 6;
 	private const QUERY_VAR = 'products';
 	private const FEATURED_OPTION = 'chidemoon_featured_comparison_products';
 	private const SEARCH_LIMIT = 12;
@@ -204,7 +205,28 @@ final class Chidemoon_Core_Compare {
 			}
 		}
 		if ( preg_match( '/رو[\s‌]*تختی/u', $product->get_name() . ' ' . ( $facts['نوع محصول'] ?? '' ) ) ) {
-			$tech = self::bedding_specs( $text, $tech );
+			$tech = self::bedding_specs( wp_strip_all_tags( $product->get_name() ) . "\n" . $text, $tech );
+		}
+		$title = wp_strip_all_tags( $product->get_name() );
+		if ( ! isset( $tech['ابعاد'] ) && preg_match( '/ارتفاع\s*[:：]?\s*([۰-۹0-9]+)\s*سانت(?![\p{L}‌])/u', $text, $m ) ) {
+			$tech['ارتفاع'] ??= $m[1] . ' سانتی‌متر';
+		}
+		if ( ! $tech ) {
+			if ( preg_match( '/مدل\s+([\p{L}\p{N}_-]+)(?=\s+چوب|$)/u', $title, $m ) ) {
+				$tech['مدل'] = $m[1];
+			}
+			if ( preg_match( '/آویز.*تخت.*موزیکال|آویز موزیکال.*تخت/u', $title ) ) {
+				$tech['پخش موسیقی'] = 'دارد';
+			}
+			if ( preg_match( '/دست[ ‌]?ساز(?!\p{L})/u', $title ) ) {
+				$tech['روش ساخت'] = 'دست‌ساز';
+			}
+			if ( preg_match( '/روکش چوب\s+(فندقی|بلوط|گردو|راش)(?!\p{L})/u', $title, $m ) ) {
+				$tech['روکش'] = 'چوب ' . $m[1];
+			}
+			if ( ! empty( $facts['نوع محصول'] ) ) {
+				$tech['نوع محصول'] = $facts['نوع محصول'];
+			}
 		}
 		return $tech;
 	}
@@ -599,13 +621,34 @@ final class Chidemoon_Core_Compare {
 		return array_replace( $facts, Chidemoon_Core_Detailed_Specs::facts( $product ) );
 	}
 
+	/** Full product table and comparison share the same itemized details. */
+	public static function full_facts( WC_Product $product ): array {
+		$facts = self::facts( $product );
+		$details = $product->get_meta( '_ch_description_facts', true );
+		if ( is_array( $details ) ) {
+			foreach ( $details as $label => $value ) {
+				if ( is_string( $label ) && is_string( $value ) && trim( $value ) !== '' ) {
+					$facts[ sanitize_text_field( $label ) ] = sanitize_text_field( $value );
+				}
+			}
+			if ( isset( $facts['طرح'], $facts['روکش'] ) && ( $facts['سایر توضیحات'] ?? '' ) === 'طرح ' . $facts['طرح'] . '، روکش ' . $facts['روکش'] ) {
+				unset( $facts['سایر توضیحات'] );
+			}
+		}
+		$size = trim( (string) $product->get_meta( '_ch_offer_dimensions', true ) );
+		if ( $size !== '' ) {
+			$facts['ابعاد'] = sanitize_text_field( $size );
+		}
+		return $facts;
+	}
+
 	/** Public specifications exclude operational metadata and missing values. */
 	public static function visible_facts( WC_Product $product ): array {
 		$category_labels = array( Chidemoon_Core_Enrichment::field_label('category'), 'Category', 'Categories', 'دسته‌بندی', 'دسته بندی', 'دسته', 'گروه محصول' );
 		$hidden = array_merge( array( 'Tags', 'برچسب', 'برچسب‌ها', 'برچسب ها' ), array_map( static fn( $label ) => __( $label, 'chidemoon-core' ), array( 'Tags', 'Availability', 'Availability observed', 'Price observed', 'Merchant rating', 'Merchant name' ) ) );
 		$missing = array( 'Unknown', 'Unavailable', 'Not applicable', 'نامشخص', 'در دسترس نیست', 'کاربرد ندارد', '—', '-' );
 		foreach ( array( 'Unknown', 'Unavailable', 'Not applicable' ) as $label ) { $missing[] = __( $label, 'chidemoon-core' ); }
-		return Chidemoon_Core_Detailed_Specs::comparison_facts( array_filter( self::facts( $product ), static fn( $value, $label ) => ! in_array( $label, array_merge($hidden,$category_labels), true ) && ! preg_match( '/فروشنده|زمان بررسی|تاریخ بررسی/u', $label ) && ! in_array( trim( $value ), $missing, true ), ARRAY_FILTER_USE_BOTH ) );
+		return Chidemoon_Core_Detailed_Specs::comparison_facts( array_filter( self::full_facts( $product ), static fn( $value, $label ) => ! in_array( $label, array_merge($hidden,$category_labels), true ) && ! preg_match( '/فروشنده|زمان بررسی|تاریخ بررسی/u', $label ) && ! in_array( trim( $value ), $missing, true ), ARRAY_FILTER_USE_BOTH ) );
 	}
 
 	/** @return string[] */
@@ -850,19 +893,48 @@ final class Chidemoon_Core_Compare {
 		}
 		self::enqueue_assets();
 		$visual = array( 'رنگ'=>'رنگ', 'سبک'=>'سبک', 'جنس'=>'جنس', 'فضای مناسب'=>'فضا' );
+		$appearance = array_fill_keys( array_keys( $visual ), array() );
+		$shopping = array();
 		$technical = array();
 		foreach ( $products as $product ) {
 			$id = $product->get_id();
 			$facts = self::visible_facts( $product );
 			$specs = self::technical( $product, $facts );
+			$facts['رنگ'] ??= $facts['رنگ تنوع منتخب'] ?? null;
+			$facts['فضا'] ??= $facts['فضای مناسب'] ?? $facts['فضای پیشنهادی'] ?? null;
+			$facts['جنس'] ??= $facts['جنس پارچه'] ?? null;
+			foreach ( array( 'رنگ تنوع منتخب'=>'رنگ', 'جنس پارچه'=>'جنس' ) as $detail => $key ) {
+				if ( isset( $specs[$detail] ) && $specs[$detail] === $facts[$key] ) { unset( $specs[$detail] ); }
+			}
+			unset( $specs['محل نصب پیشنهادی'], $specs['نحوه چیدمان'], $specs['فضای پیشنهادی'] );
+			if ( isset( $specs['تعداد'] ) && ! isset( $specs['تعداد قطعات'] ) ) {
+				$specs['تعداد قطعات'] = $specs['تعداد'];
+				unset( $specs['تعداد'] );
+			}
 			foreach ( $visual as $label => $key ) {
-				$appearance[$label][$id] = $facts[$key] ?? '—';
+				if ( ! empty( $facts[$key] ) ) { $appearance[$label][$id] = $facts[$key]; }
 			}
 			$shopping['موجودی'][$id] = Chidemoon_Core_Commercial::availability_label( $product );
 			foreach ( $specs as $label => $value ) {
-				$technical[$label][$id] = $value;
+				if ( ! in_array( trim( $value ), array( '', '-', '—', 'نامشخص' ), true ) ) {
+					$technical[$label][$id] = $value;
+				}
 			}
 		}
+		$appearance = array_filter( $appearance );
+		// Prefer rows populated for more products, then the most useful fields for the category.
+		$priority = array_flip( array(
+			'ابعاد', 'ظرفیت', 'توان مصرفی', 'تعداد قطعات', 'تعداد', 'طرح',
+			'جنس قاب تابلو', 'نوع چاپ', 'روش شستشو', 'نحوه شستشو', 'فرم طراحی',
+			'تراکم', 'تعداد شانه', 'جنس نخ', 'جنس پایه', 'جنس صفحه',
+			'نوع لامپ', 'نوع سرپیچ', 'فشار بخار', 'تعداد سرعت', 'وزن',
+		) );
+		uksort( $technical, static function( $a, $b ) use ( $technical, $priority ) {
+			return ( count( $technical[$b] ) <=> count( $technical[$a] ) )
+				?: ( ( $priority[$a] ?? PHP_INT_MAX ) <=> ( $priority[$b] ?? PHP_INT_MAX ) )
+				?: strcmp( $a, $b );
+		} );
+		$technical = array_slice( $technical, 0, self::MAX_TECHNICAL_ROWS, true );
 		ob_start();
 		?>
 		<div id="chidemoon-comparison-table" class="chidemoon-comparison-table-section">

@@ -47,7 +47,7 @@ final class Chidemoon_Core_Product_Recommendations {
   usort($terms,static fn($a,$b)=>count(get_ancestors($b->term_id,'product_cat'))<=>count(get_ancestors($a->term_id,'product_cat')));
   return $terms;
  }
- public static function select( int $id ): array {
+ public static function select( int $id, bool $similar_only = false ): array {
   $terms=self::categories($id);$leaves=[];$ancestors=[];
   foreach($terms as $t)$ancestors=array_merge($ancestors,get_ancestors($t->term_id,'product_cat'));
   foreach($terms as $t)if(!in_array($t->term_id,$ancestors,true))$leaves[]=$t->slug;
@@ -55,10 +55,22 @@ final class Chidemoon_Core_Product_Recommendations {
   foreach($terms as $t){foreach(array_merge([$t->term_id],get_ancestors($t->term_id,'product_cat')) as $tid){$term=get_term($tid,'product_cat');if($term&&isset($rules[$term->slug])){$targets=$rules[$term->slug];break 2;}}}
   $targets=array_values(array_diff($targets,$leaves));$result=['similar'=>[],'complementary'=>[]];
   $origin=wc_get_product($id);$facets=[];foreach(['chidemoon_style','chidemoon_room','pa_color','pa_material'] as $tax)$facets[$tax]=wp_get_object_terms($id,$tax,['fields'=>'ids']);
-  $rank=static function($p)use($facets,$origin){$score=0;foreach($facets as $tax=>$ids){if(!is_wp_error($ids)&&$ids){$other=wp_get_object_terms($p->get_id(),$tax,['fields'=>'ids']);if(!is_wp_error($other))$score+=count(array_intersect($ids,$other))*10;}}$price=(float)$p->get_price();$base=(float)$origin->get_price();if($price>0&&$base>0)$score+=max(0,5-abs(log($price/$base)));return $score;};
+  $rank=static function($p)use($facets,$origin){
+   $score=0;
+   foreach($facets as $tax=>$ids){
+    if(is_wp_error($ids)||!$ids)continue;
+    // Reuse term relationships primed by the product query.
+    $other=get_the_terms($p->get_id(),$tax);
+    if(is_array($other))$score+=count(array_intersect($ids,wp_list_pluck($other,'term_id')))*10;
+   }
+   $price=(float)$p->get_price();$base=(float)$origin->get_price();
+   if($price>0&&$base>0)$score+=max(0,5-abs(log($price/$base)));
+   return $score;
+  };
   // Older bedspreads were filed directly under bedding.
   $similar_categories = in_array( 'bedspread', $leaves, true ) ? array_merge( $leaves, array( 'bedding' ) ) : $leaves;
   foreach(['similar'=>$similar_categories,'complementary'=>$targets] as $kind=>$cats){
+   if($similar_only && 'complementary'===$kind)continue;
    $pool=[];foreach($cats as $cat){$bucket=[];foreach(wc_get_products(['status'=>'publish','visibility'=>'visible','category'=>[$cat],'exclude'=>[$id],'limit'=>48,'orderby'=>'date','order'=>'DESC']) as $p){
      if(!Chidemoon_Core_Affiliate::is_offer_available($p)||!$p->get_image_id())continue;
      if ( 'similar' === $kind && 'bedding' === $cat && in_array( 'bedspread', $leaves, true ) && ! preg_match( '/رو[\s\x{200c}]*تختی/u', $p->get_name() ) ) { continue; }
@@ -111,7 +123,7 @@ final class Chidemoon_Core_Product_Recommendations {
  public static function comparison( array $products ): string {
   if(!$products)return '';
   $selected=array_map(static fn($p)=>$p->get_id(),$products);$pools=[];$categories=[];
-  foreach($selected as $id){$pools[]=self::select($id)['similar'];$terms=self::categories($id);$parents=[];foreach($terms as $t)$parents=array_merge($parents,get_ancestors($t->term_id,'product_cat'));foreach($terms as $t)if(!in_array($t->term_id,$parents,true))$categories[]=$t->term_id;}
+  foreach($selected as $id){$pools[]=self::select($id,true)['similar'];$terms=self::categories($id);$parents=[];foreach($terms as $t)$parents=array_merge($parents,get_ancestors($t->term_id,'product_cat'));foreach($terms as $t)if(!in_array($t->term_id,$parents,true))$categories[]=$t->term_id;}
   $suggestions=[];for($i=0;$i<6;$i++)foreach($pools as $pool){$id=$pool[$i]??0;if($id&&!in_array($id,$selected,true)&&!in_array($id,$suggestions,true))$suggestions[]=$id;if(count($suggestions)===6)break 2;}
   $html='<div class="ch-product-recommendations ch-comparison-recommendations" data-comparison-recommendations="'.esc_attr(implode(',',$selected)).'"><section class="ch-recommendation-section"><h2>محصولات مشابه برای این مقایسه</h2>';
   if ( $suggestions ) { $html .= self::product_row( $suggestions ); }

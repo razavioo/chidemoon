@@ -49,10 +49,17 @@ if ( ! defined( 'ABSPATH' ) || PHP_SAPI === 'cli' || getenv( 'CHIDEMOON_PAGE_CAC
 
 	$generation_file = $directory . '/generation';
 	$generation      = @file_get_contents( $generation_file );
+	// Browsers and crawlers may use different hex case for the same UTF-8 slug.
+	$path = preg_replace_callback( '/%[0-9a-f]{2}/i', static fn( $m ) => strtoupper( $m[0] ), $path );
 	$scheme          = empty( $_SERVER['HTTPS'] ) || $_SERVER['HTTPS'] === 'off' ? 'http' : 'https';
 	$cache_file      = $directory . '/' . hash( 'sha256', '2|' . filemtime( __FILE__ ) . "|$generation|$scheme|$host|$path" ) . '.html';
 	$modified        = @filemtime( $cache_file );
-	if ( $modified !== false && $modified > time() - 300 ) {
+	// Refresh on the scheduled pass before expiry. Concurrent visitors can
+	// still use the valid file. Never extend its life or reuse a prior generation.
+	$refresh = $modified !== false && $modified <= time() - 180 && $modified > time() - 300
+		&& ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) === 'Chidemoon-Warm/1.0'
+		&& in_array( $path, array( '/', '/shop/', '/shop-the-look/', '/shop-the-look/room/', '/shop-the-look/styles/' ), true );
+	if ( $modified !== false && $modified > time() - 300 && ! $refresh ) {
 		$cached_page = @fopen( $cache_file, 'rb' );
 		if ( $cached_page !== false ) {
 			$robots_headers = json_decode( (string) fgets( $cached_page ), true );

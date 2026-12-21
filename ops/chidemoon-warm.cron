@@ -1,2 +1,2 @@
 # Warm anonymous public pages. Keep the existing five-minute limit and invalidation.
-* * * * * www-data /usr/bin/flock -n /tmp/chidemoon-warm-public.lock /usr/bin/curl -fsS --compressed --max-time 10 --output /dev/null https://chidemoon.com/ --output /dev/null 'https://chidemoon.com/{shop/,shop-the-look/,shop-the-look/room/,shop-the-look/styles/}'
+* * * * * www-data /usr/bin/flock -n /tmp/chidemoon-warm-public.lock /usr/bin/timeout 55 /usr/bin/python3 -I /usr/local/lib/chidemoon/warm-public.py >/dev/null

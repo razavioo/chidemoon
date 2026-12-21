@@ -23,3 +23,8 @@ __pycache__/
 
 # Optional host-specific PHP extensions are installed outside release source.
 /runtime/
+
+/audit/products-20261219/
+/audit/schema-check/
+/audit/technical-2026-12-19/
+/audit/variant-review/
