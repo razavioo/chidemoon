@@ -5,7 +5,17 @@ async function run(){while(jobs.length){
  try{
  if(!/^\d+$/.test(i.product)||!['basalam','digikala'].includes(i.provider))throw Error('identity');
  let url=b?'https://core.basalam.com/v3/products/'+i.product:'https://api.digikala.com/product/v1/products/'+i.product+'/';
- let res=await fetch(url,{signal:AbortSignal.timeout(14000),redirect:'error'});if(!res.ok)throw Error('http'+res.status);
+ const options={signal:AbortSignal.timeout(14000),redirect:'manual'};
+ let res=await fetch(url,options);
+ // Keep the session local to one product and never follow a different URL.
+ if(!b && res.status===307 && res.headers.get('location')===url){
+   const cookie=res.headers.getSetCookie().find(value=>value.startsWith('digicdn_cookie='))?.split(';')[0];
+   if(cookie){
+     await res.body?.cancel();
+     res=await fetch(url,{...options,headers:{cookie}});
+   }
+ }
+ if(!res.ok)throw Error('http'+res.status);
  let j=await res.json(),p=b?j:j.data.product;if(String(p.id)!==String(i.product))throw Error('id');
  const selected=resolveOffer(i,p,r);
  if(selected&&Array.isArray(p.variants)&&p.variants.length&&!p.variants.some(v=>v.id==selected)&&
