@@ -96,22 +96,16 @@ class Chidemoon_AI_Admin {
                     <div data-product-results></div>
                     <div data-product-selected aria-label="محصولات انتخاب‌شده"></div>
                 </div>
-				<p><label for="chidemoon-ai-look-room"><?php esc_html_e( 'Room', 'chidemoon-ai' ); ?></label><br>
+				<p><label for="chidemoon-ai-look-room"><?php esc_html_e( 'فضا', 'chidemoon-ai' ); ?></label><br>
 				<select id="chidemoon-ai-look-room" name="room">
-					<option value="living-room"><?php esc_html_e( 'Living room', 'chidemoon-ai' ); ?></option>
-					<option value="bedroom"><?php esc_html_e( 'Bedroom', 'chidemoon-ai' ); ?></option>
-					<option value="kitchen"><?php esc_html_e( 'Kitchen', 'chidemoon-ai' ); ?></option>
-					<option value="kids-room"><?php esc_html_e( 'Kids room', 'chidemoon-ai' ); ?></option>
-					<option value="terrace"><?php esc_html_e( 'Terrace', 'chidemoon-ai' ); ?></option>
-					<option value="dining-room"><?php esc_html_e( 'Dining room', 'chidemoon-ai' ); ?></option>
-					<option value="home-office"><?php esc_html_e( 'Home office', 'chidemoon-ai' ); ?></option>
-					<option value="entryway"><?php esc_html_e( 'Entryway', 'chidemoon-ai' ); ?></option>
-					<option value="reading-corner"><?php esc_html_e( 'Reading corner', 'chidemoon-ai' ); ?></option>
+					<?php foreach ( Chidemoon_AI_Look::rooms() as $key => $room ) : ?>
+					<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $key, 'living-room' ); ?>><?php echo esc_html( $room ); ?></option>
+					<?php endforeach; ?>
 				</select></p>
-				<p><label for="chidemoon-ai-look-style"><?php esc_html_e( 'Style', 'chidemoon-ai' ); ?></label><br>
+				<p><label for="chidemoon-ai-look-style"><?php esc_html_e( 'سبک', 'chidemoon-ai' ); ?></label><br>
 				<select id="chidemoon-ai-look-style" name="style">
 					<?php foreach ( Chidemoon_AI_Look::styles() as $key => $style ) : ?>
-					<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $style[0] ); ?></option>
+					<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $key, 'minimal' ); ?>><?php echo esc_html( $style ); ?></option>
 					<?php endforeach; ?>
 				</select></p>
 				<div class="ch-ai-references" data-look-reference-picker>

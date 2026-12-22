@@ -337,11 +337,8 @@ class Chidemoon_AI_REST_Controller {
 		if ( ! self::rights_attested( $data['rights_attestation'] ?? false ) ) {
 			return self::error( 'chidemoon_ai_rights_attestation_required', __( 'Confirm that you have the rights to use every source image and requested image concept.', 'chidemoon-ai' ), 400 );
 		}
-		$room  = sanitize_key( (string) ( $data['room'] ?? '' ) );
+		$room  = sanitize_key( (string) ( $data['room'] ?? 'living-room' ) );
 		$style = sanitize_key( (string) ( $data['style'] ?? 'minimal' ) );
-		if ( ! array_key_exists( $style, Chidemoon_AI_Look::styles() ) ) {
-			$style = 'minimal';
-		}
 		$prompt = '';
 		if ( class_exists( 'Chidemoon_AI_Look' ) ) {
 			$built = Chidemoon_AI_Look::build_prompt( $product_ids, $room, $style, (string) ( $data['instructions'] ?? ( $data['prompt'] ?? '' ) ) );
