@@ -5,6 +5,19 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 final class Chidemoon_Core_Look_Pages {
  public const META = '_chidemoon_look_term';
  public static function register(): void {
+  add_action( 'rest_api_init', static function() {
+   register_rest_route( 'chidemoon-core/v1', '/idea-preview/(?P<id>\d+)', array(
+    'methods' => 'GET', 'permission_callback' => '__return_true',
+    'callback' => static function( $request ) {
+     $term = get_term( (int) $request->get_url_params()['id'] );
+     if ( ! ( $term instanceof WP_Term ) || ! in_array( $term->taxonomy, array( 'chidemoon_room', 'chidemoon_style' ), true )
+      || ! in_array( $term->term_id, wp_list_pluck( Chidemoon_Core_Primary_Facets::terms( $term->taxonomy ), 'term_id' ), true ) ) {
+      return new WP_Error( 'invalid_group', 'Unknown group', array( 'status' => 404 ) );
+     }
+     return array( 'html' => self::preview( $term, 'ch-preview-' . $term->term_id ) );
+    },
+   ) );
+  } );
   add_shortcode( 'chidemoon_look_categories', array( __CLASS__, 'categories' ) );
   add_shortcode( 'chidemoon_look_menu', array( __CLASS__, 'menu' ) );
   add_shortcode( 'chidemoon_look_group', array( __CLASS__, 'group_tabs' ) );
@@ -121,22 +134,24 @@ final class Chidemoon_Core_Look_Pages {
   }
   return $html . '</nav>';
  }
+ private static function preview( WP_Term $term, string $key ): string {
+  $gallery = Chidemoon_Core_Looks::gallery( array( 'term' => $term, 'preview_limit' => 2 ) );
+  $gallery = preg_replace( '/ch-scene-(?=\d)/', $key . '-scene-', $gallery );
+  return str_replace( array( 'ch-look-title-', 'ch-look-results' ), array( $key . '-title-', $key . '-results' ), $gallery );
+ }
  public static function group_tabs(): string {
   $taxonomy = is_page( 'styles' ) ? 'chidemoon_style' : 'chidemoon_room';
   $terms = Chidemoon_Core_Primary_Facets::terms($taxonomy);
   if ( is_wp_error( $terms ) ) { return ''; }
-  $id = wp_unique_id( 'ch-idea-group-' ); $key = $id . '-all'; $index = 1;
-  $nav = '<a class="is-active" href="' . esc_url( get_permalink() ) . '" id="' . $key . '-tab" data-panel="' . $key . '">همه</a>';
-  $gallery = preg_replace( '/ch-scene-(?=\d)/', $key . '-scene-', Chidemoon_Core_Looks::gallery( array( 'group' => true ) ) );
-  $gallery = str_replace( array( 'ch-look-title-', 'ch-look-results' ), array( $key . '-title-', $key . '-results' ), $gallery );
-  $panels = '<section id="' . $key . '" class="ch-idea-group-panel" aria-labelledby="' . $key . '-tab">' . $gallery . '</section>';
+  $id = wp_unique_id( 'ch-idea-group-' );
+  $index = 0;
+  $nav = $panels = '';
   foreach ( $terms as $term ) {
    if ( 'none' === $term->slug || str_starts_with( $term->slug, 'review-' ) ) { continue; }
    $key = $id . '-' . $term->term_id;
    $nav .= '<a class="' . ( 0 === $index ? 'is-active' : '' ) . '" href="' . esc_url( self::url( $term ) ) . '" id="' . $key . '-tab" data-panel="' . $key . '">' . esc_html( $term->name ) . '</a>';
-   $gallery = preg_replace( '/ch-scene-(?=\d)/', $key . '-scene-', Chidemoon_Core_Looks::gallery( array( 'term' => $term, 'preview_limit' => 4 ) ) );
-   $gallery = str_replace( array( 'ch-look-title-', 'ch-look-results' ), array( $key . '-title-', $key . '-results' ), $gallery );
-   $gallery .= '<p class="ch-idea-group-more"><a class="chidemoon-button" href="' . esc_url( self::url( $term ) ) . '">نمایش بیشتر از ' . esc_html( $term->name ) . '</a></p>';
+   $gallery = 0 === $index ? self::preview( $term, $key ) : '<p role="status" data-preview-url="' . esc_url( rest_url( 'chidemoon-core/v1/idea-preview/' . $term->term_id . '?limit=2' ) ) . '">در حال دریافت چیدمان‌ها…</p>';
+   $gallery .= '<p class="ch-idea-group-more"><a class="chidemoon-button" href="' . esc_url( self::url( $term ) ) . '">مشاهده ایده‌های ' . esc_html( ( 'chidemoon_style' === $taxonomy ? 'سبک ' : '' ) . $term->name ) . '</a></p>';
    $panels .= '<section id="' . $key . '" class="ch-idea-group-panel" aria-labelledby="' . $key . '-tab"' . ( $index ? ' hidden' : '' ) . '><h2>' . esc_html( self::title( $term ) ) . '</h2>' . $gallery . '</section>';
    ++$index;
   }
@@ -221,6 +236,29 @@ final class Chidemoon_Core_Look_Pages {
   if ( $term instanceof WP_Term && 'none' !== $term->slug ) { wp_safe_redirect( self::url( $term ), 301 ); exit; }
  }
  public static function head(): void {
+  if ( is_page( array( 'room', 'styles' ) ) ) {
+   ?>
+   <style id="ch-idea-preview-grid">
+   .ch-idea-group-tabs {gap:20px;padding-block:0 32px}
+   .ch-idea-group-tabs .ch-idea-group-panel > h2 {margin:0 0 16px}
+   .ch-idea-group-panel > .ch-look-browse--landing,
+   .ch-idea-group-panel .ch-look-gallery {margin-block:0;padding-block:0}
+   .ch-idea-group-panel > .ch-idea-group-more {margin:24px 0 0}
+   @media (max-width:767px) {
+    .ch-idea-group-tabs {gap:16px;padding-bottom:24px}
+    .ch-idea-group-panel > .ch-idea-group-more {margin-top:16px}
+   }
+   @media (min-width:1024px) {
+    .ch-idea-group-panel .ch-look-browse--landing > .ch-look-gallery {
+     display:grid;columns:auto;grid-template-columns:repeat(2,minmax(0,1fr));
+     gap:var(--ch-card-gap,24px);align-items:start;
+    }
+    .ch-idea-group-panel .ch-look-gallery > .ch-look-gallery-scene {display:block;margin:0}
+    .ch-idea-group-panel .ch-look-gallery > :not(.ch-look-gallery-scene) {grid-column:1/-1}
+   }
+   </style>
+   <?php
+  }
   $term = self::current_term();
   if ( ! $term ) { return; }
   echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => get_the_title( get_queried_object_id() ), 'url' => get_permalink(), 'description' => self::description( $term ), 'inLanguage' => 'fa-IR' ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ) . '</script>';

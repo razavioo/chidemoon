@@ -77,6 +77,14 @@ final class Chidemoon_Core_Search_Facets {
 			$by_id[ $term->term_id ] = $term->term_taxonomy_id;
 		}
 		$aliases = array(
+			'میزنهارخوری'=>'میزوصندلیغذاخوری', 'میزناهارخوری'=>'میزوصندلیغذاخوری', 'میزغذاخوری'=>'میزوصندلیغذاخوری',
+			'میزوصندلینهارخوری'=>'میزوصندلیغذاخوری', 'میزوصندلیناهارخوری'=>'میزوصندلیغذاخوری',
+			'نهارخوری'=>'میزوصندلیغذاخوری', 'ناهارخوری'=>'میزوصندلیغذاخوری',
+			'جاحوله'=>'آویزحوله', 'جاحولهای'=>'آویزحوله', 'حولهآویز'=>'آویزحوله',
+			'جاشمعی'=>'شمعدانوجاشمعی', 'شمعدان'=>'شمعدانوجاشمعی', 'جاشمع'=>'شمعدانوجاشمعی',
+			'اینه'=>'آینه', 'روشویی'=>'روشوییوکابینتروشویی', 'کابینتروشویی'=>'روشوییوکابینتروشویی',
+			'قفسهحمام'=>'قفسهواستندحمام', 'استندحمام'=>'قفسهواستندحمام', 'شلفحمام'=>'قفسهواستندحمام',
+			'ستبهداشتی'=>'ستسرویسبهداشتی', 'ستدستشویی'=>'ستسرویسبهداشتی', 'سرویسبهداشتی'=>'ستسرویسبهداشتی',
 			'میزتحریر'=>'میزتحریروکامپیوتر', 'میزکامپیوتر'=>'میزتحریروکامپیوتر',
 			'میزتیوی'=>'میزتلویزیون', 'میزتلوزیون'=>'میزتلویزیون',
 			'کنسول'=>'میزکنسول', 'قالی'=>'فرش', 'گلدون'=>'گلدان',
@@ -86,7 +94,9 @@ final class Chidemoon_Core_Search_Facets {
 			for ( $i = 0; $i + $length <= count( $words ); ++$i ) {
 				$key = implode( '', array_slice( $words, $i, $length ) );
 				if ( ! $key ) { continue; }
-				$key = isset( $names[ $key ] ) ? $key : preg_replace( '/های?$/u', '', $key );
+				if ( ! isset( $names[ $key ] ) && ! isset( $aliases[ $key ] ) ) {
+					$key = preg_replace( '/های?$/u', '', $key );
+				}
 				if ( '' === $key ) { continue; }
 				$ids = $names[ $key ] ?? $names[ $aliases[ $key ] ?? '' ] ?? array();
 				if ( ! $ids ) { continue; }
@@ -165,6 +175,10 @@ final class Chidemoon_Core_Search_Facets {
 		}
 		if ( ! $conditions ) { return $sql; }
 		$match = implode( ' AND ', $conditions );
+		// A category word in a longer product title must not hide an exact title match.
+		if ( $categories && $remaining ) {
+			$match = "($match) OR $phrase";
+		}
 		$query->set( '_ch_title_priority', $phrase );
 		return " AND ($match)" . ( is_user_logged_in() ? '' : " AND {$wpdb->posts}.post_password = ''" );
 	}

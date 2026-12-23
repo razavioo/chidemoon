@@ -37,30 +37,21 @@ class Chidemoon_AI_Look {
 	public const MAX_PRODUCTS     = 6;
 	public const MIN_PRODUCTS     = 1;
 	public const MAX_ATTACHMENTS  = 2;
+
+	private static function options( string $taxonomy ): array {
+		if ( ! class_exists( 'Chidemoon_Core_Primary_Facets' ) ) {
+			return array();
+		}
+		$terms = Chidemoon_Core_Primary_Facets::terms( $taxonomy );
+		return is_wp_error( $terms ) ? array() : wp_list_pluck( $terms, 'name', 'slug' );
+	}
+
+	public static function rooms(): array {
+		return self::options( 'chidemoon_room' );
+	}
+
 	public static function styles(): array {
-		return array(
-			'minimal' => array( 'مینیمال — ساده و خلوت', 'minimal, neutral palette, natural light' ),
-			'scandi' => array( 'اسکاندیناوی — روشن و چوبی', 'Scandinavian, light wood, soft textiles' ),
-			'warm' => array( 'گرم و دنج', 'warm, earthy tones, cozy textiles' ),
-			'luxe' => array( 'لوکس آرام', 'quiet luxury, marble and brass accents' ),
-			'modern' => array( 'مدرن', 'modern, clean lines, functional furniture' ),
-			'contemporary' => array( 'معاصر', 'contemporary, sculptural forms, balanced contrasting textures' ),
-			'classic' => array( 'کلاسیک', 'classic, symmetrical composition, ornate details, elegant wood' ),
-			'neoclassical' => array( 'نئوکلاسیک', 'neoclassical, restrained wall moldings, symmetry, soft neutral colors' ),
-			'boho' => array( 'بوهمی (بوهو)', 'bohemian, layered textiles, rattan, plants, earthy colors' ),
-			'japandi' => array( 'ژاپندی — ژاپنی و اسکاندیناوی', 'Japandi, low furniture, natural wood, warm minimalism' ),
-			'industrial' => array( 'صنعتی', 'industrial, exposed brick, dark metal, reclaimed wood' ),
-			'rustic' => array( 'روستیک — طبیعی و روستایی', 'rustic, weathered timber, stone, natural woven textures' ),
-			'farmhouse' => array( 'خانه روستایی مدرن', 'modern farmhouse, light walls, simple timber furniture, linen' ),
-			'iranian' => array( 'سنتی ایرانی', 'traditional Persian, Persian rugs, carved wood, rich textile accents' ),
-			'iranian-modern' => array( 'تلفیقی ایرانی و مدرن', 'modern Persian fusion, contemporary furniture with Persian rugs and restrained Iranian motifs' ),
-			'mediterranean' => array( 'مدیترانه‌ای', 'Mediterranean, textured plaster, terracotta, warm white, natural light' ),
-			'coastal' => array( 'ساحلی', 'coastal, airy white and blue palette, light wood, linen' ),
-			'mid-century' => array( 'مدرن میانه قرن', 'mid-century modern, tapered wood legs, organic shapes, muted accent colors' ),
-			'art-deco' => array( 'آرت‌دکو', 'Art Deco, geometric patterns, rich colors, brass, velvet' ),
-			'eclectic' => array( 'التقاطی — ترکیب هماهنگ سبک‌ها', 'eclectic, curated mix of eras, cohesive palette, varied textures' ),
-			'wabi-sabi' => array( 'وابی‌سابی — سادگی طبیعی', 'wabi-sabi, imperfect natural textures, muted earth palette, handmade ceramics' ),
-		);
+		return self::options( 'chidemoon_style' );
 	}
 
 	/**
@@ -88,20 +79,22 @@ class Chidemoon_AI_Look {
 			}
 		}
 
-		$room_labels = array(
-			'living-room'    => 'bright living room',
-			'bedroom'        => 'calm bedroom',
-			'kitchen'        => 'modern kitchen',
-			'kids-room'      => 'cheerful kids room',
-			'terrace'        => 'sunny terrace',
-			'dining-room'    => 'elegant dining room',
-			'home-office'    => 'tidy home office',
-			'entryway'       => 'welcoming entryway',
-			'reading-corner' => 'cozy reading corner',
+		$rooms  = self::rooms();
+		$styles = self::styles();
+		if ( ! isset( $rooms[ $room ], $styles[ $style ] ) ) {
+			return new WP_Error( 'chidemoon_ai_look_options', 'فضا و سبک را از فهرست سایت انتخاب کنید.', array( 'status' => 400 ) );
+		}
+		$room_text  = str_replace( '-', ' ', $room ) . ' (' . $rooms[ $room ] . ')';
+		$hints = array(
+			'minimal' => 'minimal, neutral palette, natural light',
+			'modern' => 'modern, clean lines, functional furniture',
+			'classic' => 'classic, symmetrical composition, ornate details, elegant wood',
+			'neoclassical' => 'neoclassical, restrained wall moldings, symmetry, soft neutral colors',
+			'boho' => 'bohemian, layered textiles, rattan, plants, earthy colors',
+			'iranian' => 'traditional Persian, Persian rugs, carved wood, rich textile accents',
+			'french' => 'French, elegant curved furniture, refined moldings, soft colors',
 		);
-		$style_labels = array_map( static fn( $entry ) => $entry[1], self::styles() );
-		$room_text  = $room_labels[ $room ] ?? 'tasteful interior';
-		$style_text = $style_labels[ $style ] ?? $style_labels['minimal'];
+		$style_text = ( $hints[ $style ] ?? $style ) . ' (' . $styles[ $style ] . ')';
 
 		$prompt = sprintf(
 			"Default room and style (use only where the editor has not specified them): %s, %s. Selected products: %s. %s",

@@ -224,7 +224,8 @@ final class Chidemoon_Core_Looks {
   return $html.'</div><div class="ch-filter-actions"><button class="ch-look-filter-submit" type="submit">اعمال فیلترها</button><a class="ch-sidebar-reset ch-look-filter-reset" href="'.esc_url($url).'">پاک کردن فیلترها</a></div></form></aside>';
  }
  public static function gallery( $attributes = array() ): string {
-  $args = array( 'post_type' => self::POST_TYPE, 'post_status' => 'publish', 'posts_per_page' => ! empty( $attributes['preview_limit'] ) ? max( 1, min( 12, (int) $attributes['preview_limit'] ) ) : -1, 'orderby' => 'date', 'order' => 'DESC' );
+  $preview_limit = ! empty( $attributes['preview_limit'] ) ? max( 1, min( 12, (int) $attributes['preview_limit'] ) ) : 0;
+  $args = array( 'post_type' => self::POST_TYPE, 'post_status' => 'publish', 'posts_per_page' => -1, 'orderby' => 'date', 'order' => 'DESC' );
   $args=array_merge($args,self::filter_query($_GET));
   $landing = Chidemoon_Core_Look_Pages::current_term();
   if ( isset( $attributes['term'] ) && $attributes['term'] instanceof WP_Term ) { $landing = $attributes['term']; }
@@ -257,6 +258,7 @@ final class Chidemoon_Core_Looks {
    $header = '<header class="ch-look-card-heading"><h2 id="' . $heading_id . '"><a href="' . esc_url( self::scene_url( $look ) ) . '">' . esc_html( $title ) . '</a></h2><div class="ch-look-card-tags">' . $chips . '</div></header>';
    $html .= '<section id="ch-scene-' . (int) $look->ID . '" class="ch-look-gallery-scene" aria-labelledby="' . $heading_id . '" data-look-id="' . (int) $look->ID . '">' . $header . self::link_scene( $content, $look ) . '</section>';
    ++$shown;
+   if ( $preview_limit && $shown >= $preview_limit ) { break; }
   }
   if ( ! $shown ) { $html .= '<p>چیدمانی با این فیلترها پیدا نشد؛ فیلترها را تغییر دهید یا پاک کنید.</p>'; }
   return Chidemoon_Core_Look_Pages::category_link() . $html . '</div></div>';
