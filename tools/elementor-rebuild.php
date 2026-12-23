@@ -487,10 +487,7 @@ class Chidemoon_Elementor_Rebuild {
 	private function patch_ui_elements( array &$elements, string $target, array &$changes ): void {
 		if ( 'site-footer' === $target ) {
 			foreach ( $elements as $index => $element ) {
-				if ( $this->has_class( $element, 'ch-footer-bottom' ) ) {
-					unset( $elements[ $index ] );
-					$changes[] = 'footer bottom strip removed';
-				} elseif ( 'text-editor' === ( $element['widgetType'] ?? '' ) && str_contains( (string) ( $element['settings']['editor'] ?? '' ), 'قیمت‌ها مربوط به زمان بررسی منبع‌اند' ) ) {
+				if ( 'text-editor' === ( $element['widgetType'] ?? '' ) && '<p>قیمت‌ها مربوط به زمان بررسی منبع‌اند. قیمت نهایی و شرایط ارسال را در فروشگاه ببین.</p>' === ( $element['settings']['editor'] ?? '' ) ) {
 					unset( $elements[ $index ] );
 					$changes[] = 'footer price notice removed';
 				}
@@ -498,13 +495,6 @@ class Chidemoon_Elementor_Rebuild {
 			$elements = array_values( $elements );
 		}
 		foreach ( $elements as &$element ) {
-			if ( in_array( $element['widgetType'] ?? '', array( 'posts', 'archive-posts' ), true ) && $this->has_class( $element, 'ch-editorial-feed' ) ) {
-				$key = 'posts' === $element['widgetType'] ? 'classic_masonry' : 'archive_classic_masonry';
-				if ( 'no' !== ( $element['settings'][ $key ] ?? '' ) ) {
-					$element['settings'][ $key ] = 'no';
-					$changes[] = 'editorial grid without masonry';
-				}
-			}
 			$children = &$element['elements'];
 			if ( ! is_array( $children ) ) {
 				continue;

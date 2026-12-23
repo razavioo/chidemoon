@@ -13,11 +13,11 @@ final class Chidemoon_Core_Public_Design {
 		Chidemoon_Core_Catalog_Empty::register();
 		add_filter( 'elementor/widget/render_content', array( __CLASS__, 'polish_public_copy' ), 100, 2 );
 		add_filter( 'elementor/widget/render_content', static function ( string $html, $widget ): string {
-			if ( ! is_front_page() || 'text-editor' !== $widget->get_name() || '118012b7' !== $widget->get_id() ) {
+			if ( ! is_front_page() || 'text-editor' !== $widget->get_name() || ! in_array( 'ch-collapsible-copy', preg_split( '/\s+/', (string) $widget->get_settings_for_display( '_css_classes' ) ), true ) ) {
 				return $html;
 			}
 
-			if ( ! preg_match( '~^\s*(<p>[^<]+?[.!؟])\s+(.+?)</p>(.*)$~su', $html, $parts ) ) {
+			if ( ! preg_match( '~^\s*(<p>[^<]+?[.!؟])\s+([^<]+?)</p>(.*)$~su', $html, $parts ) ) {
 				return $html;
 			}
 
@@ -26,8 +26,6 @@ final class Chidemoon_Core_Public_Design {
 				. '<button type="button" class="ch-home-about-more" aria-controls="' . $id
 				. '" hidden>نمایش بیشتر</button>' . $parts[3];
 		}, 110, 2 );
-		add_filter( 'the_title', array( __CLASS__, 'normalize_persian' ), 100 );
-		add_filter( 'term_name', array( __CLASS__, 'normalize_persian' ), 100 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 30 );
 		add_filter( 'comment_form_logged_in', '__return_empty_string' );
 		require_once __DIR__ . '/comment-form.php';
@@ -89,24 +87,19 @@ final class Chidemoon_Core_Public_Design {
 		}, 10, 3 );
 	}
 
-	public static function normalize_persian( string $text ): string {
-		if ( is_admin() ) { return $text; }
-		return str_replace( array( "\u{0654}", "\u{0655}", 'ه', 'ه', 'ثبت‌شده', 'بررسی‌شده', 'دسته‌بندی', 'جست‌وجو', 'فیلتر‌ها' ), array( '', '', 'ه', 'ه', 'ثبت شده', 'بررسی شده', 'دسته بندی', 'جستجو', 'فیلترها' ), $text );
-	}
-
 	public static function polish_public_copy( string $content, $widget ): string {
 		if ( is_admin() || ! class_exists( 'DOMDocument' ) || '' === trim( $content ) ) { return $content; }
-		if ( in_array( $widget->get_name(), array( 'loop-grid', 'posts', 'archive-posts' ), true ) && str_contains( $content, 'هنوز مطلبی در این بخش منتشر نشده است.' ) ) { return ''; }
+		if ( 'loop-grid' !== $widget->get_name() || ! is_front_page() || ! str_contains( $content, 'loop-item' ) ) { return $content; }
 		$document = new DOMDocument( '1.0', 'UTF-8' );
 		$previous = libxml_use_internal_errors( true );
 		$document->loadHTML( '<?xml encoding="UTF-8"><div id="ch-copy-root">' . $content . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET );
 		libxml_clear_errors(); libxml_use_internal_errors( $previous );
 		$xpath = new DOMXPath( $document );
-		foreach ( $xpath->query( '//text()[not(ancestor::script) and not(ancestor::style) and not(ancestor::textarea) and not(ancestor::code)]' ) as $node ) {
-			$text = self::normalize_persian( $node->nodeValue );
-			$text = str_replace( array( 'مشخصات بررسی شده', 'مقاله‌های مقایسه چیدمون به تفاوت کاربرد، اندازه و شرایط استفاده می‌پردازند.', 'مقایسه‌های تحریریه را بخوان و تفاوت گزینه‌ها را بر اساس کاربرد، اندازه و نیاز خانه‌ات بررسی کن.' ), array( 'مشخصات محصول', 'بین چند گزینه مرددی؟ تفاوت‌ها را ببین و مناسب‌ترین را برای خانه‌ات انتخاب کن.', '' ), $text );
-			if ( in_array( trim( $text ), array( 'خواندن مطلب', 'مشاهده نتیجه', 'مشاهده نتیجه' ), true ) && in_array( $widget->get_name(), array( 'button', 'posts', 'archive-posts' ), true ) ) { $text = 'product' === get_post_type( get_the_ID() ) ? 'دیدن محصول' : ( 'مقایسه' === self::post_card_label( get_the_ID() ) ? 'مشاهده بیشتر' : 'خواندن ' . self::post_card_label( get_the_ID() ) ); }
-			$node->nodeValue = $text;
+		// Elementor supplies the list role but omits the corresponding role on loop wrappers.
+		$items = $xpath->query( '//*[@role="list"]/*[@data-elementor-type="loop-item" and not(@role)]' );
+		if ( ! $items || ! $items->length ) { return $content; }
+		foreach ( $items as $item ) {
+			$item->setAttribute( 'role', 'listitem' );
 		}
 		$root = $document->getElementById( 'ch-copy-root' );
 		if ( ! $root ) { return $content; }
@@ -467,7 +460,6 @@ final class Chidemoon_Core_Public_Design {
 
 	public static function fonts( array $fonts ): array {
 		$fonts['Peyda'] = \Elementor\Fonts::LOCAL;
-		$fonts['YekanBakh'] = \Elementor\Fonts::LOCAL;
 		$fonts['Vazirmatn'] = \Elementor\Fonts::LOCAL;
 		$fonts['Estedad'] = \Elementor\Fonts::LOCAL;
 		return $fonts;

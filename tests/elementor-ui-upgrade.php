@@ -103,7 +103,7 @@ namespace {
 	$after = json_decode( $GLOBALS['post_meta'][101]['_elementor_data'], true );
 	check( $after[0]['elements'][0]['elements'][0]['settings']['text'] === 'خواندن راهنماها', 'route label not updated' );
 	check( $after[0]['elements'][0]['elements'][1]['settings']['text'] === 'انتخاب سردبیر', 'editor label changed' );
-	check( $after[0]['elements'][1]['settings']['classic_masonry'] === 'no', 'home masonry still conflicts with grid' );
+	check( $after[0]['elements'][1]['settings']['classic_masonry'] === 'yes', 'home layout selection changed' );
 	check( stripslashes( $GLOBALS['post_meta'][101]['_chidemoon_pre_ui_upgrade_20260929_elementor_data'] ) === $before, 'original document not backed up' );
 	check( ! upgrade( 101, 'home' ) && $GLOBALS['document_saves'][101] === 1, 'upgrade must be idempotent' );
 
@@ -119,7 +119,7 @@ namespace {
 	fixture( 109, $footer );
 	check( upgrade( 109, 'site-footer' ), 'expected footer cleanup' );
 	$after = json_decode( $GLOBALS['post_meta'][109]['_elementor_data'], true );
-	check( count( $after ) === 1, 'footer bottom strip remains' );
+	check( count( $after ) === 2 && $after[1] === $footer[1], 'editor footer section changed' );
 	$about = $after[0]['elements'][0]['elements'];
 	check( count( $about ) === 1 && $about[0]['settings']['editor'] === '<p>یادداشت ویرایشگر</p>', 'footer cleanup changed editor content' );
 	check( ! upgrade( 109, 'site-footer' ) && $GLOBALS['document_saves'][109] === 1, 'footer cleanup repeated' );
@@ -137,7 +137,7 @@ namespace {
 	check( $children[1]['settings']['_css_classes'] === 'ch-search-help', 'search context missing' );
 	check( $children[2]['widgetType'] === 'chidemoon-search-facets', 'search facets missing' );
 	check( $children[3]['settings']['archive_classic_read_more_text'] === 'مشاهده نتیجه', 'search action missing' );
-	check( $children[3]['settings']['archive_classic_masonry'] === 'no', 'search masonry still conflicts with grid' );
+	check( $children[3]['settings']['archive_classic_masonry'] === 'yes', 'search layout selection changed' );
 	check( $children[4]['settings']['css_classes'] === 'ch-search-recovery', 'empty recovery missing' );
 	check( $children[5]['settings']['editor'] === '<p>یادداشت سردبیر</p>', 'editor widget changed' );
 	check( ! upgrade( 102, 'search-results' ), 'search upgrade repeated' );

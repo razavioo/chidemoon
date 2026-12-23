@@ -1,6 +1,13 @@
 (function () {
 	'use strict';
 
+	// Older Android WebViews do not expose ResizeObserver. Keep the public bundle
+	// running there and rely on the initial measurements plus scroll listeners.
+	const observeResize = callback => {
+		if (typeof ResizeObserver === 'function') return new ResizeObserver(callback);
+		return { observe() {}, disconnect() {} };
+	};
+
 	function setupCommentToggle() {
 		const related = document.querySelector('.single-chidemoon_look .ch-look-related');
 		const comments = document.querySelector('#comments.comments-area');
@@ -66,14 +73,19 @@
 			const controls = document.createElement('div');
 			controls.className = 'ch-horizontal-controls';
 			controls.hidden = true;
+			const homeRow = row.closest('body.home .ch-main');
 			const rtl = () => getComputedStyle(row).direction === 'rtl';
 			const makeButton = (direction, label) => {
 				const button = document.createElement('button');
 				button.type = 'button';
 				button.setAttribute('aria-label', label);
-				const icon = document.createElement('span');
-				icon.setAttribute('aria-hidden', 'true');
-				button.append(icon);
+				if (homeRow) {
+					button.textContent = label;
+				} else {
+					const icon = document.createElement('span');
+					icon.setAttribute('aria-hidden', 'true');
+					button.append(icon);
+				}
 				button.addEventListener('click', () => {
 					row.scrollBy({
 						left: direction * (rtl() ? -1 : 1) * row.clientWidth * 0.85,
@@ -141,7 +153,7 @@
 				}
 			};
 			row.addEventListener('scroll', update, { passive: true });
-			new ResizeObserver(update).observe(row);
+			observeResize(update).observe(row);
 			new MutationObserver(update).observe(row, { childList: true, subtree: true });
 			update();
 		};
@@ -638,10 +650,56 @@
 		syncHeader();
 	}
 
+	function enhanceHomeMosaic() {
+		const mosaic = document.querySelector('body.home .ch-home-look-mosaic');
+		if (!mosaic) return;
+		const cards = [...mosaic.querySelectorAll('.ch-home-look-card')];
+		if (!cards.length) return;
+		const tools = document.createElement('div');
+		tools.className = 'ch-scene-tools';
+		tools.innerHTML = '<label><input type="checkbox" checked>محصولات روی عکس</label>';
+		tools.querySelector('input').addEventListener('change', event => {
+			mosaic.classList.toggle('ch-hide-points', !event.target.checked);
+		});
+		if (cards.length > 1) {
+			const nav = document.createElement('div');
+			nav.className = 'ch-scene-pages';
+			nav.innerHTML = '<button type="button" aria-label="عکس قبلی">قبلی</button><span aria-live="polite"></span><button type="button" aria-label="عکس بعدی">بعدی</button>';
+			const [prev, count, next] = nav.children;
+			const number = new Intl.NumberFormat('fa-IR');
+			let index = 0;
+			const sync = () => {
+				const viewport = mosaic.getBoundingClientRect();
+				const visible = cards.findIndex(card => {
+					const rect = card.getBoundingClientRect();
+					return rect.left <= viewport.x + viewport.width / 2 && rect.right >= viewport.x + viewport.width / 2;
+				});
+				if (visible < 0) return;
+				index = visible;
+				const label = number.format(index + 1) + ' از ' + number.format(cards.length);
+				if (count.textContent !== label) count.textContent = label;
+				prev.setAttribute('aria-disabled', String(index === 0));
+				next.setAttribute('aria-disabled', String(index === cards.length - 1));
+			};
+			const move = offset => cards[index + offset]?.scrollIntoView({
+				block: 'nearest', inline: 'start',
+				behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+			});
+			prev.addEventListener('click', () => move(-1));
+			next.addEventListener('click', () => move(1));
+			mosaic.addEventListener('scroll', sync, { passive: true });
+			observeResize(sync).observe(mosaic);
+			tools.append(nav);
+			sync();
+		}
+		mosaic.before(tools);
+	}
+
 	function enhanceSceneHotspots() {
 		document.querySelectorAll('.ch-scene-canvas:not([data-ready])').forEach((canvas) => {
 			canvas.dataset.ready = 'true';
-			let active, closeTimer;
+			const home = canvas.closest('body.home .ch-home-look-card');
+			let active, closeTimer, listeners;
 			const panelFor = button => canvas.querySelector('#' + CSS.escape(button.getAttribute('aria-controls')));
 			// Source percentages refer to the full image, not the cropped frame.
 			if (canvas.closest('.ch-home-look-card')) {
@@ -660,16 +718,20 @@
 					const offsetY = (h - ih) * (Number.isFinite(position[1]) ? position[1] / 100 : .5);
 					points.forEach(({ button, x, y }) => {
 						const px = x * iw + offsetX, py = y * ih + offsetY;
-						button.style.left = `${px}px`; button.style.top = `${py}px`;
+						// Keep the marker inside the photo when a product is right at the crop edge.
+						const inset = home ? 14 : 0;
+						button.style.left = Math.max(inset, Math.min(w - inset, px)) + 'px';
+						button.style.top = Math.max(inset, Math.min(h - inset, py)) + 'px';
 						button.hidden = px < 0 || px > w || py < 0 || py > h;
 					});
 				};
 				image?.addEventListener('load', mapPoints);
-				new ResizeObserver(mapPoints).observe(canvas);
+				observeResize(mapPoints).observe(canvas);
 				mapPoints();
 			}
 			const close = () => {
 				clearTimeout(closeTimer);
+				listeners?.abort();
 				canvas.querySelectorAll('.ch-scene-popover').forEach(p => { if (p.hidePopover && p.matches(':popover-open')) p.hidePopover(); p.hidden = true; });
 				canvas.querySelectorAll('.ch-scene-point').forEach(b => b.setAttribute('aria-expanded', 'false'));
 				active = null;
@@ -679,6 +741,11 @@
 				const panel = panelFor(active);
 				if (!panel) return;
 				const c = canvas.getBoundingClientRect(), b = active.getBoundingClientRect();
+				if (home && (active.hidden || !b.width || b.bottom <= 0 || b.top >= innerHeight ||
+					b.right <= 0 || b.left >= innerWidth)) {
+					close();
+					return;
+				}
 				if (matchMedia('(max-width: 640px)').matches && panel.showPopover) {
 					panel.setAttribute('popover', 'manual');
 					if (!panel.matches(':popover-open')) panel.showPopover();
@@ -723,6 +790,13 @@
 				const panel = panelFor(button);
 				if (!panel) return;
 				close(); active = button;
+				// Only the open card needs viewport listeners. Room changes discard entire canvases.
+				listeners = new AbortController();
+				const signal = listeners.signal;
+				document.addEventListener('click', e => { if (!canvas.contains(e.target)) close(); }, { signal });
+				window.addEventListener('resize', position, { passive: true, signal });
+				window.addEventListener('scroll', position, { passive: true, capture: true, signal });
+				window.addEventListener('pagehide', close, { signal });
 				{
 					const image = panel.querySelector('img');
 					if (image && !image.dataset.hotspotImageReady) {
@@ -759,12 +833,12 @@
 				panel?.addEventListener('pointerleave', event => {
 					if (event.pointerType === 'mouse' && active === button) close();
 				});
-				button.addEventListener('focus', () => open(button));
+				button.addEventListener('focus', () => { if (!home) open(button); });
 				button.addEventListener('click', event => {
-					if (event.detail && touchWasOpen) close();
+					if ((event.detail && touchWasOpen) || (home && !event.detail && active === button)) close();
 					else {
 						open(button);
-						if (event.detail && touchActivation) closeTimer = setTimeout(close, 2000);
+						if (!home && event.detail && touchActivation) closeTimer = setTimeout(close, 2000);
 					}
 					touchWasOpen = false;
 					touchActivation = false;
@@ -774,9 +848,42 @@
 			canvas.addEventListener('keydown', e => {
 				if (e.key === 'Escape') { const button = active; close(); if (button) { button.focus(); close(); } }
 			});
-			document.addEventListener('click', e => { if (!canvas.contains(e.target)) close(); });
-			window.addEventListener('resize', position, { passive: true });
-			window.addEventListener('scroll', position, { passive: true, capture: true });
+		});
+	}
+
+	// Keep browsing context on this history entry, including when Back rebuilds the page.
+	function rememberHomeRows(root, currentRoom, select) {
+		const main = root.closest('body.home .ch-main');
+		if (!main) return;
+		const rows = main.querySelectorAll('.ch-home-look-mosaic, .ch-home-room-tabs, .ch-home-look-strip, .ch-home-products-row .elementor-loop-container');
+		const toggle = main.querySelector('.ch-scene-tools input');
+		document.addEventListener('click', event => {
+			if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+			if (!event.target.closest('a[href]:not([target="_blank"], [role="tab"]), .chidemoon-compare-bar__go')) return;
+			const chHome = {
+				room: currentRoom(),
+				offsets: Array.from(rows, row => row.scrollLeft),
+				points: toggle?.checked
+			};
+			history.replaceState({ ...history.state, chHome }, '');
+		});
+
+		const saved = history.state?.chHome;
+		if (!saved || !Array.isArray(saved.offsets) || performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+		if (toggle && saved.points === false) {
+			toggle.checked = false;
+			toggle.dispatchEvent(new Event('change'));
+		}
+		const tab = [...root.querySelectorAll('a[data-room]')].find(item => item.dataset.room === saved.room);
+		const restore = (row, index) => {
+			if (Number.isFinite(saved.offsets[index])) row.scrollLeft = saved.offsets[index];
+		};
+		rows.forEach((row, index) => {
+			if (row.matches('.ch-home-look-strip') && saved.room) {
+				if (tab) select(tab).then(() => {
+					if (currentRoom() === saved.room) restore(row, index);
+				});
+			} else restore(row, index);
 		});
 	}
 
@@ -799,6 +906,7 @@
 			mark(active);
 			const select = async tab => {
 				controller?.abort(); const serial = ++request;
+				status.classList.add('screen-reader-text');
 				mark(tab); panel.setAttribute('aria-busy', 'true'); status.textContent = 'در حال دریافت جدیدترین چیدمان‌ها…';
 				try {
 					const room = tab.dataset.room;
@@ -817,9 +925,12 @@
 					status.textContent = `جدیدترین چیدمان‌ها برای ${tab.textContent.trim()} نمایش داده شد.`;
 				} catch (error) {
 					if (error.name === 'AbortError' || serial !== request) return;
-					mark(active); status.textContent = 'دریافت تصاویر انجام نشد؛ دوباره روی تب بزنید.';
+					mark(active);
+					status.classList.remove('screen-reader-text');
+					status.textContent = `چیدمان‌های «${tab.textContent.trim()}» بارگذاری نشد. برای تلاش دوباره، همین گزینه را انتخاب کن.`;
 				} finally { if (serial === request) panel.removeAttribute('aria-busy'); }
 			};
+			rememberHomeRows(root, () => active.dataset.room, select);
 			tabs.forEach((tab, index) => {
 				tab.addEventListener('click', event => { if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); select(tab); });
 				tab.addEventListener('keydown', event => {
@@ -896,7 +1007,7 @@
 			});
 			update();
 			let width = description.clientWidth;
-			new ResizeObserver(() => {
+			observeResize(() => {
 				if (description.clientWidth === width) return;
 				width = description.clientWidth;
 				update();
@@ -922,6 +1033,7 @@
 			});
 			if(tabs.length) select(tabs[0]);
 		});
+		enhanceHomeMosaic();
 		enhanceHomeLookTabs();
 		enhanceStorefront();
 		enhanceLookDescriptions();
@@ -974,7 +1086,7 @@
 				gallery.style.setProperty('--photo-x', (gallery.clientWidth - scale * img.naturalWidth) / 2 + 'px');
 				gallery.style.setProperty('--photo-y', top + (img.clientHeight - scale * img.naturalHeight) / 2 + 'px');
 			};
-			new ResizeObserver(positionExpand).observe(gallery);
+			observeResize(positionExpand).observe(gallery);
 			new MutationObserver(positionExpand).observe(gallery, {subtree:true, attributes:true, attributeFilter:['class']});
 			gallery.addEventListener('load', positionExpand, true);
 		});
@@ -1012,7 +1124,7 @@
 				const remainder = next ? cards.length % columns : 0;
 				cards.forEach((card, index) => card.classList.toggle('ch-pending-product-row', index >= cards.length - remainder));
 			};
-			const resize = new ResizeObserver(() => {
+			const resize = observeResize(() => {
 				if (!grid.isConnected || !next) resize.disconnect();
 				else if (pagination.hidden) completeRows();
 			});
@@ -1271,7 +1383,7 @@
 				product.style.setProperty('--ch-product-section-offset', `${offset}px`);
 				product.style.setProperty('--ch-product-section-scroll-margin', `${offset - scrollPadding}px`);
 			};
-			const sectionNavResize = new ResizeObserver(measureSectionNav);
+			const sectionNavResize = observeResize(measureSectionNav);
 			sectionNavResize.observe(nav);
 			if (header) sectionNavResize.observe(header);
 			measureSectionNav();

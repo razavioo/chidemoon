@@ -246,7 +246,7 @@ JS
   $mosaic = 'ch-scene-image' === $primary_class && str_contains( $html, 'class="ch-home-look-mosaic' );
   $hero_remaining = 0;
   if ( $mosaic ) {
-   // The final tile spans both columns. A partial mosaic may have fewer than three.
+   // The final tile is the large desktop image. A partial mosaic may have fewer than three.
    $tiles = new WP_HTML_Tag_Processor( $html );
    while ( $hero_remaining < 3 && $tiles->next_tag( array( 'tag_name' => 'IMG', 'class_name' => 'ch-scene-image' ) ) ) {
     if ( 'eager' !== $tiles->get_attribute( 'loading' ) ) { break; }
@@ -384,7 +384,8 @@ JS
    $sizes = 'product' === get_post_type() ? '(max-width: 767px) calc(50vw - 24px), (max-width: 1024px) 32vw, 310px' : '(max-width: 767px) 90vw, (max-width: 1024px) 45vw, 420px';
   }
   if ( str_contains( $classes, 'ch-home-products-row' ) ) { $sizes = '(max-width: 767px) 40vw, (max-width: 1024px) 30vw, 250px'; }
-  if ( str_contains( $classes, 'ch-home-magazine-row' ) ) { $sizes = '(max-width: 767px) 82vw, (max-width: 1024px) 45vw, 420px'; }
+  $magazine = str_contains( $classes, 'ch-home-magazine-row' );
+  if ( $magazine ) { $sizes = '(max-width: 979px) calc(100vw - 32px), min(48vw, 620px)'; }
   $hero = str_contains( $classes, 'ch-hero-media' );
   if ( $hero || str_contains( $classes, 'ch-home-action-image' ) ) { $sizes = '(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) 48vw, 640px'; }
   if ( str_contains( $classes, 'ch-route-media' ) ) { $sizes = '(max-width: 767px) calc(100vw - 58px), (max-width: 1024px) 30vw, 400px'; }
@@ -395,7 +396,7 @@ JS
 
   $tags = new WP_HTML_Tag_Processor( $html );
   while ( $tags->next_tag( 'img' ) ) {
-   $tags->set_attribute( 'sizes', $sizes );
+   $tags->set_attribute( 'sizes', $magazine && 'lazy' === $tags->get_attribute( 'loading' ) ? 'auto, ' . $sizes : $sizes );
    if ( $hero || ( $gallery && $tags->has_class( 'wp-post-image' ) ) ) {
     $tags->set_attribute( 'loading', 'eager' );
     $tags->set_attribute( 'fetchpriority', 'high' );

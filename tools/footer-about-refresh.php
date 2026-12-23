@@ -120,7 +120,6 @@ foreach ( $labels as $group => $links ) {
 	foreach ( $links as $path => $label ) {
 		$item = $items_by_path[ $path ] ?? array( '_id' => substr( md5( 'chidemoon-footer:' . $path ), 0, 7 ), 'link' => array( 'url' => $path ) );
 		$item['text'] = $label;
-		$item['selected_icon'] = array( 'value' => 'fas fa-arrow-left', 'library' => 'fa-solid' );
 		$list_settings['icon_list'][] = $item;
 	}
 	$list_settings['icon_list'] = array_merge( $list_settings['icon_list'], array_values( $custom_items ) );
@@ -129,9 +128,7 @@ foreach ( $labels as $group => $links ) {
 	unset( $children[ $index ] );
 }
 unset( $children[ $brand_index ] );
-$keep = static fn( array $node ): bool => ! $has_class( $node, 'ch-footer-bottom' );
-$elements[ $section_index ]['elements'] = array_merge( $footer_children, array_values( array_filter( $children, $keep ) ) );
-$elements = array_values( array_filter( $elements, $keep ) );
+$elements[ $section_index ]['elements'] = array_merge( $footer_children, array_values( $children ) );
 
 if ( $elements === json_decode( $raw, true ) ) {
 	WP_CLI::success( 'The footer is already up to date.' );

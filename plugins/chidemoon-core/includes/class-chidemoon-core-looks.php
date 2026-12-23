@@ -291,12 +291,13 @@ final class Chidemoon_Core_Looks {
    $content = self::render($scene->ID,'',false);
    if (!$content) continue;
    if ( $hero ) {
-    $sizes = count( $cards ) < 2 ? '(max-width: 767px) calc((100vw - 54px) / 2), (max-width: 1280px) 24vw, 320px' : '(max-width: 767px) calc(100vw - 44px), 640px';
+    $sizes = '(max-width: 767px) calc(100vw - 32px), (max-width: 1024px) 56vw, '
+     . ( count( $cards ) < 2 ? 'min(22vw, 280px)' : 'min(35vw, 450px)' );
     $content = self::scene_sizes( $content, $sizes, true );
    }
    // Every placement needs independent IDs for accessible popover controls.
    $content=str_replace('ch-scene-'.$scene->ID.'-', 'ch-home-'.($hero?'hero':'row').'-'.$scene->ID.'-', $content);
-   $cards[]='<article class="ch-home-look-card" data-look-id="'.(int)$scene->ID.'">'.self::link_scene( $content, $scene ).($hero?'':'<a class="ch-home-look-link" href="'.esc_url( self::scene_url( $scene ) ).'">دیدن چیدمون <span class="ch-look-link-arrow" aria-hidden="true">&#8592;</span></a>').'</article>';
+   $cards[]='<article class="ch-home-look-card" data-look-id="'.(int)$scene->ID.'">'.self::link_scene( $content, $scene ).($hero?'':'<a class="ch-home-look-link" href="'.esc_url( self::scene_url( $scene ) ).'">دیدن چیدمون</a>').'</article>';
    if($hero && count($cards)>=3)break;
   }
   if($hero) {
@@ -519,7 +520,7 @@ final class Chidemoon_Core_Looks {
   return '<article class="ch-home-look-card" data-look-id="' . (int) $look->ID . '">' .
    '<h3 class="ch-home-look-title"><a href="' . $url . '">' . esc_html( $label ) . '</a></h3>' .
    self::link_scene( $content, $look ) . '<a class="ch-home-look-link" href="' . $url .
-   '">دیدن چیدمون <span class="ch-look-link-arrow" aria-hidden="true">&#8592;</span></a></article>';
+   '">دیدن چیدمون</a></article>';
  }
 
  private static function scene_sizes( string $content, string $sizes, bool $hero = false ): string {

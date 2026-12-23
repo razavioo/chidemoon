@@ -83,6 +83,9 @@
 				if (label) label.textContent = active
 					? (control.dataset.compareSelectedLabel !== undefined ? control.dataset.compareSelectedLabel : config.labels.removed)
 					: (control.dataset.compareLabel !== undefined ? control.dataset.compareLabel : config.labels.added);
+				if (label && control.dataset.compareName && control.closest?.('.ch-home-products-row')) {
+					control.setAttribute('aria-label', label.textContent + '، ' + control.dataset.compareName);
+				}
 			} else if (control.classList.contains('chidemoon-compare-single')) {
 				control.setAttribute('aria-pressed', active ? 'true' : 'false');
 				var singleLabel = control.querySelector('.chidemoon-compare-single__label');
@@ -341,6 +344,9 @@
 		}
 		var summary = bar.querySelector('.chidemoon-compare-bar__summary');
 		summary.dataset.countLabel = faDigits(items.length) + ' ' + config.labels.count;
+		if (document.body.classList.contains('home')) {
+			summary.querySelector('span').textContent = summary.dataset.countLabel;
+		}
 		bar.querySelector('.chidemoon-compare-bar__live').textContent = summary.dataset.countLabel;
 		bar.querySelector('.chidemoon-compare-bar__items').innerHTML = items.map(function (item) {
 			return '<li class="chidemoon-compare-bar__chip">' + thumbHtml(item, 'chidemoon-compare-bar__thumb') + '<span class="chidemoon-compare-bar__chip-name" dir="auto" title="' + escapeHtml(item.name || ('#' + item.id)) + '">' + escapeHtml(item.name || ('#' + item.id)) + '</span><button type="button" class="chidemoon-compare-bar__remove" data-remove-compare="' + Number(item.id) + '" aria-label="' + escapeHtml((item.name || '') + ' — ' + (config.labels.removeItem || config.labels.removed)) + '"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 8 8M14 6l-8 8"/></svg></button></li>';

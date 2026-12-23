@@ -88,6 +88,8 @@ function esc_html( string $value ): string { return $value; }
 function add_query_arg( string $key, string $value, string $url ): string { return $url . '?' . $key . '=' . $value; }
 function sanitize_title( string $value ): string { return $value; }
 function wp_unslash( string $value ): string { return $value; }
+function is_front_page(): bool { return true; }
+function wp_unique_id( string $prefix ): string { return $prefix . '1'; }
 function is_admin(): bool { return (bool) ( $GLOBALS['test_is_admin'] ?? false ); }
 function is_rtl(): bool { return true; }
 function get_woocommerce_currency(): string { return 'IRT'; }
@@ -103,6 +105,18 @@ function check( bool $condition, string $message ): void {
 
 check( '۱,۱۹۵,۰۰۰' === Chidemoon_Core_Public_Design::public_price_digits( '1,195,000' ), 'Formatted price digits are localized.' );
 Chidemoon_Core_Public_Design::register();
+$copy = '<p>دسته‌بندی و جست‌وجو. متن ثبت‌شدهٔ سردبیر.</p>';
+$widget = new Test_Widget( 'text-editor' );
+check( $copy === Chidemoon_Core_Public_Design::polish_public_copy( $copy, $widget ), 'Editor copy must keep its spelling and markup.' );
+$expand = current( array_filter( $GLOBALS['test_filters']['elementor/widget/render_content'], 'is_object' ) );
+check( $copy === $expand( $copy, $widget ), 'Long copy stays visible by default.' );
+$collapsible = new Test_Widget( 'text-editor', 'intro ch-collapsible-copy' );
+check( str_contains( $expand( $copy, $collapsible ), 'aria-controls="ch-home-about-rest-1"' ), 'The editor can opt into expandable copy.' );
+$custom = '<p>شروع. <strong>توضیحات</strong></p>';
+check( $custom === $expand( $custom, $collapsible ), 'Preserve complex markup.' );
+$loop = '<div role="list"><article data-elementor-type="loop-item">یک</article><article data-elementor-type="loop-item" role="group">دو</article></div>';
+$rendered = Chidemoon_Core_Public_Design::polish_public_copy( $loop, new Test_Widget( 'loop-grid' ) );
+check( substr_count( $rendered, 'role="listitem"' ) === 1 && str_contains( $rendered, 'role="group"' ), 'Fill missing list roles and respect editor roles.' );
 check( in_array( array( Chidemoon_Core_Public_Design::class, 'public_price_digits' ), $GLOBALS['test_filters']['formatted_woocommerce_price'] ?? array(), true ), 'Price digits run on the formatted number before WooCommerce builds currency HTML.' );
 check( ! in_array( array( Chidemoon_Core_Public_Design::class, 'public_price_digits' ), $GLOBALS['test_filters']['wc_price'] ?? array(), true ), 'The complete price HTML is never transliterated.' );
 $default_price_args = array( 'currency' => '', 'thousand_separator' => '.', 'decimal_separator' => ',', 'price_format' => '%1$s%2$s' );
