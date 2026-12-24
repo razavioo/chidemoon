@@ -46,7 +46,7 @@ final class Chidemoon_Core_Search_Facets {
 	public static function selected_type(): string {
 		$input = $_GET['content_type'] ?? ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$type = is_string( $input ) ? sanitize_key( wp_unslash( $input ) ) : '';
-		return in_array( $type, array( 'product', 'post' ), true ) ? $type : '';
+		return in_array( $type, array( 'product', 'look' ), true ) ? $type : '';
 	}
 
 	public static function filter_query( WP_Query $query ): void {
@@ -55,7 +55,7 @@ final class Chidemoon_Core_Search_Facets {
 		}
 		$type = self::selected_type();
 		if ( $type ) {
-			$query->set( 'post_type', $type );
+			$query->set( 'post_type', 'look' === $type ? 'chidemoon_look' : $type );
 		}
 		// The search grid has two, three, or four columns depending on the viewport.
 		$query->set( 'posts_per_page', 12 );
@@ -201,11 +201,11 @@ final class Chidemoon_Core_Search_Facets {
 			return '';
 		}
 		$term = is_search() ? get_search_query( false ) : '';
-		$counts = array( '' => 0, 'product' => 0, 'post' => 0 );
+		$counts = array( '' => 0, 'product' => 0, 'look' => 0 );
 		if ( is_search() && 'yes' !== ( $settings['hide_counts'] ?? '' ) ) {
-			foreach ( array( 'product', 'post' ) as $type ) {
+			foreach ( array( 'product', 'look' ) as $type ) {
 				$results = new WP_Query( array(
-					'post_type' => $type,
+					'post_type' => 'look' === $type ? 'chidemoon_look' : $type,
 					'post_status' => 'publish',
 					's' => $term,
 					'ch_search_count' => true,
@@ -216,17 +216,17 @@ final class Chidemoon_Core_Search_Facets {
 				$counts[ $type ] = (int) $results->found_posts;
 			}
 		}
-		$counts[''] = $counts['product'] + $counts['post'];
+		$counts[''] = $counts['product'] + $counts['look'];
 		$selected = is_search() ? self::selected_type() : '';
 		$url = is_search() ? get_search_link( $term ) : '#';
 		$html = '<nav class="ch-search-facets" aria-label="نوع نتایج جست‌وجو">';
-		$defaults = array( 'all_label' => 'همه', 'product_label' => 'محصولات', 'post_label' => 'مطالب' );
-		$labels = array( '' => 'all_label', 'product' => 'product_label', 'post' => 'post_label' );
+		$defaults = array( 'all_label' => 'همه', 'product_label' => 'محصولات', 'look_label' => 'ایده‌های چیدمون' );
+		$labels = array( '' => 'all_label', 'product' => 'product_label', 'look' => 'look_label' );
 		global $wp_query;
 		// The storefront defaults to products and has no mixed archive.
-		if ( ! $preview && $wp_query instanceof WP_Query && in_array( $wp_query->get( 'post_type' ), array( 'product', 'post' ), true ) ) {
+		if ( ! $preview && $wp_query instanceof WP_Query && in_array( $wp_query->get( 'post_type' ), array( 'product', 'chidemoon_look' ), true ) ) {
 			unset( $labels[''] );
-			$selected = $wp_query->get( 'post_type' );
+			$selected = 'chidemoon_look' === $wp_query->get( 'post_type' ) ? 'look' : $wp_query->get( 'post_type' );
 			$counts[ $selected ] = (int) $wp_query->found_posts;
 		}
 		foreach ( $labels as $type => $key ) {
@@ -249,6 +249,14 @@ final class Chidemoon_Core_Search_Facets {
 		}
 		if(!in_array($widget->get_name(),['archive-posts','posts','loop-grid'],true)||!str_contains((string)$widget->get_settings('_css_classes'),'ch-search-results-feed'))return $html;
 		global $wp_query;
+		if ( 'chidemoon_look' === $wp_query->get( 'post_type' ) ) {
+			$cards = '';
+			foreach ( $wp_query->posts as $look ) {
+				if ( ! has_post_thumbnail( $look ) ) { continue; }
+				$cards .= '<article class="ch-result-card ch-result-card--look"><div class="ch-result-image">' . get_the_post_thumbnail( $look, 'woocommerce_thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ) . '</div><div class="ch-result-info"><h2><a href="' . esc_url( get_permalink( $look ) ) . '">' . esc_html( get_the_title( $look ) ) . '</a></h2><span class="ch-result-kind">ایدهٔ چیدمون</span></div></article>';
+			}
+			return $cards ? '<div class="ch-result-grid">' . $cards . '</div><nav class="ch-result-pagination" aria-label="صفحه‌های ایده‌ها">' . paginate_links() . '</nav>' : '<div class="ch-result-empty"><h2>ایده‌ای پیدا نشد</h2></div>';
+		}
 		if ( 'post' === $wp_query->get( 'post_type' ) ) {
 			if ( ! $wp_query->posts ) {
 				return '<div class="ch-result-empty"><h2>مطلبی پیدا نشد</h2></div>';
