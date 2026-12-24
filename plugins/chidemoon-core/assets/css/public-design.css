@@ -4153,7 +4153,18 @@ body.home .ch-home-products-row .ch-native-card--product.e-con {
 }
 @media (max-width: 767px) {
  body.home .ch-home-products-row .elementor-loop-container {
-  grid-auto-columns: clamp(168px, 46%, 220px);
+  column-gap: 12px;
+  grid-auto-columns: calc((100% - 56px) / 2);
+ }
+}
+@media (max-width: 379px) {
+ body.home .ch-home-products-row .elementor-loop-container {
+  grid-auto-columns: 72%;
+ }
+}
+@media (min-width: 600px) and (max-width: 767px) {
+ body.home .ch-home-products-row .elementor-loop-container {
+  grid-auto-columns: calc((100% - 68px) / 3);
  }
 }
 /* Magazine: lead story followed by a list of related reading. */
