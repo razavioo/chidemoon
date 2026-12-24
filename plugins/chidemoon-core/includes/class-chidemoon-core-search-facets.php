@@ -279,17 +279,19 @@ final class Chidemoon_Core_Search_Facets {
 				. Chidemoon_Core_Compare::control( $product, array( 'selected_label' => 'حذف مقایسه' ) )
 				. '</article>';
 		}
-		// Add published Shop the Look scenes that contain one of the matched products.
+		// Add published Shop the Look scenes before product cards so they occupy the first row.
 		global $wpdb;
+		$look_cards = '';
 		$product_ids = array_map( static fn( $post ) => (int) $post->ID, $posts );
 		if ( $product_ids ) {
 			$placeholders = implode( ',', array_fill( 0, count( $product_ids ), '%d' ) );
 			$look_ids = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT look_id FROM {$wpdb->prefix}chidemoon_look_products WHERE product_id IN ($placeholders)", $product_ids ) );
 			foreach ( $look_ids as $look_id ) {
 				if ( 'publish' !== get_post_status( $look_id ) || ! has_post_thumbnail( $look_id ) ) { continue; }
-				$cards .= '<article class="ch-result-card ch-result-card--look"><div class="ch-result-image">' . get_the_post_thumbnail( $look_id, 'woocommerce_thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ) . '</div><div class="ch-result-info"><h2><a href="' . esc_url( get_permalink( $look_id ) ) . '">' . esc_html( get_the_title( $look_id ) ) . '</a></h2><span class="ch-result-kind">چیدمان مرتبط</span></div></article>';
+				$look_cards .= '<article class="ch-result-card ch-result-card--look"><div class="ch-result-image">' . get_the_post_thumbnail( $look_id, 'woocommerce_thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ) . '</div><div class="ch-result-info"><h2><a href="' . esc_url( get_permalink( $look_id ) ) . '">' . esc_html( get_the_title( $look_id ) ) . '</a></h2><span class="ch-result-kind">چیدمان مرتبط</span></div></article>';
 			}
 		}
+		$cards = $look_cards . $cards;
 		if(!$cards)return '<div class="ch-result-empty"><h2>محصولی پیدا نشد</h2><p>نام کوتاه‌تر یا عبارت دیگری را جستجو کن.</p><a href="'.esc_url(home_url('/shop/')).'">دیدن همه محصولات</a></div>';
 		return '<div class="ch-result-grid">'.$cards.'</div><nav class="ch-result-pagination" aria-label="صفحه‌های نتایج">'.paginate_links(['total'=>$wp_query->max_num_pages,'current'=>max(1,get_query_var('paged')),'prev_text'=>'→','next_text'=>'←']).'</nav>';
 	}
