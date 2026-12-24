@@ -11,6 +11,7 @@ final class Chidemoon_Core_Search_Facets {
 	public static function register(): void {
 		add_action( 'pre_get_posts', array( __CLASS__, 'filter_query' ), 20 );
 		add_action( 'elementor/widgets/register', array( __CLASS__, 'register_elementor_widget' ), 10 );
+		add_filter( 'posts_search', array( __CLASS__, 'look_search' ), 20, 2 );
 		add_filter( 'posts_search', array( __CLASS__, 'product_search' ), 20, 2 );
 		add_filter( 'posts_orderby', array( __CLASS__, 'stable_search_order' ), 100, 2 );
 		add_filter( 'elementor/widget/render_content', array( __CLASS__, 'global_search_form' ), 30, 2 );
@@ -119,6 +120,32 @@ final class Chidemoon_Core_Search_Facets {
 	}
 
 	// Run before LIMIT so the count and every page share the same search criteria.
+	// Match the complete catalog before paginating scenes. Keep s intact for
+	// search links and use the same condition for the tab count and the grid.
+	public static function look_search( string $sql, WP_Query $query ): string {
+		if ( is_admin() || ! $query->is_search() || 'chidemoon_look' !== $query->get( 'post_type' )
+			|| ( ! $query->is_main_query() && ! $query->get( 'ch_search_count' ) ) ) {
+			return $sql;
+		}
+		global $wpdb;
+		$term = trim( (string) $query->get( 's' ) );
+		if ( '' === $term ) { return $sql; }
+		$products = new WP_Query( array(
+			'post_type' => 'product', 'post_status' => 'publish', 's' => $term,
+			'ch_search_count' => true, 'fields' => 'ids', 'posts_per_page' => -1,
+			'no_found_rows' => true, 'ignore_sticky_posts' => true,
+		) );
+		$posts = $wpdb->posts;
+		$match = '(1=1 ' . $sql . ')';
+		if ( $products->posts ) {
+			$ids = implode( ',', array_map( 'intval', $products->posts ) );
+			$match .= " OR $posts.ID IN (SELECT look_id FROM {$wpdb->prefix}chidemoon_look_products WHERE product_id IN ($ids))";
+		}
+		return " AND ($match) AND $posts.post_status='publish' AND $posts.post_password=''
+			AND EXISTS (SELECT 1 FROM $wpdb->postmeta m JOIN $posts img ON img.ID=m.meta_value
+				WHERE m.post_id=$posts.ID AND m.meta_key='_thumbnail_id' AND img.post_type='attachment' AND img.post_status<>'trash')";
+	}
+
 	public static function product_search( string $sql, WP_Query $query ): string {
 		if ( is_admin() || ! $query->is_search() || array( 'product' ) !== (array) $query->get( 'post_type' )
 			|| ( ! $query->is_main_query() && ! $query->get( 'ch_search_count' ) ) ) {
@@ -138,8 +165,11 @@ final class Chidemoon_Core_Search_Facets {
 				}
 			}
 		}
-		$like = static function ( string $term ) use ( $wpdb, $title ): string {
-			return $wpdb->prepare( "$title LIKE %s", '%' . $wpdb->esc_like( $term ) . '%' );
+		// Fold alef variants for title matching without changing taxonomy keys.
+		$folded = "REPLACE($title,'آ','ا')";
+		$like = static function ( string $term ) use ( $wpdb, $folded ): string {
+			$term = str_replace( 'آ', 'ا', $term );
+			return $wpdb->prepare( "$folded LIKE %s", '%' . $wpdb->esc_like( $term ) . '%' );
 		};
 		$phrase = $like( implode( '', $words ) );
 		list( $categories, $remaining, $name ) = self::category_match( $words );
@@ -287,19 +317,6 @@ final class Chidemoon_Core_Search_Facets {
 				. Chidemoon_Core_Compare::control( $product, array( 'selected_label' => 'حذف مقایسه' ) )
 				. '</article>';
 		}
-		// Add published Shop the Look scenes before product cards so they occupy the first row.
-		global $wpdb;
-		$look_cards = '';
-		$product_ids = array_map( static fn( $post ) => (int) $post->ID, $posts );
-		if ( $product_ids && 'product' !== self::selected_type() ) {
-			$placeholders = implode( ',', array_fill( 0, count( $product_ids ), '%d' ) );
-			$look_ids = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT look_id FROM {$wpdb->prefix}chidemoon_look_products WHERE product_id IN ($placeholders)", $product_ids ) );
-			foreach ( $look_ids as $look_id ) {
-				if ( 'publish' !== get_post_status( $look_id ) || ! has_post_thumbnail( $look_id ) ) { continue; }
-				$look_cards .= '<article class="ch-result-card ch-result-card--look"><div class="ch-result-image">' . get_the_post_thumbnail( $look_id, 'woocommerce_thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ) . '</div><div class="ch-result-info"><h2><a href="' . esc_url( get_permalink( $look_id ) ) . '">' . esc_html( get_the_title( $look_id ) ) . '</a></h2><span class="ch-result-kind">چیدمان مرتبط</span></div></article>';
-			}
-		}
-		$cards = $look_cards . $cards;
 		if(!$cards)return '<div class="ch-result-empty"><h2>محصولی پیدا نشد</h2><p>نام کوتاه‌تر یا عبارت دیگری را جستجو کن.</p><a href="'.esc_url(home_url('/shop/')).'">دیدن همه محصولات</a></div>';
 		return '<div class="ch-result-grid">'.$cards.'</div><nav class="ch-result-pagination" aria-label="صفحه‌های نتایج">'.paginate_links(['total'=>$wp_query->max_num_pages,'current'=>max(1,get_query_var('paged')),'prev_text'=>'→','next_text'=>'←']).'</nav>';
 	}
