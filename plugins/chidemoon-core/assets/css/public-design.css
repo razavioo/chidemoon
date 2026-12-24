@@ -4555,6 +4555,7 @@ body.home .ch-main :is(.ch-horizontal-controls, .ch-scene-pages) button:not([ari
 /* Home sections already expose their own heading links. Do not add a second
  * textual carousel navigation row above their cards. */
 body.home .ch-main > .ch-horizontal-controls,
+body.home .ch-main .ch-horizontal-controls,
 body.home .ch-main .ch-home-products-row + .ch-horizontal-controls,
 body.home .ch-main .ch-home-magazine-row + .ch-horizontal-controls,
 body.home .ch-main .ch-recommendation-row + .ch-horizontal-controls {
