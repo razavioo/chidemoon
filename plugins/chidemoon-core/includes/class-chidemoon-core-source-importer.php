@@ -14,6 +14,7 @@ final class Chidemoon_Core_Source_Importer {
  public static function register(): void {
   if ( defined( 'WP_CLI' ) && WP_CLI ) {
    WP_CLI::add_command( 'chidemoon refresh-basalam-gallery', array( __CLASS__, 'refresh_basalam_gallery' ) );
+   WP_CLI::add_command( 'chidemoon refresh-basalam-galleries', array( __CLASS__, 'refresh_basalam_galleries' ) );
   }
   add_filter( 'woocommerce_duplicate_product_exclude_meta', array( __CLASS__, 'duplicate_excluded_meta' ), 10, 2 );
  }
@@ -263,6 +264,37 @@ final class Chidemoon_Core_Source_Importer {
    if ( $issues ) { throw new RuntimeException( implode( ', ', $issues ) ); }
   } finally { self::release_lock(); }
   WP_CLI::success( sprintf( 'Matched %d Basalam photos for product %d.', count( $urls ), $id ) );
+ }
+
+ /** Refresh every imported Basalam gallery without replacing the current cover. */
+ public static function refresh_basalam_galleries( array $args, array $assoc_args ): void {
+  if ( get_current_user_id() && ! current_user_can( 'chidemoon_manage_affiliate' ) ) { WP_CLI::error( 'Cannot manage imported products.' ); }
+  if ( ! self::acquire_lock() ) { WP_CLI::error( 'A source import is already running.' ); }
+  $dry_run = isset( $assoc_args['dry-run'] );
+  $page = 1; $per_page = 100; $checked = 0; $updated = 0; $skipped = 0; $failed = 0;
+  try {
+   do {
+    $products = get_posts( array( 'post_type' => 'product', 'post_status' => 'any', 'posts_per_page' => $per_page, 'paged' => $page, 'fields' => 'ids', 'meta_key' => self::META_IDENTITY, 'orderby' => 'ID', 'order' => 'ASC' ) );
+    foreach ( $products as $product_id ) {
+     $identity = json_decode( (string) get_post_meta( $product_id, self::META_IDENTITY, true ), true );
+     if ( ! is_array( $identity ) || 'basalam' !== ( $identity['provider'] ?? '' ) ) { continue; }
+     ++$checked;
+     $urls = self::basalam_gallery( $identity );
+     if ( is_wp_error( $urls ) ) { ++$failed; WP_CLI::warning( sprintf( 'Product %d: %s', $product_id, $urls->get_error_code() ) ); continue; }
+     if ( ! $urls ) { ++$skipped; continue; }
+     $product = wc_get_product( $product_id );
+     $before = array_values( array_filter( array_merge( array( $product->get_image_id( 'edit' ) ), $product->get_gallery_image_ids( 'edit' ) ) ) );
+     if ( ! $dry_run ) {
+      $issues = Chidemoon_Core_Importer::merge_source_gallery( $product_id, $urls, $product->get_name() );
+      if ( $issues ) { ++$failed; WP_CLI::warning( sprintf( 'Product %d: %s', $product_id, implode( ',', $issues ) ) ); continue; }
+     }
+     $after = $dry_run ? $before : array_values( array_filter( array_merge( array( wc_get_product( $product_id )->get_image_id( 'edit' ) ), wc_get_product( $product_id )->get_gallery_image_ids( 'edit' ) ) ) );
+     if ( $before !== $after || $dry_run ) { ++$updated; }
+    }
+    ++$page;
+   } while ( count( $products ) === $per_page );
+  } finally { self::release_lock(); }
+  WP_CLI::success( sprintf( 'Basalam galleries checked: %d, changed: %d, empty: %d, failed: %d%s.', $checked, $updated, $skipped, $failed, $dry_run ? ' (dry-run)' : '' ) );
  }
 
  /** Fetch the seller's gallery even when the incoming capture has only its thumbnail. */
