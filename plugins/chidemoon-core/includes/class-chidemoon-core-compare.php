@@ -129,6 +129,7 @@ final class Chidemoon_Core_Compare {
 							</div>
 						<?php endforeach; ?>
 					</div>
+					<a class="ch-compare-preview__cta" href="<?php echo esc_url( self::comparison_url( self::featured_ids() ) . '#chidemoon-comparison-table' ); ?>">مشاهده مقایسه <span aria-hidden="true">←</span></a>
 				</section>
 			</div>
 			<div class="ch-match__dots">
