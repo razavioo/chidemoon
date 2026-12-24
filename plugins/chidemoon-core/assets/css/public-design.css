@@ -4551,3 +4551,15 @@ body.home .ch-main :is(.ch-horizontal-controls, .ch-scene-pages) button:not([ari
  text-decoration: underline;
  text-underline-offset: 4px;
 }
+/* Restore the earlier product-card presentation. Product photography stays
+ * fully visible instead of being cropped by the recent card refresh. */
+body :is(.ch-native-card--product.e-con, .ch-result-card, .ch-product-grid li.product:has(> .woocommerce-loop-product__link)) :is(.ch-native-card-media.elementor-widget, .ch-result-image),
+body .ch-product-grid ul.products li.product > .woocommerce-loop-product__link > img {
+ aspect-ratio: 1;
+}
+body :is(.ch-native-card--product.e-con .ch-native-card-media.elementor-widget, .ch-result-image) img,
+body .ch-product-grid ul.products li.product > .woocommerce-loop-product__link > img {
+ object-fit: contain;
+ background: #fff;
+ mix-blend-mode: multiply;
+}
