@@ -4157,6 +4157,24 @@ body.home .ch-home-hero .ch-home-look-card img.ch-scene-image { border-radius: v
   height: clamp(190px, 62vw, 354px);
  }
 }
+/* Keep the mobile hero as a compact image mosaic. The carousel treatment made
+ * the hero unnecessarily tall and moved its previous/next controls into view. */
+@media (max-width: 767px) {
+ body.home .ch-home-hero .ch-home-look-mosaic {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 10px;
+  overflow: visible;
+  scroll-snap-type: none;
+ }
+ body.home .ch-home-hero .ch-home-look-mosaic .ch-home-look-card { flex: initial; }
+ body.home .ch-home-hero .ch-home-look-mosaic .ch-home-look-card:nth-child(3) {
+  grid-column: 1 / -1;
+  grid-row: auto;
+ }
+ body.home .ch-home-hero .ch-scene-pages { display: none; }
+}
 @media (min-width: 641px) and (max-width: 1024px) {
  body.home .ch-home-hero .ch-home-look-mosaic .ch-scene-canvas .ch-scene-popover:not([hidden]) {
   width: min(244px, 96%);
