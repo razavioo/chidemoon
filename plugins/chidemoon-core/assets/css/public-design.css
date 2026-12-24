@@ -2371,13 +2371,21 @@ body .ch-header.ch-header .ch-category-menu:has(.ch-look-menu--simple) > .e-n-me
 body.home .ch-home-shoppable.e-con-boxed { padding-block: 0; }
 body.home .ch-home-shoppable.e-con-boxed > .e-con-inner {
   row-gap: 16px;
-  padding-block: clamp(18px, calc(3vw - 2px), 30px) clamp(4px, calc(3vw - 16px), 16px);
+  padding-block: clamp(18px, calc(3vw - 2px), 30px) clamp(4px, calc(3vw - 16px), 16px) !important;
 }
 body.search .ch-section.ch-search.e-con-boxed,
 body.search .ch-section.ch-search.e-con-boxed > .e-con-inner {
   padding-block-start: 0 !important;
 }
-body.home .ch-home-shoppable .elementor-widget-text-editor p { margin: 0; }
+body.home .ch-home-shoppable .elementor-element-chlookdesc p { margin: 0; }
+body.home .ch-home-shoppable .elementor-element-chlookrow { margin-block-start: 8px; }
+body.home .ch-home-shoppable .ch-home-section-header .ch-link-button .elementor-button { min-height: 44px; padding: 10px 16px; font-size: 14px; line-height: 22px; }
+@media (max-width: 767px) {
+ body.home .ch-home-shoppable { padding-block: 32px; }
+ body.home .ch-home-shoppable .ch-home-section-header { flex-wrap: wrap; gap: 16px; }
+ body.home .ch-home-shoppable .ch-home-section-header .elementor-widget-heading { flex: 1 1 100%; }
+ body.home .ch-home-shoppable .ch-home-section-header .elementor-widget-button { margin-inline-start: 0; }
+}
 .ch-home-room-tabs > a:hover { background: #e3ebe0; color: var(--chidemoon-forest); }
 .ch-home-room-tabs > a.is-active { background: var(--chidemoon-forest); color: #fff; border-color: var(--chidemoon-forest); }
 .ch-home-looks-tabs .ch-home-look-strip[aria-busy="true"] { opacity: .45; pointer-events: none; }
@@ -4136,78 +4144,6 @@ body.home .ch-home-hero .ch-scene-tools { display: none !important; }
   left: clamp(2%, var(--ch-hotspot-left, 2%), max(2%, 98% - 244px)) !important;
   top: clamp(4px, var(--ch-hotspot-top, 4px), 100% - 104px) !important;
  }
-}
-
-/* Room browsing: the photograph, its caption and the room selector. */
-body.home .ch-home-shoppable .ch-home-looks-tabs { gap: 10px; }
-body.home .elementor .ch-main > .ch-home-shoppable.e-con > .e-con-inner {
- gap: 6px;
-}
-body.home .ch-home-shoppable .elementor-widget-text-editor p {
- font-size: 15px;
- line-height: 1.8;
- color: var(--chidemoon-muted);
-}
-body.home .ch-home-looks-tabs .ch-home-room-tabs {
- gap: 18px;
- padding-block: 0;
- box-shadow: inset 0 -1px var(--chidemoon-line);
-}
-body.home .ch-home-room-tabs > a {
- background: transparent;
- border: 0;
- border-radius: 0;
- padding-inline: 5px;
- color: var(--chidemoon-muted);
-}
-body.home .ch-home-room-tabs > a:is(:hover, .is-active) {
- color: var(--chidemoon-forest);
- box-shadow: inset 0 -3px currentColor;
-}
-body.home .ch-home-room-tabs > a.is-active { font-weight: 700; }
-body.home .ch-home-room-tabs > a:focus-visible {
- outline: 2px solid currentColor;
- outline-offset: -3px;
-}
-body.home .ch-home-looks-tabs .ch-home-look-strip {
- grid-auto-columns: min(84%, 390px);
- gap: 16px;
-}
-@media (min-width: 860px) {
- body.home .ch-home-looks-tabs .ch-home-look-strip {
-  grid-auto-columns: calc((100% - 48px) / 3.2);
- }
-}
-body.home .ch-home-look-strip .ch-home-look-card {
- border: 0;
- padding: 0;
- background: transparent;
- column-gap: 8px;
-}
-body.home .ch-home-look-strip .ch-home-look-card .ch-scene-canvas {
- grid-row: 1;
- height: clamp(210px, 22vw, 292px);
-}
-body.home .ch-home-look-strip .ch-scene-canvas img.ch-scene-image { border-radius: var(--ch-home-photo-radius, 4px); }
-body.home .ch-home-look-strip .ch-home-look-card > .ch-home-look-title,
-body.home .ch-home-look-strip .ch-home-look-card > .ch-home-look-link {
- grid-row: 2;
- margin: 0;
- line-height: 44px;
- padding: 0 2px;
-}
-body.home .ch-home-look-strip .ch-home-look-title a { display: block; overflow: hidden; text-overflow: ellipsis; }
-body.home .ch-home-look-strip .ch-feedback > [data-action=views] { color: var(--chidemoon-forest); }
-body.home .ch-home-look-strip .ch-feedback {
- margin: 0;
- padding: 0;
- border-top: 1px solid var(--chidemoon-line);
-}
-body.home .ch-home-looks-tabs .ch-home-looks-status:not(.screen-reader-text) {
- grid-row: 2;
- margin: 0;
- color: #8c3719;
- font-size: 14px;
 }
 
 /* Comparison and shop rows. */
