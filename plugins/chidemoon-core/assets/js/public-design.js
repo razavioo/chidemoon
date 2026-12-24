@@ -1,12 +1,35 @@
 (function () {
 	'use strict';
 
-	// Older Android WebViews do not expose ResizeObserver. Keep the public bundle
-	// running there and rely on the initial measurements plus scroll listeners.
-	const observeResize = callback => {
-		if (typeof ResizeObserver === 'function') return new ResizeObserver(callback);
-		return { observe() {}, disconnect() {} };
-	};
+	// Elementor Pro also observes the menu toggle. Measure on layout changes
+	// in WebViews without a native observer.
+	if (typeof window.ResizeObserver !== 'function') {
+		window.ResizeObserver = class {
+			constructor(callback) {
+				this.targets = new Set();
+				this.measure = () => {
+					if (this.targets.size) callback(Array.from(this.targets, target => ({
+						target, contentRect: target.getBoundingClientRect()
+					})), this);
+				};
+			}
+			observe(target) {
+				if (!this.targets.size) {
+					window.addEventListener('resize', this.measure);
+					requestAnimationFrame(this.measure);
+				}
+				this.targets.add(target);
+			}
+			unobserve(target) {
+				this.targets.delete(target);
+				if (!this.targets.size) this.disconnect();
+			}
+			disconnect() {
+				this.targets.clear();
+				window.removeEventListener('resize', this.measure);
+			}
+		};
+	}
 
 	function setupCommentToggle() {
 		const related = document.querySelector('.single-chidemoon_look .ch-look-related');
@@ -153,7 +176,7 @@
 				}
 			};
 			row.addEventListener('scroll', update, { passive: true });
-			observeResize(update).observe(row);
+			new ResizeObserver(update).observe(row);
 			new MutationObserver(update).observe(row, { childList: true, subtree: true });
 			update();
 		};
@@ -688,7 +711,7 @@
 			prev.addEventListener('click', () => move(-1));
 			next.addEventListener('click', () => move(1));
 			mosaic.addEventListener('scroll', sync, { passive: true });
-			observeResize(sync).observe(mosaic);
+			new ResizeObserver(sync).observe(mosaic);
 			tools.append(nav);
 			sync();
 		}
@@ -726,7 +749,7 @@
 					});
 				};
 				image?.addEventListener('load', mapPoints);
-				observeResize(mapPoints).observe(canvas);
+				new ResizeObserver(mapPoints).observe(canvas);
 				mapPoints();
 			}
 			const close = () => {
@@ -1007,7 +1030,7 @@
 			});
 			update();
 			let width = description.clientWidth;
-			observeResize(() => {
+			new ResizeObserver(() => {
 				if (description.clientWidth === width) return;
 				width = description.clientWidth;
 				update();
@@ -1086,7 +1109,7 @@
 				gallery.style.setProperty('--photo-x', (gallery.clientWidth - scale * img.naturalWidth) / 2 + 'px');
 				gallery.style.setProperty('--photo-y', top + (img.clientHeight - scale * img.naturalHeight) / 2 + 'px');
 			};
-			observeResize(positionExpand).observe(gallery);
+			new ResizeObserver(positionExpand).observe(gallery);
 			new MutationObserver(positionExpand).observe(gallery, {subtree:true, attributes:true, attributeFilter:['class']});
 			gallery.addEventListener('load', positionExpand, true);
 		});
@@ -1124,7 +1147,7 @@
 				const remainder = next ? cards.length % columns : 0;
 				cards.forEach((card, index) => card.classList.toggle('ch-pending-product-row', index >= cards.length - remainder));
 			};
-			const resize = observeResize(() => {
+			const resize = new ResizeObserver(() => {
 				if (!grid.isConnected || !next) resize.disconnect();
 				else if (pagination.hidden) completeRows();
 			});
@@ -1383,7 +1406,7 @@
 				product.style.setProperty('--ch-product-section-offset', `${offset}px`);
 				product.style.setProperty('--ch-product-section-scroll-margin', `${offset - scrollPadding}px`);
 			};
-			const sectionNavResize = observeResize(measureSectionNav);
+			const sectionNavResize = new ResizeObserver(measureSectionNav);
 			sectionNavResize.observe(nav);
 			if (header) sectionNavResize.observe(header);
 			measureSectionNav();
