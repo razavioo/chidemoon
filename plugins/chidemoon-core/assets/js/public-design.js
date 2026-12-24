@@ -1043,9 +1043,30 @@
 		enhanceHorizontalRows();
 		document.querySelectorAll('.ch-idea-group-tabs').forEach(root => {
 			const tabs = [...root.querySelectorAll('[data-panel]')];
+			const loadPreview = async panel => {
+				const status = panel.querySelector('[data-preview-url]');
+				if (!status || status.hasAttribute('aria-busy')) return;
+				status.setAttribute('aria-busy', 'true');
+				const controller = new AbortController();
+				const timer = setTimeout(() => controller.abort(), 15000);
+				try {
+					const response = await fetch(status.dataset.previewUrl, {signal: controller.signal});
+					if (!response.ok) throw Error();
+					const data = await response.json();
+					if (typeof data.html !== 'string' || !data.html.includes('ch-look-gallery')) throw Error();
+					status.insertAdjacentHTML('beforebegin', data.html);
+					status.remove();
+					enhanceSceneHotspots();
+					if (!panel.hidden) window.dispatchEvent(new Event('resize'));
+				} catch {
+					status.textContent = 'دریافت چیدمان‌ها انجام نشد. دوباره تب را انتخاب کنید یا وارد صفحه دسته شوید.';
+					status.removeAttribute('aria-busy');
+				} finally { clearTimeout(timer); }
+			};
 			root.querySelector('nav').setAttribute('role', 'tablist');
 			const select = tab => {
 				tabs.forEach(item => { const active = item === tab; item.classList.toggle('is-active', active); item.setAttribute('aria-selected', String(active)); item.tabIndex = active ? 0 : -1; document.getElementById(item.dataset.panel).hidden = !active; });
+				loadPreview(document.getElementById(tab.dataset.panel));
 				window.dispatchEvent(new Event('resize'));
 			};
 			tabs.forEach((tab, index) => {

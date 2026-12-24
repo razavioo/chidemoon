@@ -39,7 +39,16 @@ final class Chidemoon_Core_Commercial {
     display:flex;flex-flow:row wrap;gap:6px 12px;align-items:center;margin:0;
    }
    .ch-product-purchase:has(.price .ch-offer-unavailable) .price .ch-marketplace{margin:0}
-   .ch-buy-layout .ch-product-purchase:has(.price .ch-offer-unavailable) .ch-product-offer{display:flex;justify-content:flex-end}
+   .ch-buy-layout .ch-product-purchase:has(.price .ch-offer-unavailable) .ch-product-offer{display:flex;align-items:center;justify-content:flex-end;gap:0}
+   .ch-product-purchase:has(.price .ch-offer-unavailable) .ch-product-offer>.ch-product-stock{display:none}
+   .ch-product-purchase:has(.price .ch-offer-unavailable) .elementor-widget-woocommerce-product-price{min-width:0}
+   .ch-last-price{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 8px;max-width:100%}
+   .ch-last-price small{font-size:12px;font-weight:400;line-height:1.6}
+   .ch-last-price .amount{white-space:nowrap}
+   @media(max-width:480px){
+    .ch-product-purchase .ch-last-price{flex-direction:column;align-items:flex-start;font-size:15px}
+    .ch-product-purchase:has(.price .ch-offer-unavailable) .price{flex-direction:column;align-items:flex-start;gap:4px}
+   }
    .ch-product-purchase .ch-product-offer-actions:empty{display:none}
    </style>
    <?php
@@ -112,7 +121,13 @@ final class Chidemoon_Core_Commercial {
   return __( $labels[ self::availability( $product ) ], 'chidemoon-core' );
  }
  public static function price_html( string $html, WC_Product $product ): string {
-  if ( get_post_meta( $product->get_id(), '_ch_variant_review', true ) ) { return '<span class="ch-offer-unavailable">قیمت در دسترس نیست</span>'; }
+  if ( get_post_meta( $product->get_id(), '_ch_variant_review', true ) ) {
+   $last = $product->get_price();
+   if ( is_numeric( $last ) && $last > 0 ) {
+    return '<span class="ch-offer-unavailable ch-last-price"><small>آخرین قیمت ثبت‌شده</small>' . wc_price( $last ) . '</span>';
+   }
+   return '<span class="ch-offer-unavailable">ناموجود</span>';
+  }
   if ( ! is_admin() && $product->is_type( 'external' ) && in_array( self::availability( $product ), ['withdrawn','out_of_stock'], true ) ) {
    return '<span class="ch-offer-unavailable">ناموجود</span>';
   }

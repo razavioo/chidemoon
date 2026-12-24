@@ -19,7 +19,7 @@ function resolveOffer(i,p,r){
   r.dimensions=offer.size.title;
   return r.selected;
  }
- const rules={'6702362:79716549':167,'22640347:93128539':2,'19705672:83357322':48,'21259191:84263271':2,
+ const rules={'22008635:80383837':16,'22640347:93128539':2,'19705672:83357322':48,'21259191:84263271':2,
   '22670913:83483235':84,'5490209:83606599':167,'52448769:55422553':30400};
  const color=rules[i.product+':'+i.variant];
  if(!color || !Array.isArray(p.variants))return i.variant;
@@ -31,7 +31,6 @@ function resolveOffer(i,p,r){
  if(!v || !Number.isSafeInteger(v.id))return i.variant;
  r.selected=String(v.id);
  if(!b)r.seller=v.seller.title;
- if(i.product==='6702362' && !b)r.dimensions=v.color.title;
  return r.selected;
 }
 module.exports=resolveOffer;

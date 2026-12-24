@@ -2448,6 +2448,7 @@ body .ch-header .ch-header-search-panel .elementor-widget-search.ch-header-searc
 }
 
 /* Product-only search: open image-led cards, independent of editorial archive skins. */
+body.search .ch-page-search.elementor-widget-search .e-search-submit > svg { margin: 0; }
 body.search .ch-search-help p { display:none; }
 body.search .ch-search.e-con {
  --padding-top: clamp(16px, 2vw, 28px);

@@ -236,6 +236,14 @@ final class Chidemoon_Core_Look_Pages {
   if ( $term instanceof WP_Term && 'none' !== $term->slug ) { wp_safe_redirect( self::url( $term ), 301 ); exit; }
  }
  public static function head(): void {
+  if ( is_page( 'shop-the-look' ) ) {
+   ?>
+   <style media="(max-width:767px)">
+    body .elementor .ch-main > .ch-looks-intro.e-con > .e-con-inner {padding-block:0}
+    body .elementor .ch-main > .ch-looks-gallery-section.e-con > .e-con-inner {padding-block-start:1px}
+   </style>
+   <?php
+  }
   if ( is_page( array( 'room', 'styles' ) ) ) {
    ?>
    <style id="ch-idea-preview-grid">

@@ -12,6 +12,23 @@ final class Chidemoon_Core_Source_Importer {
  public const META_IMPORTED = '_chidemoon_source_imported_at';
 
  public static function register(): void {
+  add_action( 'template_redirect', static function() {
+   if ( is_preview() || ! in_array( $_SERVER['REQUEST_METHOD'] ?? '', array( 'GET', 'HEAD' ), true ) ) { return; }
+   $map = get_option( 'ch_product_merges', array() );
+   if ( ! $map ) { return; }
+   $path = untrailingslashit( rawurldecode( wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ) ) );
+   foreach ( $map as $old => $entry ) {
+    if ( 'publish' === get_post_status( $old ) || 'publish' !== get_post_status( $entry['id'] ) ) { continue; }
+    if ( $path === $entry['path'] || $path === '/go/' . $old || (int) get_query_var( 'p' ) === (int) $old ) {
+     wp_safe_redirect( get_permalink( $entry['id'] ), 301 ); exit;
+    }
+   }
+  }, 0 );
+  add_filter( 'wp_insert_post_data', static function( $data, $post ) {
+   if ( 'product' !== $data['post_type'] || 'publish' !== $data['post_status'] ) { return $data; }
+   if ( isset( get_option( 'ch_product_merges', array() )[ $post['ID'] ?? 0 ] ) ) { $data['post_status'] = 'draft'; }
+   return $data;
+  }, 99, 2 );
   if ( defined( 'WP_CLI' ) && WP_CLI ) {
    WP_CLI::add_command( 'chidemoon refresh-basalam-gallery', array( __CLASS__, 'refresh_basalam_gallery' ) );
    WP_CLI::add_command( 'chidemoon refresh-basalam-galleries', array( __CLASS__, 'refresh_basalam_galleries' ) );
@@ -134,6 +151,14 @@ final class Chidemoon_Core_Source_Importer {
   if ( self::is_local_source( $record, home_url( '/' ) ) ) { throw new RuntimeException( 'invalid_record' ); }
   if ( $record['revision'] <= (int) get_option( 'chidemoon_source_withdrawal_' . $record['sourceKey'], 0 ) ) { throw new RuntimeException( 'stale_revision' ); }
   $id = self::resolve( $record['sourceKey'], $record['aliases'] );
+  if ( ! $id ) {
+   global $wpdb;
+   $url = untrailingslashit( $record['content']['sourceUrl'] );
+   if ( $url && $wpdb->get_var( $wpdb->prepare(
+    "SELECT p.ID FROM $wpdb->posts p JOIN $wpdb->postmeta m ON m.post_id=p.ID WHERE p.post_type='product' AND p.post_status IN ('publish','draft','private') AND m.meta_key='_chidemoon_source_url' AND m.meta_value IN (%s,%s) LIMIT 1",
+    $url, $url . '/'
+   ) ) ) { throw new RuntimeException( 'identity_collision' ); }
+  }
   $product = $id ? wc_get_product( $id ) : new WC_Product_External();
   if ( ! $product instanceof WC_Product || ( $id && ! $product->is_type( 'external' ) ) ) { throw new RuntimeException( 'identity_collision' ); }
   $old_revision = (int) $product->get_meta( self::META_REVISION, true );
@@ -165,7 +190,18 @@ final class Chidemoon_Core_Source_Importer {
   }
   if ( $content_changed ) {
    $product->update_meta_data( '_chidemoon_source_content', wp_json_encode( $content, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
-   $product->set_name( $content['title'] );
+   $title = $content['title'];
+   if ( $id && get_post_meta( $id, '_ch_editorial_title', true ) ) {
+    $title = $product->get_name();
+   } else {
+    global $wpdb;
+    $same = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_type='product' AND post_status IN ('publish','draft') AND ID<>%d AND post_title=%s LIMIT 1", $id, $title ) );
+    if ( $same ) {
+     $seller = $content['seller'] ?? '';
+     $title .= ' – ' . ( is_string( $seller ) && trim( $seller ) ? sanitize_text_field( $seller ) : 'کد ' . $record['identity']['product'] );
+    }
+   }
+   $product->set_name( $title );
    // Existing post content is editorial. Source descriptions are rendered dynamically.
    if ( isset( $content['description'] ) && '' !== $content['description'] ) { $product->update_meta_data( self::META_DESCRIPTION, wp_kses_post( $content['description'] ) ); }
    $product->update_meta_data( Chidemoon_Core_Affiliate::META_SOURCE_URL, $content['sourceUrl'] );

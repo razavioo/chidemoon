@@ -63,21 +63,65 @@ final class Chidemoon_Core_Compare {
 		if ( ! function_exists( 'wc_get_product' ) ) {
 			return '';
 		}
-		$ids      = self::featured_ids();
-		$products = self::selected_products( $ids );
+		$products = self::selected_products( self::featured_ids() );
+		if ( count( $products ) !== 2 ) {
+			return '';
+		}
 		self::enqueue_assets();
 		ob_start();
 		?>
+		<style>
+		.ch-match {position:relative; width:100%; min-width:0}
+		.ch-match__track {display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; border-radius:18px}
+		.ch-match__track::-webkit-scrollbar {display:none}
+		.ch-match__track > * {flex:0 0 100%; min-width:0; box-sizing:border-box; scroll-snap-align:start}
+		.ch-match .ch-compare-preview {margin:0}
+        .ch-match__intro {display:flex; align-items:center; justify-content:space-between; padding:0 6.56% 0 4.06%; min-height:260px; background:#f5f2e9; color:#103f35}
+		body .ch-match__intro img {width:43%; max-width:492px; height:auto}
+		body .ch-match__intro strong {display:block; font-size:clamp(23px,3vw,38px); line-height:1.45}
+		body .ch-match__intro p {margin:8px 0 20px; font-size:clamp(15px,1.48vw,19px); line-height:1.7; color:inherit}
+		body .ch-match__intro a {display:inline-flex; align-items:center; justify-content:center; background:#103f35; color:white; border-radius:10px; min-height:45px; padding:0 24px; font-size:16px; font-weight:700; text-decoration:none}
+		.ch-match__dots {position:absolute; bottom:0; left:50%; transform:translateX(-50%); display:flex}
+		body.home .ch-match .ch-match__dots button {background:transparent!important;display:grid; place-items:center; border:0; padding:0; width:28px; height:28px; min-width:0; min-height:0; box-shadow:none}
+		.ch-match__dots button:before {content:""; width:6px; height:6px; border-radius:4px; background:#9aafa6}
+		.ch-match__dots button[aria-pressed=true]:before {width:21px; background:#103f35}
+		.ch-match__short {display:none}
+		@media(max-width:767px){
+			.ch-match__intro {
+				display:grid;
+				grid-template-columns:minmax(0,1fr) 44%;
+				grid-template-rows:auto auto auto; align-content:center;
+				min-height:200px;
+				padding:16px 16px 31px;
+				text-align:right;
+				background:#f5f2e9;
+			}
+			.ch-match__intro > div {display:contents}
+			body .ch-match__intro strong {font-size:clamp(17px,5.35vw,25px); line-height:1.55; text-wrap:balance; max-width:9em}
+			.ch-match__long {display:none}
+			.ch-match__short {display:inline}
+			body .ch-match__intro p {grid-column:1/-1; margin:6px 0 12px; font-size:12px; line-height:22px; text-align:right; color:#425e55}
+			body .ch-match__intro img {grid-area:1/2; width:105%; max-width:180px; justify-self:center; max-height:80px; object-fit:contain}
+			body .ch-match__intro a {grid-column:1/-1; justify-self:stretch; min-height:46px}
+			.ch-match .ch-compare-preview {padding-bottom:30px; gap:8px}
+			.ch-match .ch-compare-preview__product {gap:4px}
+			.ch-match .ch-compare-preview__image {inline-size:52px}
+		}
+		</style>
 		<div class="ch-match" dir="rtl">
-			<div class="ch-match__intro">
-				<strong>کدوم بیشتر به کارت میاد؟</strong>
-				<p>۲ تا ۴ محصول رو انتخاب کن و قیمت و مشخصاتشون رو کنار هم ببین.</p>
-				<a href="<?php echo esc_url( self::comparison_url() ); ?>">انتخاب محصولات برای مقایسه</a>
-			</div>
-			<?php if ( count( $products ) === 2 ) : ?>
-				<section class="ch-compare-preview" aria-label="مقایسه پیشنهادی">
+			<div class="ch-match__track">
+				<div class="ch-match__intro">
+					<div>
+						<strong>انتخاب با تو، مقایسه با چیدمون</strong>
+						<p><span class="ch-match__long">۲ تا ۴ محصول رو انتخاب کن و تفاوت‌هاشون رو کنار هم ببین.</span><span class="ch-match__short">۲ تا ۴ محصول رو کنار هم مقایسه کن.</span></p>
+						<a href="<?php echo esc_url( self::comparison_url() ); ?>">انتخاب محصولات</a>
+					</div>
+					<img src="<?php echo esc_url( CHIDEMOON_CORE_URL . 'assets/brand/compare-cards.png' ); ?>" width="492" height="260" alt="" loading="lazy">
+				</div>
+				<section class="ch-compare-preview" dir="rtl" aria-label="مقایسه محصولات">
+					<h2>مقایسه محصولات</h2>
 					<div class="ch-compare-preview__pair">
-						<span class="ch-compare-preview__or" aria-hidden="true">یا</span>
+		                <svg class="ch-compare-preview__arrows" viewBox="0 0 24 24" aria-hidden="true"><path d="<?php echo esc_attr( self::ICON_PATH ); ?>"/></svg>
 						<?php foreach ( $products as $product ) : ?>
 							<div class="ch-compare-preview__product">
 								<div class="ch-compare-preview__image"><?php echo $product->get_image( 'woocommerce_thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ); ?></div>
@@ -85,10 +129,27 @@ final class Chidemoon_Core_Compare {
 							</div>
 						<?php endforeach; ?>
 					</div>
-					<a class="ch-compare-preview__cta" href="<?php echo esc_url( self::comparison_url( $ids ) . '#chidemoon-comparison-table' ); ?>">مقایسه این دو محصول</a>
 				</section>
-			<?php endif; ?>
+			</div>
+			<div class="ch-match__dots">
+				<button type="button" aria-label="انتخاب محصولات" aria-pressed="true"></button>
+				<button type="button" aria-label="مقایسه پیشنهادی" aria-pressed="false"></button>
+			</div>
 		</div>
+		<script>
+		(() => {
+			const root = document.currentScript.previousElementSibling;
+			const track = root.firstElementChild;
+			const dots = root.querySelectorAll('.ch-match__dots button');
+			dots.forEach((dot, i) => dot.addEventListener('click', () => {
+				track.scrollTo({left: -i * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+			}));
+			track.addEventListener('scroll', () => {
+				const active = Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+				dots.forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === active)));
+			});
+		})();
+		</script>
 		<?php
 		return (string) ob_get_clean();
 	}
@@ -485,10 +546,12 @@ final class Chidemoon_Core_Compare {
 
 	/** @param mixed $value @return int[] */
 	public static function product_ids( $value ): array {
+		$merged = get_option( 'ch_product_merges', array() );
 		$raw = is_array( $value ) ? $value : explode( ',', (string) $value );
 		$ids = array();
 		foreach ( $raw as $id ) {
 			$id = absint( $id );
+			$id = $merged[ $id ]['id'] ?? $id;
 			if ( $id > 0 && ! in_array( $id, $ids, true ) ) {
 				$ids[] = $id;
 			}
