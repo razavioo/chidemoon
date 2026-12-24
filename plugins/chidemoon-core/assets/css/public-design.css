@@ -4122,72 +4122,20 @@ body.home .ch-hero-visual .elementor-shortcode {
   padding: 12px 16px;
  }
 }
-body.home .ch-home-hero .ch-home-look-mosaic {
- grid-template-columns: 1fr 1.64fr;
- gap: 8px;
-}
 body.home .ch-home-hero .ch-home-look-mosaic .ch-home-look-card {
  padding: 0;
  border: 0;
  background: transparent;
 }
-body.home .ch-home-hero .ch-home-look-mosaic .ch-home-look-card:nth-child(3) {
- grid-column: 2;
- grid-row: 1 / 3;
-}
-body.home .ch-home-hero .ch-home-look-mosaic .ch-home-look-card .ch-scene-canvas {
- height: clamp(150px, 16vw, 226px);
- border-radius: 0;
-}
-body.home .ch-home-hero .ch-home-look-mosaic .ch-home-look-card:nth-child(3) .ch-scene-canvas {
- height: clamp(308px, 32vw + 8px, 460px);
-}
 body.home .ch-home-hero .ch-home-look-card img.ch-scene-image { border-radius: var(--ch-home-photo-radius, 4px); }
 /* The hero is a static visual mosaic. Its pager belongs to the gallery below. */
 body.home .ch-home-hero .ch-scene-pages { display: none !important; }
 body.home .ch-home-hero .ch-scene-tools { display: none !important; }
-@media (max-width: 1024px) {
- body.home .ch-home-hero .ch-home-look-mosaic {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  gap: 10px;
- }
- body.home .ch-home-hero .ch-home-look-mosaic .ch-home-look-card {
-  flex: 0 0 100%;
- }
- body.home .ch-home-hero .ch-home-look-mosaic .ch-home-look-card:nth-child(n) .ch-scene-canvas {
-  height: clamp(190px, 62vw, 354px);
- }
-}
-/* Keep the mobile hero as a compact image mosaic. The carousel treatment made
- * the hero unnecessarily tall and moved its previous/next controls into view. */
-@media (max-width: 767px) {
- body.home .ch-home-hero .ch-home-look-mosaic {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  grid-template-rows: auto auto;
-  gap: 10px;
-  overflow: visible;
-  scroll-snap-type: none;
- }
- body.home .ch-home-hero .ch-home-look-mosaic .ch-home-look-card { flex: initial; }
- body.home .ch-home-hero .ch-home-look-mosaic .ch-home-look-card:nth-child(3) {
-  grid-column: 1 / -1;
-  grid-row: auto;
- }
- body.home .ch-home-hero .ch-scene-pages { display: none; }
-}
 @media (min-width: 641px) and (max-width: 1024px) {
  body.home .ch-home-hero .ch-home-look-mosaic .ch-scene-canvas .ch-scene-popover:not([hidden]) {
   width: min(244px, 96%);
   left: clamp(2%, var(--ch-hotspot-left, 2%), max(2%, 98% - 244px)) !important;
   top: clamp(4px, var(--ch-hotspot-top, 4px), 100% - 104px) !important;
- }
-}
-@media (min-width: 768px) and (max-width: 1024px) {
- body.home .ch-home-hero .ch-home-look-mosaic .ch-home-look-card:nth-child(n) .ch-scene-canvas {
-  height: 32vw;
  }
 }
 
@@ -4385,9 +4333,6 @@ body.home .ch-scene-tools input:checked::before { margin-inline-start: auto; }
 body.home .ch-scene-tools :focus-visible { outline: 2px solid var(--chidemoon-focus); outline-offset: 3px; }
 body.home .ch-home-look-mosaic.ch-hide-points .ch-scene-point { display: none; }
 body.home .ch-scene-pages { display: none; }
-@media (scripting: enabled) {
- body.home .ch-home-hero .ch-home-look-mosaic:not(.ch-scene-tools + *) { margin-bottom: 48px; }
-}
 @media (hover: none) {
  body.home .ch-home-look-card .ch-scene-point[aria-expanded="true"] span {
   width: 12px;
