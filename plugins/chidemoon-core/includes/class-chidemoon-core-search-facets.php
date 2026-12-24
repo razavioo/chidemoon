@@ -286,7 +286,7 @@ final class Chidemoon_Core_Search_Facets {
 				$scene = Chidemoon_Core_Looks::render( $look->ID, '', false );
 				$cards .= '<article class="ch-result-card ch-result-card--look" data-look-id="' . (int) $look->ID . '">'
 					. '<div class="ch-home-look-card">' . $scene . '</div>'
-					. '<div class="ch-result-info"><h2><a href="' . esc_url( get_permalink( $look ) ) . '">' . esc_html( get_the_title( $look ) ) . '</a></h2><span class="ch-result-kind">ایدهٔ چیدمون</span></div></article>';
+					. '<div class="ch-result-info"><h2><a href="' . esc_url( get_permalink( $look ) ) . '">' . esc_html( get_the_title( $look ) ) . '</a></h2><a class="ch-look-cta" style="position:relative;z-index:2;display:flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px" href="' . esc_url( get_permalink( $look ) ) . '">دیدن چیدمان و محصولات</a></div></article>';
 			}
 			return $cards ? '<div class="ch-result-grid">' . $cards . '</div><nav class="ch-result-pagination" aria-label="صفحه‌های ایده‌ها">' . paginate_links() . '</nav>' : '<div class="ch-result-empty"><h2>ایده‌ای پیدا نشد</h2></div>';
 		}
