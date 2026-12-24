@@ -4143,6 +4143,8 @@ body.home .ch-home-hero .ch-home-look-mosaic .ch-home-look-card:nth-child(3) .ch
  height: clamp(308px, 32vw + 8px, 460px);
 }
 body.home .ch-home-hero .ch-home-look-card img.ch-scene-image { border-radius: var(--ch-home-photo-radius, 4px); }
+/* The hero is a static visual mosaic. Its pager belongs to the gallery below. */
+body.home .ch-home-hero .ch-scene-pages { display: none !important; }
 @media (max-width: 1024px) {
  body.home .ch-home-hero .ch-home-look-mosaic {
   display: flex;
