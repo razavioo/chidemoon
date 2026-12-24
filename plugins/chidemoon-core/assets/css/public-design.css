@@ -4268,30 +4268,11 @@ body.home .ch-home-products-row .ch-native-card--product.e-con {
  border-color: var(--chidemoon-line);
  border-radius: 6px;
 }
-body.home .ch-home-products-row .ch-native-card--product.e-con .ch-native-card-price .elementor-heading-title {
- background: transparent;
- padding: 8px 0 0;
- border-top: 1px solid var(--chidemoon-line);
- border-radius: 0;
- align-items: center;
-}
-body.home .ch-home-products-row .ch-native-card-price .elementor-heading-title > .ch-marketplace {
- font-size: 11px;
- padding: 2px 6px;
-}
 @media (max-width: 767px) {
  body.home .ch-home-products-row .elementor-loop-container {
   grid-auto-columns: clamp(168px, 46%, 220px);
  }
 }
-@container ch-product-card (width < 210px) {
- body.home .ch-home-products-row .ch-native-card--product.e-con .ch-native-card-price .elementor-heading-title {
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
- }
-}
-
 /* Magazine: lead story followed by a list of related reading. */
 body.home .ch-home-magazine-row .elementor-loop-container {
  grid-auto-flow: row;
@@ -4464,20 +4445,18 @@ body.home .ch-home-products-row .ch-native-card--product .ch-product-card-action
  outline-offset: 2px;
 }
 body.home .ch-home-products-row .ch-native-card--product .ch-product-card-actions .chidemoon-compare-control {
- position: relative;
- inset: auto;
- inline-size: 100%;
- max-inline-size: 100%;
- padding: 4px;
- border-radius: 8px;
- box-shadow: none;
- font-size: 13px;
+ inline-size: 44px;
+ block-size: 44px;
+ padding: 0;
+ border-radius: 50%;
 }
 body.home .ch-home-products-row .chidemoon-compare-control > span {
- position: static;
- inline-size: auto;
- block-size: auto;
- clip-path: none;
+ position: absolute;
+ inline-size: 1px;
+ block-size: 1px;
+ overflow: hidden;
+ clip-path: inset(50%);
+ white-space: nowrap;
 }
 body.home .chidemoon-compare-bar .chidemoon-compare-bar__go {
  background: var(--chidemoon-forest);
@@ -4520,7 +4499,6 @@ body.home :where(.ch-home-section-header, .ch-home-products-section > .e-con-inn
 }
 body.home .elementor .ch-home-action.e-con { border-radius: 4px; }
 body.home .elementor .ch-home-action-copy.e-con { background: none; }
-body.home .ch-home-products-row .chidemoon-compare-control > svg,
 body.home .chidemoon-compare-bar__summary > svg:first-child { display: none; }
 
 /* Text controls stay outside the photographs. */
