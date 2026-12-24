@@ -291,7 +291,7 @@ final class Chidemoon_Core_Search_Facets {
 		global $wpdb;
 		$look_cards = '';
 		$product_ids = array_map( static fn( $post ) => (int) $post->ID, $posts );
-		if ( $product_ids ) {
+		if ( $product_ids && 'product' !== self::selected_type() ) {
 			$placeholders = implode( ',', array_fill( 0, count( $product_ids ), '%d' ) );
 			$look_ids = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT look_id FROM {$wpdb->prefix}chidemoon_look_products WHERE product_id IN ($placeholders)", $product_ids ) );
 			foreach ( $look_ids as $look_id ) {
