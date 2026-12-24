@@ -4558,3 +4558,16 @@ body.search .ch-result-card--look .ch-scene-point { z-index:4 }
 body.search .ch-result-card--look .ch-scene-popover { z-index:6; max-width:calc(100% - 12px) }
 body.search .ch-result-card--look:has([aria-expanded=true]) { overflow:visible; z-index:8 }
 body.search .ch-result-card--look .ch-scene-canvas { isolation:auto }
+
+/* Keep the merchant and one price aligned even in narrow home rails. */
+body.home .ch-home-products-row .ch-native-card-price .elementor-heading-title:has(> .ch-marketplace):has(.amount):not(:has(del,ins,.ch-last-price)) {
+ align-items: center;
+ flex-wrap: nowrap;
+ gap: 3px;
+ padding-inline: 5px;
+ font-size: clamp(13px, 7.5cqi, 18px);
+}
+body.home .ch-home-products-row .ch-native-card-price .elementor-heading-title > .ch-marketplace {
+ flex: none;
+ padding-inline: 3px;
+}
