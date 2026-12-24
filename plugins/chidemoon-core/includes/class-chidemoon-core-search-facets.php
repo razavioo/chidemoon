@@ -283,7 +283,10 @@ final class Chidemoon_Core_Search_Facets {
 			$cards = '';
 			foreach ( $wp_query->posts as $look ) {
 				if ( ! has_post_thumbnail( $look ) ) { continue; }
-				$cards .= '<article class="ch-result-card ch-result-card--look"><div class="ch-result-image">' . get_the_post_thumbnail( $look, 'woocommerce_thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ) . '</div><div class="ch-result-info"><h2><a href="' . esc_url( get_permalink( $look ) ) . '">' . esc_html( get_the_title( $look ) ) . '</a></h2><span class="ch-result-kind">ایدهٔ چیدمون</span></div></article>';
+				$scene = Chidemoon_Core_Looks::render( $look->ID, '', false );
+				$cards .= '<article class="ch-result-card ch-result-card--look" data-look-id="' . (int) $look->ID . '">'
+					. '<div class="ch-home-look-card">' . $scene . '</div>'
+					. '<div class="ch-result-info"><h2><a href="' . esc_url( get_permalink( $look ) ) . '">' . esc_html( get_the_title( $look ) ) . '</a></h2><span class="ch-result-kind">ایدهٔ چیدمون</span></div></article>';
 			}
 			return $cards ? '<div class="ch-result-grid">' . $cards . '</div><nav class="ch-result-pagination" aria-label="صفحه‌های ایده‌ها">' . paginate_links() . '</nav>' : '<div class="ch-result-empty"><h2>ایده‌ای پیدا نشد</h2></div>';
 		}

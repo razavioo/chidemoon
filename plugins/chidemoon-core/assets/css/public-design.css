@@ -4573,7 +4573,10 @@ body .ch-product-grid ul.products li.product > .woocommerce-loop-product__link >
  background: #fff;
  mix-blend-mode: multiply;
 }
-/* Look results are static thumbnails inside ordinary result cards. */
-body .ch-result-card--look .ch-result-image { aspect-ratio: 4 / 3; }
-body .ch-result-card--look .ch-result-image img { object-fit: cover; }
-body .ch-result-card--look :is(.ch-scene-point, .ch-scene-popover, .ch-scene-tools) { display: none !important; }
+body.search .ch-result-card--look .ch-home-look-card { padding:0; border:0; border-radius:0 }
+body.search .ch-result-card--look .ch-scene-canvas { aspect-ratio:4/3 !important; height:auto; width:100%; overflow:visible }
+body.search .ch-result-card--look img.ch-scene-image { border-radius:0; object-fit:cover }
+body.search .ch-result-card--look .ch-scene-point { z-index:4 }
+body.search .ch-result-card--look .ch-scene-popover { z-index:6; max-width:calc(100% - 12px) }
+body.search .ch-result-card--look:has([aria-expanded=true]) { overflow:visible; z-index:8 }
+body.search .ch-result-card--look .ch-scene-canvas { isolation:auto }
