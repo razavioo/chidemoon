@@ -4573,3 +4573,7 @@ body .ch-product-grid ul.products li.product > .woocommerce-loop-product__link >
  background: #fff;
  mix-blend-mode: multiply;
 }
+/* Look results are static thumbnails inside ordinary result cards. */
+body .ch-result-card--look .ch-result-image { aspect-ratio: 4 / 3; }
+body .ch-result-card--look .ch-result-image img { object-fit: cover; }
+body .ch-result-card--look :is(.ch-scene-point, .ch-scene-popover, .ch-scene-tools) { display: none !important; }
