@@ -4279,21 +4279,7 @@ body.home .ch-scene-tools input:checked::before { margin-inline-start: auto; }
 body.home .ch-scene-tools :focus-visible { outline: 2px solid var(--chidemoon-focus); outline-offset: 3px; }
 body.home .ch-home-look-mosaic.ch-hide-points .ch-scene-point { display: none; }
 body.home .ch-scene-pages { display: none; }
-@media (hover: none) {
- body.home .ch-home-look-card .ch-scene-point[aria-expanded="true"] span {
-  width: 12px;
-  height: 2px;
-  border-radius: 1px;
-  transform: rotate(45deg);
- }
- body.home .ch-home-look-card .ch-scene-point[aria-expanded="true"] span::after {
-  content: "";
-  display: block;
-  height: 100%;
-  background: white;
-  transform: rotate(90deg);
- }
-}
+
 @media (max-width: 1024px) {
  body.home .ch-scene-pages { display: flex; align-items: center; white-space: nowrap; font-size: 13px; }
  body.home .ch-scene-pages button {

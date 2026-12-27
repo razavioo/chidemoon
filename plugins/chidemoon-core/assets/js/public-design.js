@@ -861,7 +861,7 @@
 					if ((event.detail && touchWasOpen) || (home && !event.detail && active === button)) close();
 					else {
 						open(button);
-						if (!home && event.detail && touchActivation) closeTimer = setTimeout(close, 2000);
+						if (event.detail && touchActivation) closeTimer = setTimeout(close, 2000);
 					}
 					touchWasOpen = false;
 					touchActivation = false;
