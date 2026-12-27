@@ -16,7 +16,12 @@ async function run(){while(jobs.length){
    }
  }
  if(!res.ok)throw Error('http'+res.status);
- let j=await res.json(),p=b?j:j.data.product;if(String(p.id)!==String(i.product))throw Error('id');
+ let j=await res.json(),p=b?j:j.data.product;
+ if(!b && i.product==='21937653' && j.status===200 && p?.is_inactive===true &&
+    p.id==null && !p.variants?.length && !p.default_variant){
+  r.stock=false;r.time=new Date().toISOString();r.inactive=true;
+ }else{
+ if(String(p.id)!==String(i.product))throw Error('id');
  const selected=resolveOffer(i,p,r);
  if(selected&&Array.isArray(p.variants)&&p.variants.length&&!p.variants.some(v=>v.id==selected)&&
  (b?p.vendor?.identifier?.toLowerCase()===i.store.toLowerCase():p.status==='marketable')){
@@ -30,6 +35,7 @@ async function run(){while(jobs.length){
  if(p.status==='out_of_stock'){r.stock=false}else if(v&&['marketable','out_of_stock'].includes(v.status)){r.stock=v.status==='marketable';r.price=v.price?.selling_price}else throw Error('variant:'+p.status);
  }
  r.time=new Date().toISOString();
+ }
  }catch(e){r.error=e.message.slice(0,40)}
  out.push(r);
  if(out.length>=4 && out.every(x=>x.error&&!x.missing)){

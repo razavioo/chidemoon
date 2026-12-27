@@ -288,7 +288,7 @@ final class Chidemoon_Core_Search_Facets {
 					. '<div class="ch-home-look-card">' . $scene . '</div>'
 					. '<div class="ch-result-info" style="gap:0;padding-block:12px 6px"><h2 style="min-height:0;height:auto"><a href="' . esc_url( get_permalink( $look ) ) . '">' . esc_html( get_the_title( $look ) ) . '</a></h2><a class="ch-look-cta" style="position:relative;z-index:2;display:flex;align-items:center;min-height:44px;margin-top:auto;font-weight:600;text-decoration:underline;text-underline-offset:4px" href="' . esc_url( get_permalink( $look ) ) . '">دیدن چیدمان و محصولات</a></div></article>';
 			}
-			return $cards ? '<div class="ch-result-grid">' . $cards . '</div><nav class="ch-result-pagination" aria-label="صفحه‌های ایده‌ها">' . paginate_links() . '</nav>' : '<div class="ch-result-empty"><h2>ایده‌ای پیدا نشد</h2></div>';
+			return $cards ? '<style media="(max-width:767px)">body.search .ch-result-card--look .ch-result-info a.ch-look-cta{font-size:13px;white-space:nowrap}</style><div class="ch-result-grid">' . $cards . '</div><nav class="ch-result-pagination" aria-label="صفحه‌های ایده‌ها">' . paginate_links() . '</nav>' : '<div class="ch-result-empty"><h2>ایده‌ای پیدا نشد</h2></div>';
 		}
 		if ( 'post' === $wp_query->get( 'post_type' ) ) {
 			if ( ! $wp_query->posts ) {
