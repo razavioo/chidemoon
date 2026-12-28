@@ -25,6 +25,11 @@ if [[ -n "$skip_pre_deploy_backup" && "$skip_pre_deploy_backup" != "$no_backup_c
 fi
 command -v docker >/dev/null 2>&1 || fail 'Docker is required.'
 
+if [[ "$(realpath "$deploy_root")" == /opt/chidemoon ]]; then
+    python3 /usr/local/lib/chidemoon-storage/storage.py --apply "$bundle_path" "$image_bundle_path"
+    exec 9>"$deploy_root/.deploy.lock"
+    flock -n 9 || fail 'Another deployment is in progress.'
+fi
 bash "$SCRIPT_DIR/verify-release-bundle.sh" "$bundle_path"
 bash "$SCRIPT_DIR/load-offline-image-archive.sh" "$image_bundle_path" "${CHIDEMOON_IMAGE_ARCHIVE_CHECKSUM:-${image_bundle_path}.sha256}" "$bundle_path" "${bundle_path}.sha256"
 
