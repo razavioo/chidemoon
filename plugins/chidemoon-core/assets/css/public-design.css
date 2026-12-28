@@ -4503,3 +4503,16 @@ body.ch-look-landing .ch-looks-gallery-section > .e-con-inner {
  body.ch-look-landing .ch-looks-intro > .e-con-inner { padding-block: 16px 20px; }
  body.ch-look-landing .ch-looks-gallery-section > .e-con-inner { padding-block-start: 16px; }
 }
+
+/* Final rhythm for the shop-the-look landing header and first row. */
+body.ch-look-landing .ch-looks-intro > .e-con-inner {
+ padding-block: 12px 16px !important;
+ min-block-size: 0 !important;
+}
+body.ch-look-landing .ch-looks-gallery-section > .e-con-inner {
+ padding-block: 16px 24px !important;
+}
+@media (max-width: 767px) {
+ body.ch-look-landing .ch-looks-intro > .e-con-inner { padding-block: 10px 14px !important; }
+ body.ch-look-landing .ch-looks-gallery-section > .e-con-inner { padding-block: 14px 20px !important; }
+}
