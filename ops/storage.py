@@ -18,7 +18,9 @@ if (home_url() !== 'https://chidemoon.com') exit(1);
 global $wpdb;
 $store = ActionScheduler::store();
 $ids = $wpdb->get_col("SELECT action_id FROM {$wpdb->actionscheduler_actions}
- WHERE status='complete' AND claim_id=0
+ WHERE status='complete' AND NOT EXISTS (
+   SELECT 1 FROM {$wpdb->actionscheduler_claims} c
+   WHERE c.claim_id = {$wpdb->actionscheduler_actions}.claim_id)
  AND last_attempt_gmt > '2000-01-01' AND last_attempt_gmt < UTC_TIMESTAMP() - INTERVAL 7 DAY
  AND hook IN ('woocommerce_run_product_attribute_lookup_update_callback',
  'woocommerce_refresh_order_count_cache', 'woocommerce_cleanup_sessions',
