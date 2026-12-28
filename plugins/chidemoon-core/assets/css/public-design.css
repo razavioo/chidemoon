@@ -4491,3 +4491,15 @@ body.tax-product_cat .ch-native-card--product.e-con .ch-product-card-empty {
   text-decoration-thickness:2px;
  }
 }
+
+/* Keep the shop-the-look landing rhythm compact and consistent. */
+body.ch-look-landing .ch-looks-intro > .e-con-inner {
+ padding-block: 20px 24px;
+}
+body.ch-look-landing .ch-looks-gallery-section > .e-con-inner {
+ padding-block-start: 20px;
+}
+@media (max-width: 767px) {
+ body.ch-look-landing .ch-looks-intro > .e-con-inner { padding-block: 16px 20px; }
+ body.ch-look-landing .ch-looks-gallery-section > .e-con-inner { padding-block-start: 16px; }
+}
