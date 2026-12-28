@@ -12,7 +12,6 @@ ROOT = Path('/opt/chidemoon')
 CODE = r'chidemoon-(?:release|code)-[a-zA-Z0-9._-]+|all-tab-20261117|home-arrow-cta-20261117|storefront-(?:all-20261117|db8026b)'
 TRANSFER = r'(?:chidemoon-release-[a-zA-Z0-9._-]+\.tar\.gz(?:\.sha256)?|full-0afa89a\.tar\.gz|pre-0afa89a\.tar|deploy-0afa89a|review-(?:e4102ad|b626c5e|873b0e0|712cafc))'
 HISTORY = """
-define('DISABLE_WP_CRON', true);
 require 'wp-load.php';
 if (home_url() !== 'https://chidemoon.com') exit(1);
 global $wpdb;
